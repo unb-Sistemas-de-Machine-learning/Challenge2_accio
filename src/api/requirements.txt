@@ -1,0 +1,5 @@
+# Dependências de PRODUÇÃO da API (vão para a imagem Docker).
+# Versões fixadas com "==": o build de hoje é igual ao de daqui a um mês
+# (reprodutibilidade). Atualizar é uma decisão consciente, não um acaso.
+fastapi==0.165.0
+uvicorn[standard]==0.55.0

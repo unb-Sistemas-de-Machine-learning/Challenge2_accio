@@ -1,0 +1,6 @@
+# Dependências só de DESENVOLVIMENTO e CI (testes e lint). NÃO entram na imagem final.
+# "-r" inclui o arquivo de produção: o ambiente de dev é um superconjunto dele.
+-r requirements.txt
+pytest==9.2.0
+httpx==0.29.0   # exigido pelo TestClient do FastAPI
+ruff==0.17.6    # lint e formatação (um só programa no lugar de flake8 + black)
