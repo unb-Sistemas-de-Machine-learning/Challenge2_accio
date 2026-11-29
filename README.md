@@ -45,14 +45,52 @@ Cada pasta de `src/` tem seu próprio README com o que ela contém, as ferrament
 
 ## Como rodar
 
-> O ambiente completo com Docker Compose é a issue S1-02. Até lá, cada pasta explica o que dá para rodar sozinha. Este trecho será atualizado quando o Compose existir.
+Pré-requisitos: Docker com Docker Compose. Para rodar os testes fora do contêiner: Python 3.11.
 
-Pré-requisitos previstos: Docker e Docker Compose, Python 3.11 ou superior, Node.js (LTS) e uma conta no Expo.
+### Subir
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+Confira que os dois serviços estão `healthy`:
+```bash
+docker compose ps
+curl localhost:8000/health
+```
+Resposta esperada: `{"status":"ok","banco":"ok"}`. A documentação interativa da API fica em http://localhost:8000/docs.
 
-Quando o ambiente existir, o fluxo será:
-1. Copiar `.env.example` para `.env` e preencher as variáveis (nunca versionar o `.env`).
-2. Subir os serviços com Docker Compose (comando definido em `src/infra`).
-3. Abrir o app com o Expo e apontar para a API local.
+### Derrubar
+```bash
+docker compose down
+```
+Para os contêineres e **mantém os dados** do banco no volume `pgdata`.
+
+### Limpar tudo
+```bash
+docker compose down -v
+```
+Remove também o volume: **apaga o banco**. Use para recomeçar do zero (as extensões são recriadas na próxima subida).
+
+### Acessar o banco
+```bash
+docker compose exec db psql -U despensa -d despensa
+```
+
+### Porta 5432 ocupada
+Se você já tem um PostgreSQL na máquina, defina outra porta no seu `.env`:
+```
+POSTGRES_HOST_PORT=5433
+```
+
+### Testes e lint da API
+```bash
+cd src/api
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+ruff check . && ruff format --check . && pytest
+```
+
+Mais detalhes sobre o ambiente em [docs/ambiente-docker.md](docs/ambiente-docker.md) e sobre o banco em [docs/banco-de-dados.md](docs/banco-de-dados.md).
 
 Quem não consegue rodar tudo na própria máquina usa respostas simuladas conforme o contrato OpenAPI.
 
