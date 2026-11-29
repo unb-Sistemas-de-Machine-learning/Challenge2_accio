@@ -17,7 +17,7 @@ Camada de **API** do projeto. O app e os agentes chamam **os mesmos serviços** 
 - **pytest** para testes.
 
 ## Frente
-API e Integração (Ângelo). Consumidores: app (Rodrigo) e agentes (Pedro).
+API (Rodrigo). Ambiente e integração: Ângelo. Consumidores: app e agentes (Pedro).
 
 ## Regras
 - Mudou o contrato? Avise o app e os agentes antes do merge.
