@@ -5,7 +5,8 @@ O gerador produz, para cada **semente**, uma nota completa: o conteúdo para des
 | Etapa | Módulo | Situação |
 |---|---|---|
 | 1. Conteúdo da nota | [`conteudo.py`](../src/ocr/gerador/conteudo.py) | Pronta |
-| 2. Renderizador do cupom | a definir | Pendente |
+| 2a. Composição do cupom em texto (3 layouts) | [`cupom.py`](../src/ocr/gerador/cupom.py) | Pronta |
+| 2b. Desenho do cupom (fonte, negrito, QR Code) | a definir | Pendente |
 | 3. Degradações (papel térmico, desfoque) | a definir | Pendente |
 | 4. Lote: imagem + `metadata.jsonl` | a definir | Pendente |
 
@@ -22,6 +23,24 @@ O gerador produz, para cada **semente**, uma nota completa: o conteúdo para des
 - **Chave de acesso** de 44 dígitos, montada como a real (UF, ano e mês, CNPJ do mercado, modelo, série, número). O dígito verificador é sorteado, não calculado.
 
 `NotaImpressa.rotulo()` devolve o `Nota` do esquema, **sem preços, total, mercado nem CNPJ**. É o que o Donut aprende a produzir.
+
+## Composição do cupom (layouts)
+
+`compor_cupom(nota, layout, semente)` transforma a nota em uma lista de linhas de texto, já com alinhamento, negrito, escala e o bloco do QR Code. O desenho em imagem vem depois e só posiciona essas linhas.
+
+Os três layouts foram descritos a partir da **estrutura** de três notas reais de mercados diferentes, sem copiar o conteúdo delas:
+
+| | Layout A | Layout B | Layout C |
+|---|---|---|---|
+| Largura | 60 colunas | 64 colunas | 64 colunas |
+| Cabeçalho | à esquerda | centralizado, nome repetido | misto, CNPJ junto da razão social |
+| Separadores | tracejados | tracejados | nenhum |
+| Linha de item | `001 <EAN> DESC` / `1,000 UN x 4,52   4,52` | igual, com tributo por item `(0,84)` | `01 <EAN 13> DESC` / `1,000Un  4,52  4,52` |
+| Total em destaque | negrito | negrito e ampliado | nenhum |
+| QR Code | à esquerda, 30%, dados ao lado | à esquerda, às vezes apagado | centralizado, 20% |
+| Comprovante de cartão | se pago com cartão | se pago com cartão | não |
+
+Tudo o que não é rótulo (endereço, tributos, Procon, operador, protocolo, comprovante de cartão) é impresso com dados fictícios, porque aparece nas notas reais e o modelo precisa aprender a ignorar. As linhas com CPF são marcadas como sensíveis, para o passo de degradação borrar parte delas, como nas notas reais de teste.
 
 ## Exemplo
 
