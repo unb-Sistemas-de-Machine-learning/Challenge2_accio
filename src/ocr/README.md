@@ -2,10 +2,23 @@
 
 Modelo que lê a foto da notinha e devolve os itens em **JSON** (imagem para JSON).
 
+## O que já está aqui
+- **Esquema do JSON** da nota: `gerador/esquema.py` ([doc](../../docs/ocr-esquema.md)).
+- **Catálogo de produtos** e carregador: `gerador/dados/catalogo.csv` ([doc](../../docs/ocr-catalogo.md)).
+- **Gerador de notas sintéticas** ([doc](../../docs/ocr-gerador.md)): sorteia a nota a partir do catálogo com semente fixa, compõe o cupom em três layouts de NFC-e, desenha a imagem e a degrada como uma foto de celular.
+- **Comando de lote**: imagens, `metadata.jsonl` no formato do Donut e manifesto.
+
+## Como rodar
+```bash
+cd src/ocr
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+pytest
+python -m gerador.lote --saida ../../data/ocr/v0 --quantidade 50
+```
+
 ## O que vai ficar aqui
-- **Esquema do JSON** da nota (issue S1-10).
-- **Gerador de notas sintéticas:** um LLM gera o JSON e um renderizador desenha a imagem, com variações (fonte, ruído, borrão, inclinação).
-- **Divisão** do dataset em treino, validação e teste.
+- **Divisão** do dataset em treino, validação e teste (S2-01).
 - **Notebooks/scripts de treino** (fine-tuning no Colab ou Kaggle, executado manualmente).
 - **Avaliação:** acerto por campo e fração de notas 100% corretas, **sintético e real separados**.
 - Código de inferência usado pela API.
@@ -13,9 +26,9 @@ Modelo que lê a foto da notinha e devolve os itens em **JSON** (imagem para JSO
 ## Ferramentas
 - Candidato de modelo: **Donut** (visão para texto estruturado).
 - **LoRA** (fine-tuning leve, sem GPU local). Não treinamos do zero.
-- Hugging Face Transformers e PEFT, PyTorch.
+- Hugging Face Transformers e PEFT, PyTorch (a partir do treino).
 - Colab ou Kaggle para treinar.
-- Pillow (ou similar) para renderizar as notas.
+- Pillow, NumPy e qrcode para o gerador.
 
 ## Planejamento do treino
 - Primeiro treino com 2 a 3 mil notas sintéticas.
@@ -25,6 +38,7 @@ Modelo que lê a foto da notinha e devolve os itens em **JSON** (imagem para JSO
 ## Dados que NÃO entram no Git
 - **Notas reais** (cerca de 20, borradas): só teste, resultado indicativo, **nunca** em treino. Ficam fora do repositório.
 - **Dataset sintético e pesos**: fora do Git, versionados (issue S2-02). Já cobertos pelo `.gitignore`.
+- O que **entra** no Git: o catálogo (CSV pequeno) e as fontes livres do renderizador, com as licenças.
 
 ## Frente
 OCR (Matheus e Ângelo).
