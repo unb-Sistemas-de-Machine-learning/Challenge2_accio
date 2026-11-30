@@ -1,0 +1,41 @@
+# OCR: gerador de notas sintéticas
+
+O gerador produz, para cada **semente**, uma nota completa: o conteúdo para desenhar o cupom e o rótulo (JSON) que o modelo deve aprender a ler. A mesma semente sempre gera a mesma nota.
+
+| Etapa | Módulo | Situação |
+|---|---|---|
+| 1. Conteúdo da nota | [`conteudo.py`](../src/ocr/gerador/conteudo.py) | Pronta |
+| 2. Renderizador do cupom | a definir | Pendente |
+| 3. Degradações (papel térmico, desfoque) | a definir | Pendente |
+| 4. Lote: imagem + `metadata.jsonl` | a definir | Pendente |
+
+## Conteúdo da nota
+
+`gerar_nota(semente, catalogo)` devolve uma `NotaImpressa` com:
+
+- **Mercado e CNPJ fictícios**, sorteados por código, para o cupom parecer real. Não são gravados no rótulo (LGPD, ver [`ocr-esquema.md`](ocr-esquema.md)).
+- **Data** entre 01/01/2025 e cerca de 700 dias depois.
+- **3 a 40 linhas**, com a maioria perto de 12 (distribuição triangular).
+- **Itens**: sorteia primeiro o produto-base, depois uma das suas descrições impressas ([`ocr-catalogo.md`](ocr-catalogo.md)).
+- **Quantidades**: embalados saem em inteiros (1 é o mais comum); pesáveis saem em múltiplos de 0,002 kg, como a balança dos mercados. Um pesável pode repetir em várias linhas com pesos diferentes, como nas notas reais.
+- **Preços e total**: calculados em `Decimal`, com o total igual à soma das linhas. Existem só para desenhar o cupom.
+- **Chave de acesso** de 44 dígitos, montada como a real (UF, ano e mês, CNPJ do mercado, modelo, série, número). O dígito verificador é sorteado, não calculado.
+
+`NotaImpressa.rotulo()` devolve o `Nota` do esquema, **sem preços, total, mercado nem CNPJ**. É o que o Donut aprende a produzir.
+
+## Exemplo
+
+```python
+from gerador.catalogo import carregar_catalogo
+from gerador.conteudo import gerar_nota
+
+nota = gerar_nota(42, carregar_catalogo())
+nota.rotulo().model_dump_json()
+```
+
+## Limitações
+
+- A distribuição de itens e quantidades é uma suposição razoável, não medida em um grande volume de notas.
+- Cestas são sorteadas ao acaso: não há combinações típicas (por exemplo, pizza com molho e farinha), como numa compra real.
+- A chave de acesso não passa na validação do dígito verificador. O modelo só lê os dígitos, mas um validador externo rejeitaria a chave.
+- Mercado e CNPJ fictícios podem, por acaso, coincidir com empresas reais.
