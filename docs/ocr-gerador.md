@@ -8,7 +8,7 @@ O gerador produz, para cada **semente**, uma nota completa: o conteúdo para des
 | 2a. Composição do cupom em texto (3 layouts) | [`cupom.py`](../src/ocr/gerador/cupom.py) | Pronta |
 | 2b. Desenho do cupom (fonte, negrito, QR Code) | [`desenho.py`](../src/ocr/gerador/desenho.py) | Pronta |
 | 3. Degradações (papel térmico, desfoque) | [`degradacao.py`](../src/ocr/gerador/degradacao.py) | Pronta |
-| 4. Lote: imagem + `metadata.jsonl` | a definir | Pendente |
+| 4. Lote: imagens + `metadata.jsonl` + manifesto | [`lote.py`](../src/ocr/gerador/lote.py) | Pronta |
 
 ## Conteúdo da nota
 
@@ -68,6 +68,40 @@ Implementada com Pillow e NumPy, sem dependências extras.
 
 A largura é fixa em 900 px e a altura cresce com o número de itens, com mínimo de 1600. Nas medições com a distribuição atual, a altura mediana fica em 1200 a 1550 px, e cerca de 30% das notas do layout A passam de 1600 px, chegando a cerca de 2400 px. As notas reais são sempre 9:16, então essas fotos mais altas são mais compridas do que o que o modelo verá no teste. Antes do treino, convém redimensionar ou limitar a altura na entrada do Donut (S1-11).
 
+## Gerar um lote
+
+```bash
+cd src/ocr
+python -m gerador.lote --saida ../../data/ocr/v0 --quantidade 50 --semente-inicial 0
+```
+
+| Opção | Padrão | Uso |
+|---|---|---|
+| `--saida` | obrigatória | Pasta do lote. Use `data/`, que o Git ignora |
+| `--quantidade` | obrigatória | Número de notas |
+| `--semente-inicial` | 0 | A nota `i` usa a semente `semente-inicial + i`. Lotes com faixas de sementes diferentes não repetem notas |
+| `--processos` | todos os núcleos | Cada nota é independente, então o resultado é o mesmo com 1 ou com vários processos |
+
+Saída:
+
+```
+saida/
+  imagens/nota_0000000.jpg   # foto degradada, 900 px de largura, JPEG qualidade 92
+  metadata.jsonl             # formato do Donut: file_name + ground_truth
+  manifesto.jsonl            # id, semente, layout, arquivo, sha256, itens, largura, altura
+```
+
+Cada linha do `metadata.jsonl` tem o rótulo no formato que o Donut espera:
+
+```json
+{"file_name": "imagens/nota_0001000.jpg", "ground_truth": "{\"gt_parse\": {\"data\": \"2026-01-21\", \"itens\": [{\"descricao\": \"LEITE SEMIDESN ELEGE 1L\", \"quantidade\": 3.0, \"unidade\": \"UN\"}], \"chave_acesso\": \"...\"}}"}
+```
+
+- O **layout** de cada nota é sorteado pela semente, e as três famílias aparecem em proporção parecida.
+- O **manifesto** é a base da divisão em treino, validação e teste (S2-01), que será por id, sem sobreposição.
+- O comando **recusa** uma pasta que já tem um lote, para não misturar notas de gerações diferentes.
+- Desempenho medido: 40 notas em 3,6 s com 10 núcleos, ou seja, cerca de 5 minutos para 3.000 notas. Cada imagem pesa cerca de 240 KB.
+
 ## Exemplo
 
 ```python
@@ -80,7 +114,9 @@ nota.rotulo().model_dump_json()
 
 ## Limitações
 
-- A distribuição de itens e quantidades é uma suposição razoável, não medida em um grande volume de notas.
+- O hash do manifesto garante a integridade do lote gerado, mas a imagem pode variar em bytes entre versões da biblioteca de JPEG. Para reproduzir um dataset, use o arquivo versionado (S2-02), e não a regeneração.
+- Quantidades inteiras saem no rótulo como `3.0`. A métrica de avaliação (S2-05) deve comparar números, e não texto.
+- A distribuição de itens foi calibrada em apenas dez notas reais, e a de quantidades é uma suposição razoável, não medida.
 - Cestas são sorteadas ao acaso: não há combinações típicas (por exemplo, pizza com molho e farinha), como numa compra real.
 - A chave de acesso não passa na validação do dígito verificador. O modelo só lê os dígitos, mas um validador externo rejeitaria a chave.
 - Mercado e CNPJ fictícios podem, por acaso, coincidir com empresas reais.
