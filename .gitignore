@@ -65,7 +65,3 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
-
-# --- 7. Claude Code (config local de cada pessoa) ---
-.claude/
-CLAUDE.md
