@@ -7,7 +7,7 @@ O gerador produz, para cada **semente**, uma nota completa: o conteúdo para des
 | 1. Conteúdo da nota | [`conteudo.py`](../src/ocr/gerador/conteudo.py) | Pronta |
 | 2a. Composição do cupom em texto (3 layouts) | [`cupom.py`](../src/ocr/gerador/cupom.py) | Pronta |
 | 2b. Desenho do cupom (fonte, negrito, QR Code) | [`desenho.py`](../src/ocr/gerador/desenho.py) | Pronta |
-| 3. Degradações (papel térmico, desfoque) | a definir | Pendente |
+| 3. Degradações (papel térmico, desfoque) | [`degradacao.py`](../src/ocr/gerador/degradacao.py) | Pronta |
 | 4. Lote: imagem + `metadata.jsonl` | a definir | Pendente |
 
 ## Conteúdo da nota
@@ -16,7 +16,7 @@ O gerador produz, para cada **semente**, uma nota completa: o conteúdo para des
 
 - **Mercado e CNPJ fictícios**, sorteados por código, para o cupom parecer real. Não são gravados no rótulo (LGPD, ver [`ocr-esquema.md`](ocr-esquema.md)).
 - **Data** entre 01/01/2025 e cerca de 700 dias depois.
-- **3 a 40 linhas**, com a maioria perto de 12 (distribuição triangular).
+- **3 a 30 linhas**, em geral curtas (mediana de 6, 90% até 15), seguindo a distribuição de dez notas reais (de 3 a 23 itens, mediana perto de 7). A quantidade vem de uma distribuição exponencial a partir de 3 itens.
 - **Itens**: sorteia primeiro o produto-base, depois uma das suas descrições impressas ([`ocr-catalogo.md`](ocr-catalogo.md)).
 - **Quantidades**: embalados saem em inteiros (1 é o mais comum); pesáveis saem em múltiplos de 0,002 kg, como a balança dos mercados. Um pesável pode repetir em várias linhas com pesos diferentes, como nas notas reais.
 - **Preços e total**: calculados em `Decimal`, com o total igual à soma das linhas. Existem só para desenhar o cupom.
@@ -51,6 +51,22 @@ Tudo o que não é rótulo (endereço, tributos, Procon, operador, protocolo, co
 - Negrito e escala vêm da composição. O total do layout B sai ampliado e as linhas ao lado do QR Code saem reduzidas.
 - O QR Code é gerado com a biblioteca `qrcode` e aponta para a chave de acesso.
 - O resultado tem cerca de 700 a 900 px de largura e cresce em altura com o número de itens.
+
+## Degradação: do cupom limpo à foto
+
+`degradar(cupom_desenhado, semente)` devolve uma foto RGB de 900 px de largura, no formato retrato das fotos reais (900 × 1600 nas notas de teste). Todo o sorteio vem da semente, então a mesma semente gera a mesma foto. As etapas, em ordem:
+
+1. **Borrão no CPF** em metade das notas, como nas notas reais de teste.
+2. **Tinta desbotada**: força, irregularidade e falhas de impressão sorteadas.
+3. **Papel**: tons de branco a creme claro, **dobras horizontais** e **amassados diagonais** como sombra e brilho, sombra no topo e luz levemente quente.
+4. **Enquadramento**: o papel ocupa de 62% a 88% da largura, com leve rotação e inclinação (perspectiva), sobre um **fundo escuro texturizado**, como o tecido das fotos reais.
+5. **Câmera**: iluminação irregular, desfoque, ruído de sensor e compressão JPEG de qualidade 55 a 90.
+
+Implementada com Pillow e NumPy, sem dependências extras.
+
+### Altura da foto
+
+A largura é fixa em 900 px e a altura cresce com o número de itens, com mínimo de 1600. Nas medições com a distribuição atual, a altura mediana fica em 1200 a 1550 px, e cerca de 30% das notas do layout A passam de 1600 px, chegando a cerca de 2400 px. As notas reais são sempre 9:16, então essas fotos mais altas são mais compridas do que o que o modelo verá no teste. Antes do treino, convém redimensionar ou limitar a altura na entrada do Donut (S1-11).
 
 ## Exemplo
 

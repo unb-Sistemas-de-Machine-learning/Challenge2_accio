@@ -26,11 +26,11 @@ def test_fontes_versionadas_existem():
 
 
 @pytest.mark.parametrize("layout", list(Layout))
-def test_cupom_vira_imagem_em_tons_de_cinza_estreita_e_alta(catalogo, layout):
+def test_cupom_vira_imagem_em_tons_de_cinza_em_retrato(catalogo, layout):
     _, desenhado = _desenhar(catalogo, 3, layout)
 
     assert desenhado.imagem.mode == "L"
-    assert desenhado.imagem.height > 2 * desenhado.imagem.width
+    assert desenhado.imagem.height > desenhado.imagem.width
 
 
 def test_mesma_semente_gera_a_mesma_imagem(catalogo):

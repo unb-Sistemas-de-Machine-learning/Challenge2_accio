@@ -8,8 +8,8 @@ from gerador.catalogo import Produto
 from gerador.esquema import ItemNota, Nota, Unidade
 
 MINIMO_DE_ITENS = 3
-MAXIMO_DE_ITENS = 40
-MODA_DE_ITENS = 12
+MAXIMO_DE_ITENS = 30
+MEDIA_DE_ITENS_ACIMA_DO_MINIMO = 5
 CHANCE_DE_REPETIR_PESAVEL = 0.2
 MAXIMO_DE_REPETICOES = 3
 QUANTIDADES_EMBALADAS = [1, 2, 3, 4, 6]
@@ -91,7 +91,8 @@ def _sortear_chave_de_acesso(rng: random.Random, cnpj: str, data: date) -> str:
 
 
 def _sortear_quantidade_de_linhas(rng: random.Random) -> int:
-    return round(rng.triangular(MINIMO_DE_ITENS, MAXIMO_DE_ITENS, MODA_DE_ITENS))
+    acima_do_minimo = round(rng.expovariate(1 / MEDIA_DE_ITENS_ACIMA_DO_MINIMO))
+    return min(MINIMO_DE_ITENS + acima_do_minimo, MAXIMO_DE_ITENS)
 
 
 def _agrupar_por_produto_base(catalogo: list[Produto]) -> dict[str, list[Produto]]:
