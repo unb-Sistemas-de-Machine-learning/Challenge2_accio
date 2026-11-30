@@ -6,7 +6,7 @@ O gerador produz, para cada **semente**, uma nota completa: o conteúdo para des
 |---|---|---|
 | 1. Conteúdo da nota | [`conteudo.py`](../src/ocr/gerador/conteudo.py) | Pronta |
 | 2a. Composição do cupom em texto (3 layouts) | [`cupom.py`](../src/ocr/gerador/cupom.py) | Pronta |
-| 2b. Desenho do cupom (fonte, negrito, QR Code) | a definir | Pendente |
+| 2b. Desenho do cupom (fonte, negrito, QR Code) | [`desenho.py`](../src/ocr/gerador/desenho.py) | Pronta |
 | 3. Degradações (papel térmico, desfoque) | a definir | Pendente |
 | 4. Lote: imagem + `metadata.jsonl` | a definir | Pendente |
 
@@ -41,6 +41,16 @@ Os três layouts foram descritos a partir da **estrutura** de três notas reais 
 | Comprovante de cartão | se pago com cartão | se pago com cartão | não |
 
 Tudo o que não é rótulo (endereço, tributos, Procon, operador, protocolo, comprovante de cartão) é impresso com dados fictícios, porque aparece nas notas reais e o modelo precisa aprender a ignorar. As linhas com CPF são marcadas como sensíveis, para o passo de degradação borrar parte delas, como nas notas reais de teste.
+
+## Desenho do cupom
+
+`desenhar_cupom(cupom, semente)` transforma as linhas em uma imagem limpa, em tons de cinza, e devolve também as **regiões sensíveis** (onde está o CPF) para a etapa de degradação.
+
+- **Fontes versionadas** em `src/ocr/gerador/fontes/`: DejaVu Sans Mono (licença Bitstream Vera/DejaVu) e Fira Mono (SIL OFL 1.1), ambas com negrito e de redistribuição livre. As licenças acompanham os arquivos. Versionar as fontes garante a mesma imagem no Mac, no Colab e na CI.
+- A semente sorteia a família e o tamanho da fonte (22 a 28 px). A fonte é **condensada na horizontal** (80% a 85%), como nas impressoras térmicas das notas reais.
+- Negrito e escala vêm da composição. O total do layout B sai ampliado e as linhas ao lado do QR Code saem reduzidas.
+- O QR Code é gerado com a biblioteca `qrcode` e aponta para a chave de acesso.
+- O resultado tem cerca de 700 a 900 px de largura e cresce em altura com o número de itens.
 
 ## Exemplo
 
