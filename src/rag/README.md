@@ -33,3 +33,13 @@ O RecipeNLG Lite é em inglês e tem licença **só não comercial**. Isso é re
 
 ## Frente
 Engenharia de Dados (Yan). As funções daqui são chamadas pelas DAGs de `src/airflow`.
+
+## Como rodar (baixar e explorar os dados)
+```bash
+cd src/rag
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-notebook.txt
+python -m receitas.baixar
+PYTHONPATH="$PWD" jupyter lab notebooks/exploracao_recipenlg.ipynb
+```
+Os dados são gravados em `data/raw/`, fora do Git. A lista de problemas dos dados está no fim do notebook.
