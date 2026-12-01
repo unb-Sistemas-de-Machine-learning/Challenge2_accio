@@ -36,33 +36,45 @@ O RecipeNLG Lite é em inglês e tem licença **só não comercial**. Isso é re
 ## Frente
 Engenharia de Dados (Yan). As funções daqui são chamadas pelas DAGs de `src/airflow`.
 
-## Como rodar (baixar e explorar os dados)
+## Preparar e atualizar as receitas
+Siga a ordem. Os passos podem ser repetidos.
+
+### O que é automático
+| Tarefa | Como acontece |
+|---|---|
+| Limpar ingredientes e descartar receitas inválidas | dentro da carga (passo 3), que é executada à mão |
+| Não duplicar receitas | dentro da carga, pelo `hash` |
+| Atualizar a busca por palavra (`tsv`) | o banco faz quando o texto muda |
+| Gerar embeddings novos ou desatualizados | à mão (passo 4) |
+| Remover linhas que a carga deixou de incluir | à mão, depois de conferir a lista (passo 6) |
+
+Ainda **não há DAG** que execute esses passos; a de ingestão é a issue S2-09.
+
+### 1. Ambiente
+Na raiz do repositório, com o `.env` preenchido, suba o banco e defina a conexão **sem exibir a senha**:
 ```bash
+docker compose up -d --wait db
+set -a; . ./.env; set +a
+export DATABASE_URL="postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:${POSTGRES_HOST_PORT:-5432}/${POSTGRES_DB}"
 cd src/rag
 python3.11 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-notebook.txt
+pip install -r requirements-embeddings.txt
+```
+Sem o `python3.11` instalado, o [uv](https://docs.astral.sh/uv/) cria o ambiente: troque a linha do `venv` por `uv venv --seed --python 3.11 && source .venv/bin/activate`.
+
+Se a senha tiver caracteres como `@`, `:`, `/` ou `#`, eles precisam ser codificados na URL. A instalação inclui o PyTorch só para CPU. Os próximos passos rodam em `src/rag`, no mesmo terminal.
+
+### 2. Baixar os dados
+```bash
 python -m receitas.baixar
-PYTHONPATH="$PWD" jupyter lab notebooks/exploracao_recipenlg.ipynb
 ```
-Os dados são gravados em `data/raw/`, fora do Git. A lista de problemas dos dados está no fim do notebook.
+O arquivo é conferido pelo hash e gravado em `data/raw/`, fora do Git.
 
-### Criar a tabela e os índices
-Com o banco do Compose no ar, na raiz do repositório:
+### 3. Carregar
 ```bash
-cat src/rag/sql/*.sql | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
-```
-O SQL pode ser reaplicado sem apagar dados. Ele **não altera** uma tabela `receitas` que já exista com outro formato: mudanças entram em novos arquivos numerados em `sql/`. Esta tabela foi criada antes das migrações da S1-04 e precisa ser alinhada com elas.
-
-### Testes
-`pytest` roda os testes sem banco e pula os de integração. Para rodá-los, defina `TEST_DATABASE_URL` apontando para um PostgreSQL de teste. Eles criam e apagam o esquema `teste_rag`.
-
-### Carregar as receitas
-Depois de baixar os dados, com o banco no ar, dentro de `src/rag`:
-```bash
-export DATABASE_URL=postgresql://USUARIO:SENHA@127.0.0.1:5432/BANCO   # valores do seu .env
 python -m receitas.carga
 ```
-A carga aplica o esquema, pode ser repetida sem duplicar e imprime um relatório. Uma receita é identificada pelo hash do título com o texto original dos ingredientes.
+A carga cria o que faltar no esquema (tabela, colunas e índices), pode ser repetida sem duplicar e imprime um relatório. Uma receita é identificada pelo hash do título com o texto original dos ingredientes.
 
 | Descarte | Regra | Receitas |
 |---|---|---|
@@ -73,15 +85,58 @@ A carga aplica o esquema, pode ser repetida sem duplicar e imprime um relatório
 
 Cada receita conta em um só motivo, o primeiro nesta ordem. De 7.198 lidas, 6.405 são carregadas. Nas receitas mantidas, itens vazios e `none none` são removidos de `ingredientes_texto` e `ner_texto`.
 
-Limitações: as regras são heurísticas; a conferência não foi exaustiva e ainda pode haver textos em outros idiomas ou preparos incompletos. A carga não apaga do banco uma receita que uma regra nova passe a descartar.
+Limitações: as regras são heurísticas; a conferência não foi exaustiva e ainda pode haver textos em outros idiomas ou preparos incompletos.
 
-### Gerar os embeddings
-Com as receitas carregadas e `DATABASE_URL` definida, dentro de `src/rag`:
+**Confira no relatório:** numa carga nova da base atual, 7.198 lidas, 793 descartadas e 6.405 inseridas. Ao repetir, 0 inseridas, 0 atualizadas e 6.405 inalteradas.
+
+### 4. Gerar os embeddings
 ```bash
-pip install -r requirements-embeddings.txt   # PyTorch só para CPU
 python -m receitas.embeddings
 ```
-Só gera o que falta: receitas sem vetor ou cujo título, nomes de ingredientes ou modelo mudaram. Na primeira execução, o modelo é baixado do Hugging Face. Depois de uma carga que insira ou altere receitas, rode o comando de novo.
+Só gera o que falta: receitas sem vetor ou cujo título, nomes de ingredientes ou modelo mudaram. Na primeira execução, o modelo é baixado do Hugging Face. **Rode depois de toda carga que insira ou altere receitas.**
+
+### 5. Conferir
+```bash
+docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) AS receitas, count(embedding) AS com_vetor FROM receitas"'
+python -m receitas.busca "chicken dinner"
+```
+As duas contagens devem ser iguais, e a busca deve listar receitas.
+
+### 6. Linhas antigas
+A carga **não apaga** do banco uma receita que passe a ser descartada. Para listar as linhas que a carga atual não incluiria (**não apaga nada**):
+```bash
+python -m receitas.obsoletas
+```
+Cada linha mostra o `id`, o motivo e o título. `nao_esta_no_arquivo` indica uma receita cujo título e ingredientes não estão no arquivo usado. Só são consideradas as receitas da fonte `recipenlg_lite`.
+
+**Revise a lista**, porque as regras podem errar. Confira também se o código e o arquivo são os mais recentes: com uma versão antiga, receitas válidas podem aparecer como obsoletas. Para apagar, informe a quantidade que apareceu (troque `N`):
+```bash
+python -m receitas.obsoletas --apagar N
+```
+Se a quantidade não conferir, nada é apagado. A exclusão não pode ser desfeita; para recuperar uma receita, ela precisa voltar a passar na carga e ter o embedding gerado de novo, com outro `id`.
+
+## Outras tarefas
+### Explorar os dados
+Dentro de `src/rag`, com os dados baixados:
+```bash
+pip install -r requirements-notebook.txt
+PYTHONPATH="$PWD" jupyter lab notebooks/exploracao_recipenlg.ipynb
+```
+A lista de problemas dos dados está no fim do notebook.
+
+### Aplicar só o esquema
+Opcional, porque a carga já faz isso. Na raiz do repositório:
+```bash
+cat src/rag/sql/*.sql | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
+```
+O SQL pode ser reaplicado sem apagar dados. Ele **não altera** uma tabela `receitas` que já exista com outro formato: mudanças entram em novos arquivos numerados em `sql/`. Esta tabela foi criada antes das migrações da S1-04 e precisa ser alinhada com elas.
+
+### Testes
+```bash
+pip install -r requirements-dev.txt
+ruff check . && ruff format --check . && pytest
+```
+Sem `TEST_DATABASE_URL`, os testes de banco são pulados. Para rodá-los, aponte essa variável para um PostgreSQL **de teste**. Eles criam e apagam o esquema `teste_rag`.
 
 ### Buscar receitas
 ```python

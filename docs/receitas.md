@@ -54,7 +54,7 @@ SELECT count(*) FROM receitas WHERE ner_texto ILIKE '%chicken%';
 ## Riscos e limitações
 - Os filtros são heurísticas calibradas nesta base. A conferência não foi exaustiva: podem restar textos em outros idiomas ou preparos incompletos, e pode haver receita descartada indevidamente.
 - A receita `beef and mushroom ragu with spaghetti squash` foi mantida, mas parte do preparo remete a outro lugar.
-- A carga não apaga do banco uma receita que uma regra nova passe a descartar; é preciso removê-la à parte.
+- A carga não apaga do banco uma receita que uma regra nova passe a descartar. A remoção é manual: o comando [`receitas.obsoletas`](../src/rag/receitas/obsoletas.py) lista as linhas e só apaga com a quantidade confirmada ([passo a passo](../src/rag/README.md#preparar-e-atualizar-as-receitas)).
 - Os ingredientes continuam como texto. A separação em quantidade, unidade e nome é a S2-09.
 - A tabela foi criada antes das migrações da S1-04 e precisa ser alinhada com elas.
 
