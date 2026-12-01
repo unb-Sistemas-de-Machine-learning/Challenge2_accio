@@ -131,3 +131,40 @@ A fusão fica em Python ([`fusao.py`](../src/rag/receitas/fusao.py)), o que perm
 - `rice` também casa com itens como `rice vinegar`.
 - Itens que a vírgula quebrou continuam quebrados até a padronização (S2-09).
 - Os nomes precisam estar em inglês; o vocabulário comum com a despensa em português ainda não foi definido.
+
+## Validação da busca
+Notebook: [`validacao_busca.ipynb`](../src/rag/notebooks/validacao_busca.ipynb), com 13 consultas sobre as 6.405 receitas.
+
+### Coerência
+Julgamento manual dos cinco primeiros, **feito pelo assistente de IA** usado no desenvolvimento, sem revisão humana. Não substitui o Recall@k e o MRR (S2-13).
+
+| # | Consulta | Pertinentes nos 5 | Observação |
+|---|---|---|---|
+| 1 | quick chicken dinner with rice | 5 | todas com frango e arroz; "quick" não é garantido (há *slow cooker*) |
+| 2 | vegan chocolate dessert | 3 | duas levam leite, creme de leite, sorvete ou manteiga: **não são veganas** |
+| 3 | breakfast with eggs and spinach | 5 | |
+| 4 | creamy tomato soup | 5 | sopas com tomate; nem todas cremosas pelo título |
+| 5 | grilled fish with lemon | 3 | entram abobrinha e frango; só uma é peixe grelhado |
+| 6 | mexican food with beans | 5 | |
+| 7 | chiken fryed rice (com erros) | 4 | uma só tem caldo de frango |
+| 8 | something to warm me up on a cold day | 0 | trouxe bebidas e sobremesas geladas: casou com *cold* |
+| 9 | pasta without meat | 1 | **a negação não funciona**: vieram linguiça e porco |
+| 10 | low carb dinner | 4 | julgado pelo título, sem dado de carboidrato; entra um brownie |
+| 11 | dinner + ingredientes chicken e rice | 5 | filtro respeitado |
+| 12 | something to cook tonight + despensa | 5 | filtro respeitado (ao menos um item); não indica o que falta |
+| 13 | jantar rápido com frango (português) | 2 | fora do idioma da base; só a lista vetorial respondeu |
+
+Nos pedidos diretos em inglês (1 a 7), 30 de 35 resultados foram pertinentes. A busca **não garante negação, restrição alimentar nem pedidos por intenção**. Isso é um risco para o usuário: um pedido "vegano" ou "sem carne" pode trazer receitas que não atendem. O app não deve apresentar esses resultados como garantidos.
+
+### Tempo de resposta
+A issue não define um número. Adotamos como meta menos de 500 ms por busca, com o modelo já carregado. **Atendida.**
+
+| Medida (300 buscas, 15 cenários) | Valor |
+|---|---|
+| Mediana | 22 ms |
+| Percentil 95 | 70 ms |
+| Pior tempo | 86 ms |
+| Calcular o vetor da consulta (mediana) | cerca de 9 ms |
+| Carregar o modelo (uma vez, ao iniciar) | cerca de 5 s |
+
+O cenário mais lento foi o filtro de despensa com 3 itens; com 15 e 30 itens ficou mais rápido. A causa não foi investigada. As medidas são de um notebook com 12 threads, banco local e um usuário por vez; não houve teste de carga nem medição no ambiente de deploy.

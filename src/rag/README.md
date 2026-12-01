@@ -104,3 +104,10 @@ Pela linha de comando, com `DATABASE_URL` definida: `python -m receitas.busca "c
 | `despensa` | a receita tem **ao menos um** |
 
 Filtros diferentes se acumulam. Receita sem o dado não passa no filtro. **Culinária, categoria, tempo e nutrição ainda estão vazios**, então esses filtros não devolvem nada até o enriquecimento (S2-10 e S2-11).
+
+### Validar a busca
+Com `DATABASE_URL` definida e os embeddings gerados, dentro de `src/rag`:
+```bash
+pip install -r requirements-notebook.txt -r requirements-embeddings.txt
+PYTHONPATH="$PWD" jupyter lab notebooks/validacao_busca.ipynb
+```
