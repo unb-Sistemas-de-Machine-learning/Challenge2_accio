@@ -33,3 +33,42 @@ O RecipeNLG Lite é em inglês e tem licença **só não comercial**. Isso é re
 
 ## Frente
 Engenharia de Dados (Yan). As funções daqui são chamadas pelas DAGs de `src/airflow`.
+
+## Como rodar (baixar e explorar os dados)
+```bash
+cd src/rag
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-notebook.txt
+python -m receitas.baixar
+PYTHONPATH="$PWD" jupyter lab notebooks/exploracao_recipenlg.ipynb
+```
+Os dados são gravados em `data/raw/`, fora do Git. A lista de problemas dos dados está no fim do notebook.
+
+### Criar a tabela
+Com o banco do Compose no ar, na raiz do repositório:
+```bash
+docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < src/rag/sql/001_receitas.sql
+```
+O SQL pode ser reaplicado sem apagar dados. Ele **não altera** uma tabela `receitas` que já exista com outro formato: mudanças entram em novos arquivos numerados em `sql/`. Esta tabela foi criada antes das migrações da S1-04 e precisa ser alinhada com elas.
+
+### Testes
+`pytest` roda os testes sem banco e pula os de integração. Para rodá-los, defina `TEST_DATABASE_URL` apontando para um PostgreSQL de teste. Eles criam e apagam o esquema `teste_rag`.
+
+### Carregar as receitas
+Depois de baixar os dados, com o banco no ar, dentro de `src/rag`:
+```bash
+export DATABASE_URL=postgresql://USUARIO:SENHA@127.0.0.1:5432/BANCO   # valores do seu .env
+python -m receitas.carga
+```
+A carga aplica o esquema, pode ser repetida sem duplicar e imprime um relatório. Uma receita é identificada pelo hash do título com o texto original dos ingredientes.
+
+| Descarte | Regra | Receitas |
+|---|---|---|
+| `na_lista_de_exclusao` | `uid` listado em `receitas/exclusoes.csv`, com o motivo: outro idioma, spam ou preparo ausente, achados em conferência | 11 |
+| `sem_ingredientes` | não sobra ingrediente depois de remover itens vazios e `none none` | 179 |
+| `sem_preparo` | há link ou aviso e menos de 150 caracteres de texto antes dele | 92 |
+| `em_holandes` | heurística por palavras comuns do holandês | 510 |
+
+Cada receita conta em um só motivo, o primeiro nesta ordem. De 7.198 lidas, 6.406 são carregadas. Nas receitas mantidas, itens vazios e `none none` são removidos de `ingredientes_texto` e `ner_texto`.
+
+Limitações: as regras são heurísticas; a conferência não foi exaustiva e ainda pode haver textos em outros idiomas ou preparos incompletos. A carga não apaga do banco uma receita que uma regra nova passe a descartar.

@@ -1,0 +1,54 @@
+from receitas.carga import DUPLICADA, carregar, ler_csv, preparar_lote
+from receitas.esquema import aplicar_esquema
+
+
+def linha(nome="boiled egg", **campos):
+    return {
+        "uid": nome,
+        "name": nome,
+        "description": "an egg",
+        "link": "",
+        "ner": "egg",
+        "ingredients": "1.0 egg",
+        "steps": "boil the egg .",
+    } | campos
+
+
+def test_le_csv_separado_por_tabulacao(tmp_path):
+    caminho = tmp_path / "receitas.csv"
+    caminho.write_text('uid\tname\nu1\t"egg\ttoast"\n', encoding="utf-8")
+
+    assert list(ler_csv(caminho)) == [{"uid": "u1", "name": "egg\ttoast"}]
+
+
+def test_lote_conta_descartes_e_duplicadas():
+    linhas = [linha(), linha(), linha("vazia", ingredients="none none")]
+
+    receitas, relatorio = preparar_lote(linhas)
+
+    assert len(receitas) == 1
+    assert relatorio.lidas == 3
+    assert relatorio.descartadas == {DUPLICADA: 1, "sem_ingredientes": 1}
+
+
+def test_carregar_duas_vezes_nao_duplica(conexao):
+    aplicar_esquema(conexao)
+    linhas = [linha("a"), linha("b")]
+
+    primeira = carregar(conexao, linhas)
+    segunda = carregar(conexao, linhas)
+
+    assert (primeira.inseridas, primeira.total_no_banco) == (2, 2)
+    assert (segunda.inseridas, segunda.atualizadas, segunda.inalteradas) == (0, 0, 2)
+    assert segunda.total_no_banco == 2
+
+
+def test_carregar_atualiza_receita_que_mudou(conexao):
+    aplicar_esquema(conexao)
+    carregar(conexao, [linha()])
+
+    relatorio = carregar(conexao, [linha(steps="fry the egg .")])
+
+    assert (relatorio.inseridas, relatorio.atualizadas) == (0, 1)
+    instrucoes = conexao.execute("SELECT instrucoes FROM receitas").fetchall()
+    assert instrucoes == [("fry the egg .",)]
