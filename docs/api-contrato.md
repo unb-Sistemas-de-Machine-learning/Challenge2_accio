@@ -1,0 +1,88 @@
+# API: contrato OpenAPI (S1-04)
+
+O contrato foi escrito **antes** da implementação, para o app e os agentes avançarem em paralelo. A fonte é o código ([`src/api/app/modelos.py`](../src/api/app/modelos.py) e os roteadores); o arquivo [`src/api/openapi.json`](../src/api/openapi.json) é gerado dele e fica no repositório. A interface navegável está em `/docs` com a API de pé.
+
+## Modo mock
+
+Com `MOCK=1` (variável de ambiente), cada rota responde com o **exemplo do contrato**, sem banco nem OCR. Sem `MOCK`, as rotas respondem `501` com `codigo: nao_implementado` até a implementação entrar (S2-06 e S2-07).
+
+```bash
+# local
+cd src/api && MOCK=1 uvicorn app.main:app --port 8000
+
+# Docker Compose: o arquivo de sobreposição liga o modo mock
+docker compose -f compose.yaml -f compose.mock.yaml up --build api
+```
+
+Quem faz o app usa essas respostas desde já; as respostas do mock são fixas (a rota devolve o mesmo exemplo, trocando só o id pedido na URL).
+
+## Rotas
+
+| Método e rota | Para quê | Resposta |
+|---|---|---|
+| `GET /health` | Saúde da API e do banco | `200` ou `503` |
+| `GET /despensa` | Itens da despensa | `200` lista de `ItemDespensa` |
+| `GET /despensa/vencimentos?dias=3` | Itens que vencem na janela | `200` lista |
+| `POST /despensa/itens` | Adiciona item à mão | `201` `ItemDespensa` |
+| `PATCH /despensa/itens/{id}` | Edita quantidade, unidade, validade ou nome | `200` |
+| `DELETE /despensa/itens/{id}` | Remove o item | `204` |
+| `POST /notas` | **Envia a foto** (multipart, campo `imagem`): lê com o OCR e cria o rascunho | `201` `RascunhoDeNota` |
+| `GET /notas/{id}` | Consulta um rascunho | `200` |
+| `POST /notas/{id}/confirmar` | Grava os itens finais na despensa e registra as correções | `200` `NotaConfirmada` |
+| `POST /notas/{id}/descartar` | Descarta o rascunho | `200` |
+| `POST /ocr` | Só lê a imagem, sem gravar (testes e uso direto) | `200` `NotaLida` |
+| `POST /chat` | Mensagem ao supervisor, resposta síncrona | `200` `RespostaDeChat` |
+
+## Fluxo da nota
+
+1. O app envia a foto em `POST /notas`. A API lê com o OCR, checa se a nota já foi enviada e grava um **rascunho**. A resposta traz o `nota_id`, o aviso `repetida` e os itens lidos.
+2. Se `repetida = true`, nenhum rascunho novo é criado: a resposta traz `nota_repetida_id` e o app avisa o usuário.
+3. O usuário revisa item por item. Em `POST /notas/{id}/confirmar`, o app envia a **lista final**: item com `item_id` é um item lido (possivelmente editado); sem `item_id` é um item que o usuário adicionou; item do OCR que ficou fora da lista conta como removido. `data` e `chave_acesso` só vão se o usuário corrigiu.
+4. Os itens entram na despensa só nesse momento, e cada diferença em relação ao OCR vira uma correção (alimenta a DAG `qualidade_ocr`).
+
+## Erros
+
+Todo erro tem o mesmo formato: `{"codigo": "...", "detalhe": "..."}`.
+
+| Status | Quando | Códigos |
+|---|---|---|
+| `404` | Item ou nota não existe | `nota_nao_encontrada`, `item_nao_encontrado` |
+| `409` | Estado incompatível (confirmar nota já confirmada ou descartada) | `estado_invalido` |
+| `415` | Arquivo que não é JPEG, PNG nem WebP | `tipo_nao_aceito` |
+| `422` | Dados inválidos (campo faltando, quantidade zero, unidade fora da lista) ou nota ilegível | `dados_invalidos`, `nota_ilegivel` |
+| `501` | Rota ainda sem implementação (fora do modo mock) | `nao_implementado` |
+
+## Decisões
+
+- **Uma chamada para ler e gravar o rascunho** (`POST /notas` em multipart). O app faz uma chamada só, e a regra de duplicata fica na API, que os agentes também usam.
+- **Unidades fixas** (`UN`, `KG`, `G`, `L`, `ML`, `PCT`, `CX`), as mesmas do OCR; quantidade sempre maior que zero.
+- **Chat síncrono e em JSON**, sem streaming e sem imagem: para ler uma nota, o app usa `POST /notas` e, se quiser que o agente a revise, passa o `nota_id` na mensagem. Isso mantém a leitura de imagem num lugar só. A definição final de como o agente usa o rascunho é da S2-14 e **precisa de confirmação de quem faz os agentes**.
+- **Usuário único** (D14): não há login nem cabeçalho de autenticação. Limitação registrada.
+- **Perfil prático e nutrição**: o chat recebe o `perfil`; `kcal` e `nutricao_estimada` só vêm no perfil nutrição.
+
+## Como o app usa
+
+O app pode gerar tipos TypeScript direto do contrato:
+
+```bash
+npx openapi-typescript src/api/openapi.json -o src/app/api.d.ts
+```
+
+## Mudar o contrato
+
+O arquivo `openapi.json` tem um teste que falha se ele estiver desatualizado. Depois de mudar um modelo ou uma rota:
+
+```bash
+cd src/api && python -m app.exportar_openapi
+```
+
+e comite o arquivo junto. Mudança que quebra o contrato (campo removido ou renomeado) exige avisar o app (Matheus, por ora) e os agentes (Pedro) **antes** do merge.
+
+## Verificação
+
+Os testes conferem: cada exemplo valida contra o próprio modelo; o `openapi.json` está em dia; cada rota responde em modo mock com o status do contrato; sem `MOCK` a rota responde `501` no formato de erro; arquivo que não é imagem dá `415`; quantidade zero, unidade inválida e perfil inválido dão `422`. A API também foi subida de verdade em modo mock e respondeu a `GET /despensa` e `POST /notas` com a foto.
+
+## Limitações
+
+- O mock devolve sempre o mesmo exemplo; ele não guarda estado (adicionar um item não o faz aparecer em `GET /despensa`).
+- O contrato ainda não foi revisado pelo app e pelos agentes (critério da S1-04).

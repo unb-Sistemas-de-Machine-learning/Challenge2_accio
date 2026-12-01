@@ -16,6 +16,20 @@ jobs:
   api:
     name: API (lint e testes)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_PASSWORD: so_para_teste
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    env:
+      TEST_DATABASE_URL: postgresql://postgres:so_para_teste@127.0.0.1:5432/postgres
     defaults:
       run:
         working-directory: src/api
@@ -38,7 +52,7 @@ jobs:
         run: ruff format --check .
 
       - name: Testes
-        run: pytest
+        run: pytest -rs
 
   ocr:
     name: OCR (lint e testes)
