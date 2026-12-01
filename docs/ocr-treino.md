@@ -122,7 +122,30 @@ Pelo critério combinado em 30/11, **a decisão é "não atingiu"**. A análise 
 - **Chave de acesso:** 30%. É a parte mais difícil de ler (44 dígitos em texto pequeno) e é opcional no esquema.
 - O treino terminou longe da convergência (perda 0,24), então o resultado reflete **pouco treino**, e não necessariamente o limite do modelo.
 
-A rodada seguinte (300 notas, 20 épocas) mede a validação a cada 5 épocas, para mostrar se o modelo ainda melhora, usa decaimento linear da taxa de aprendizado e salva o adaptador no Drive. Cada rodada e o que mudou entre elas está em [`ocr-experimentos.md`](ocr-experimentos.md).
+Cada rodada e o que mudou entre elas está em [`ocr-experimentos.md`](ocr-experimentos.md).
+
+## Terceiro resultado e decisão da S1-11 (01/12): 300 notas, 20 épocas
+
+T4, **59,8 minutos**, 4,6 GB de memória no pico, perda de 13,03 para 0,208. A validação, medida a cada 5 épocas, subiu a cada medição:
+
+| Época | JSON válido | Itens lidos | Itens próximos | Data |
+|---|---|---|---|---|
+| 5 | 70% | 28% | 51% | 35% |
+| 10 | 100% | 49% | 75% | 45% |
+| 15 | 100% | 56% | 81% | 95% |
+| 20 | 95% | **61%** | 82% | 85% |
+
+No fim, com o avaliador tolerante: JSON válido 95% (estrito 35%), itens lidos 61%, itens próximos 82%, data 85%, chave de acesso 25%.
+
+**Decisão: seguir com o Donut.** O critério combinado (JSON válido de 90% ou mais e itens lidos de 50% ou mais) foi atingido, a GPU gratuita dá conta (T4, 4,6 GB de 16 GB) e a curva mostra que os erros eram de treino curto: 10 épocas na rodada anterior deram 38% de itens lidos.
+
+O que isso **não** garante:
+- A validação tem 20 notas, então há uns 8 a 10 pontos de incerteza nos 61%, e o limite de 50% fica dentro dessa margem.
+- É validação sintética. O desempenho nas notas reais só aparece na S2-05.
+- A chave de acesso (25%) e a data seguem como pontos fracos; a data melhorou muito com o treino, e a chave é opcional no esquema.
+- A curva ainda sobe na época 20, com retorno decrescente. A S2-03 mede o efeito de mais notas (500, 1.000 e 2.000).
+
+O histórico completo das três rodadas, com o que mudou em cada uma, está em [`ocr-experimentos.md`](ocr-experimentos.md).
 
 ## Limitações
 

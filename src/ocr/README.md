@@ -7,6 +7,9 @@ Modelo que lê a foto da notinha e devolve os itens em **JSON** (imagem para JSO
 - **Catálogo de produtos** e carregador: `gerador/dados/catalogo.csv` ([doc](../../docs/ocr-catalogo.md)).
 - **Gerador de notas sintéticas** ([doc](../../docs/ocr-gerador.md)): sorteia a nota a partir do catálogo com semente fixa, compõe o cupom em três layouts de NFC-e, desenha a imagem e a degrada como uma foto de celular.
 - **Comando de lote**: imagens, `metadata.jsonl` no formato do Donut e manifesto.
+- **Dataset v1** com divisão em treino, validação e teste sem sobreposição e verificação de vazamento: `python -m gerador.dataset` ([doc](../../docs/ocr-dataset.md)).
+- **Treino do Donut com LoRA** (`treino/`), avaliador e o notebook do Colab ([doc](../../docs/ocr-treino.md)). Decisão da S1-11: seguir com o Donut.
+- **Registro dos experimentos**: cada rodada de treino, o que mudou e o resultado, em [`docs/ocr-experimentos.md`](../../docs/ocr-experimentos.md).
 
 ## Como rodar
 ```bash
@@ -18,9 +21,9 @@ python -m gerador.lote --saida ../../data/ocr/v0 --quantidade 50
 ```
 
 ## O que vai ficar aqui
-- **Divisão** do dataset em treino, validação e teste (S2-01).
-- **Notebooks/scripts de treino** (fine-tuning no Colab ou Kaggle, executado manualmente).
-- **Avaliação:** acerto por campo e fração de notas 100% corretas, **sintético e real separados**.
+- **Versionamento** do dataset e dos pesos fora do Git (S2-02).
+- **Treino grande** com curva de aprendizado de 500, 1.000 e 2.000 notas (S2-03).
+- **Avaliação final:** acerto por campo e fração de notas 100% corretas, **sintético e real separados** (S2-05).
 - Código de inferência usado pela API.
 
 ## Ferramentas
