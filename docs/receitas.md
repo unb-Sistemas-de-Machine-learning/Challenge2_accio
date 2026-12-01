@@ -49,7 +49,7 @@ O notebook registra a análise inicial, que estimava 774 descartes. O total fina
 SELECT count(*) FROM receitas WHERE ner_texto ILIKE '%chicken%';
 -- 1150
 ```
-É uma busca por trecho de texto, só para mostrar que os dados são consultáveis por SQL. A busca híbrida é a próxima etapa (S1-08).
+É uma busca por trecho de texto, só para mostrar que os dados são consultáveis por SQL. A busca usada pela aplicação está em [Busca híbrida](#busca-híbrida).
 
 ## Riscos e limitações
 - Os filtros são heurísticas calibradas nesta base. A conferência não foi exaustiva: podem restar textos em outros idiomas ou preparos incompletos, e pode haver receita descartada indevidamente.

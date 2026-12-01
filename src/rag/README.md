@@ -2,7 +2,9 @@
 
 Camada de **dados de receitas e busca**: onde as receitas são carregadas, enriquecidas e buscadas.
 
-## O que vai ficar aqui
+**Já existe:** carga, embeddings, índices e busca híbrida com RRF. **Ainda não:** padronização de ingredientes, enriquecimento, re-rank e conjunto de avaliação.
+
+## O que esta camada cobre
 - **Carga do RecipeNLG Lite** no PostgreSQL (issue S1-06).
 - **Padronização de ingredientes.**
 - **Enriquecimento nutricional** com a **TBCA (USP)**; plano B: TACO (Unicamp). Ingredientes em inglês são mapeados uma vez para o nome da TBCA, com cache. Sem correspondência confiável, o LLM estima e o valor fica marcado como **estimativa**.
@@ -44,7 +46,7 @@ PYTHONPATH="$PWD" jupyter lab notebooks/exploracao_recipenlg.ipynb
 ```
 Os dados são gravados em `data/raw/`, fora do Git. A lista de problemas dos dados está no fim do notebook.
 
-### Criar a tabela
+### Criar a tabela e os índices
 Com o banco do Compose no ar, na raiz do repositório:
 ```bash
 cat src/rag/sql/*.sql | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
