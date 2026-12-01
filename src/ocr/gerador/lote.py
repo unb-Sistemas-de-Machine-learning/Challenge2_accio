@@ -3,6 +3,7 @@ import hashlib
 import json
 import os
 import random
+from collections.abc import Sequence
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import asdict, dataclass
 from functools import cache, partial
@@ -71,13 +72,12 @@ def _escrever_linhas(arquivo: Path, linhas: list[str]) -> None:
     arquivo.write_text("".join(f"{linha}\n" for linha in linhas), encoding="utf-8")
 
 
-def gerar_lote(
-    pasta: Path, quantidade: int, semente_inicial: int = 0, processos: int = 1
+def gerar_notas(
+    pasta: Path, sementes: Sequence[int], processos: int = 1
 ) -> list[RegistroDaNota]:
     if (pasta / ARQUIVO_DE_METADADOS).exists():
         raise FileExistsError(f"{pasta} já contém um lote")
     (pasta / PASTA_DE_IMAGENS).mkdir(parents=True, exist_ok=True)
-    sementes = range(semente_inicial, semente_inicial + quantidade)
     gerar = partial(_gerar_nota_em_disco, pasta)
     if processos == 1:
         resultados = [gerar(semente) for semente in sementes]
@@ -91,6 +91,13 @@ def gerar_lote(
         [json.dumps(asdict(registro)) for registro in registros],
     )
     return registros
+
+
+def gerar_lote(
+    pasta: Path, quantidade: int, semente_inicial: int = 0, processos: int = 1
+) -> list[RegistroDaNota]:
+    sementes = range(semente_inicial, semente_inicial + quantidade)
+    return gerar_notas(pasta, sementes, processos)
 
 
 def main(argumentos: list[str] | None = None) -> None:
