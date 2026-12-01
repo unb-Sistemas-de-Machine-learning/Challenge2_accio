@@ -32,7 +32,7 @@ Uma saída é válida quando todas as condições valem: tem `data` e `itens`; c
 O primeiro teste no Colab mostrou que a regra acima, aplicada ao pé da letra, rejeitava notas lidas quase certas. Passamos a medir de dois jeitos:
 
 - **Estrito:** a regra acima, sem exceção.
-- **Tolerante** (usado na decisão): aceita a **vírgula decimal** (`2,000`, como o cupom imprime) e, quando a **chave de acesso** não fecha em 44 dígitos, descarta só a chave e mantém a nota. A chave é opcional no esquema e é a parte mais difícil de ler, então um dígito errado não deve anular os itens. O erro da chave continua contado em `chave_correta`.
+- **Tolerante** (usado na decisão): aceita a **vírgula decimal** (`2,000`), a **unidade em outra caixa** (`Kg`, `kg`, `Un`, como cada layout imprime) e, quando a **chave de acesso** não fecha em 44 dígitos, descarta só a chave e mantém a nota. A chave é opcional no esquema e é a parte mais difícil de ler, então um dígito errado não deve anular os itens. O erro da chave continua contado em `chave_correta`.
 
 O número estrito é sempre exibido junto, para que a regra de decisão não pareça ajustada ao resultado. A mudança foi feita **depois** de ver o primeiro resultado, e isso está registrado aqui de propósito.
 
@@ -71,6 +71,16 @@ Código em [`treino/donut.py`](../src/ocr/treino/donut.py), chamado pelo noteboo
 ## Verificação feita no Mac (CPU), antes do Colab
 
 Para não gastar sessão de GPU com erro de código, rodamos a tubulação inteira em CPU: carregamento, tokens novos, LoRA, treino, geração e avaliador. Dois exemplos curtos, sobreajustados por 50 passos, viram texto lido da foto, com as tags novas, em formato válido, e a perda caiu de 13,7 para 0,08. Isso prova que o código funciona. **Não** prova o desempenho com 50 notas, nem o `fp16` e o consumo de memória na T4, que só o Colab mostra.
+
+## Reavaliar sem retreinar
+
+O notebook salva os textos gerados em `/content/textos.json`. Para medir de novo com outra versão do avaliador, num processo limpo, e ver **por que cada nota inválida falhou**:
+
+```bash
+python -m treino.reavaliar --textos /content/textos.json --validacao /content/dados/validacao --detalhes 3
+```
+
+`--detalhes N` mostra também o fim do texto gerado das primeiras N notas inválidas (útil para ver saída truncada). Serve também para a avaliação final (S2-05).
 
 ## Primeiro resultado no Colab (30/11)
 

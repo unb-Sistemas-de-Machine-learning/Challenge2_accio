@@ -8,6 +8,7 @@ from gerador.conteudo import gerar_nota
 from gerador.esquema import Nota
 from treino.formato import (
     TOKEN_DE_TAREFA,
+    motivo_da_invalidez,
     nota_para_tokens,
     tokens_especiais,
     validar_saida,
@@ -129,3 +130,41 @@ def test_tolerancia_nao_aceita_o_que_esta_fora_do_esquema():
     texto = nota_para_tokens(_rotulo([_item(unidade="LATA")]))
 
     assert validar_saida(texto) is None
+
+
+@pytest.mark.parametrize(
+    ("impresso", "esperado"), [("Kg", "KG"), ("kg", "KG"), ("Un", "UN")]
+)
+def test_unidade_impressa_em_outra_caixa_e_aceita_no_modo_tolerante(impresso, esperado):
+    texto = nota_para_tokens(_rotulo([_item(unidade=esperado)])).replace(
+        f"<s_unidade>{esperado}</s_unidade>", f"<s_unidade>{impresso}</s_unidade>"
+    )
+
+    assert validar_saida(texto, tolerante=False) is None
+    assert validar_saida(texto).itens[0].unidade.value == esperado
+
+
+def test_motivo_e_nulo_quando_a_saida_e_valida():
+    assert motivo_da_invalidez(nota_para_tokens(_rotulo([_item()]))) is None
+
+
+def test_motivo_aponta_estrutura_incompleta():
+    assert "estrutura" in motivo_da_invalidez("<s_data>2026-01-21</s_data>")
+
+
+@pytest.mark.parametrize(
+    ("trecho_bom", "trecho_ruim", "campo"),
+    [
+        ("<s_unidade>UN</s_unidade>", "<s_unidade>LATA</s_unidade>", "unidade"),
+        ("<s_data>2026-01-21</s_data>", "<s_data>2026-13-45</s_data>", "data"),
+        (
+            "<s_quantidade>1</s_quantidade>",
+            "<s_quantidade>x</s_quantidade>",
+            "quantidade",
+        ),
+    ],
+)
+def test_motivo_cita_o_campo_que_falhou(trecho_bom, trecho_ruim, campo):
+    texto = nota_para_tokens(_rotulo([_item()])).replace(trecho_bom, trecho_ruim)
+
+    assert campo in motivo_da_invalidez(texto)

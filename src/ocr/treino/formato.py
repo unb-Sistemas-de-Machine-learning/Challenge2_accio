@@ -55,9 +55,13 @@ def tokens_para_nota(texto: str) -> dict | None:
     return nota
 
 
-def _com_virgula_decimal_corrigida(nota: dict) -> dict:
+def _com_formato_do_cupom_corrigido(nota: dict) -> dict:
     itens = [
-        {**item, "quantidade": item["quantidade"].replace(",", ".")}
+        {
+            **item,
+            "quantidade": item["quantidade"].replace(",", "."),
+            "unidade": item["unidade"].upper(),
+        }
         for item in nota["itens"]
     ]
     return {**nota, "itens": itens}
@@ -67,17 +71,34 @@ def _sem_chave_de_acesso(nota: dict) -> dict:
     return {campo: valor for campo, valor in nota.items() if campo != "chave_acesso"}
 
 
+def _candidatas(nota: dict, tolerante: bool) -> list[dict]:
+    if not tolerante:
+        return [nota]
+    corrigida = _com_formato_do_cupom_corrigido(nota)
+    return [corrigida, _sem_chave_de_acesso(corrigida)]
+
+
 def validar_saida(texto: str, tolerante: bool = True) -> Nota | None:
     nota = tokens_para_nota(texto)
     if nota is None:
         return None
-    candidatas = [nota]
-    if tolerante:
-        corrigida = _com_virgula_decimal_corrigida(nota)
-        candidatas = [corrigida, _sem_chave_de_acesso(corrigida)]
-    for candidata in candidatas:
+    for candidata in _candidatas(nota, tolerante):
         try:
             return Nota.model_validate(candidata)
         except ValidationError:
             continue
+    return None
+
+
+def motivo_da_invalidez(texto: str) -> str | None:
+    nota = tokens_para_nota(texto)
+    if nota is None:
+        return "estrutura incompleta: faltam tags ou campos"
+    try:
+        Nota.model_validate(_candidatas(nota, tolerante=True)[-1])
+    except ValidationError as erro:
+        return "; ".join(
+            f"{'.'.join(str(parte) for parte in e['loc'])}: {e['msg']}"
+            for e in erro.errors()[:3]
+        )
     return None
