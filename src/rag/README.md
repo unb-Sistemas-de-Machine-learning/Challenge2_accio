@@ -64,10 +64,11 @@ A carga aplica o esquema, pode ser repetida sem duplicar e imprime um relatório
 
 | Descarte | Regra | Receitas |
 |---|---|---|
+| `na_lista_de_exclusao` | `uid` listado em `receitas/exclusoes.csv`, com o motivo: outro idioma, spam ou preparo ausente, achados em conferência | 11 |
 | `sem_ingredientes` | não sobra ingrediente depois de remover itens vazios e `none none` | 179 |
 | `sem_preparo` | há link ou aviso e menos de 150 caracteres de texto antes dele | 92 |
 | `em_holandes` | heurística por palavras comuns do holandês | 510 |
 
-Cada receita conta em um só motivo, o primeiro nesta ordem. De 7.198 lidas, 6.417 são carregadas. Nas receitas mantidas, itens vazios e `none none` são removidos de `ingredientes_texto` e `ner_texto`.
+Cada receita conta em um só motivo, o primeiro nesta ordem. De 7.198 lidas, 6.406 são carregadas. Nas receitas mantidas, itens vazios e `none none` são removidos de `ingredientes_texto` e `ner_texto`.
 
-Limitações: as regras são heurísticas; ficam ao menos um spam e textos em outros idiomas. A carga não apaga do banco uma receita que uma regra nova passe a descartar.
+Limitações: as regras são heurísticas; a conferência não foi exaustiva e ainda pode haver textos em outros idiomas ou preparos incompletos. A carga não apaga do banco uma receita que uma regra nova passe a descartar.

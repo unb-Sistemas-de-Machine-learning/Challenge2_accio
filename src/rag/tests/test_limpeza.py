@@ -1,12 +1,15 @@
 import pytest
 
 from receitas.limpeza import (
+    ARQUIVO_DE_EXCLUSOES,
     EM_HOLANDES,
+    NA_LISTA_DE_EXCLUSAO,
     SEM_CAMPO_OBRIGATORIO,
     SEM_INGREDIENTES,
     SEM_PREPARO,
     calcular_hash,
     em_holandes,
+    ler_exclusoes,
     limpar_ingredientes,
     preparar_receita,
     preparo_inutilizavel,
@@ -107,3 +110,17 @@ def test_receita_valida_usa_hash_do_texto_original():
     assert receita["ingredientes_texto"] == "1.0 egg"
     assert receita["descricao"] is None
     assert receita["hash"] == calcular_hash("boiled egg", "1.0 egg, none none")
+
+
+def test_lista_de_exclusao_tem_motivo_e_nao_repete_uid():
+    exclusoes = ler_exclusoes()
+    linhas = len(ARQUIVO_DE_EXCLUSOES.read_text(encoding="utf-8").splitlines()) - 1
+
+    assert len(exclusoes) == linhas
+    assert all(uid and motivo for uid, motivo in exclusoes.items())
+
+
+def test_descarta_receita_da_lista_de_exclusao():
+    uid = next(iter(ler_exclusoes()))
+
+    assert preparar_receita(linha(uid=uid)) == (None, NA_LISTA_DE_EXCLUSAO)

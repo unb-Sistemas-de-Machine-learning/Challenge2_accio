@@ -1,5 +1,7 @@
+import csv
 import hashlib
 import re
+from pathlib import Path
 
 FONTE = "recipenlg_lite"
 SEPARADOR = ", "
@@ -27,6 +29,17 @@ SEM_CAMPO_OBRIGATORIO = "sem_campo_obrigatorio"
 SEM_INGREDIENTES = "sem_ingredientes"
 SEM_PREPARO = "sem_preparo"
 EM_HOLANDES = "em_holandes"
+NA_LISTA_DE_EXCLUSAO = "na_lista_de_exclusao"
+
+ARQUIVO_DE_EXCLUSOES = Path(__file__).with_name("exclusoes.csv")
+
+
+def ler_exclusoes(caminho: Path = ARQUIVO_DE_EXCLUSOES) -> dict[str, str]:
+    with caminho.open(encoding="utf-8", newline="") as arquivo:
+        return {linha["uid"]: linha["motivo"] for linha in csv.DictReader(arquivo)}
+
+
+UIDS_EXCLUIDOS = frozenset(ler_exclusoes())
 
 
 def limpar_ingredientes(ingredientes: str, ner: str) -> tuple[str, str]:
@@ -64,6 +77,8 @@ def calcular_hash(titulo: str, ingredientes_originais: str) -> str:
 def preparar_receita(linha: dict[str, str]) -> tuple[dict | None, str | None]:
     if any(not linha[campo].strip() for campo in CAMPOS_OBRIGATORIOS):
         return None, SEM_CAMPO_OBRIGATORIO
+    if linha["uid"] in UIDS_EXCLUIDOS:
+        return None, NA_LISTA_DE_EXCLUSAO
     ingredientes, ner = limpar_ingredientes(linha["ingredients"], linha["ner"])
     if not ingredientes:
         return None, SEM_INGREDIENTES
