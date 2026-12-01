@@ -43,4 +43,4 @@ Erros comuns, com mensagem curta: variável faltando (lista só os nomes), chave
 
 Os testes (`pytest`, sem rede) cobrem a leitura da configuração, a mensagem de erro sem valores, o endereço e o modelo, e o fluxo do teste de conexão com um LangFuse e um modelo simulados. A chamada real (modelo e painel) é verificada à mão, e o resultado fica registrado abaixo.
 
-**Verificação real:** a preencher depois da primeira execução com as chaves.
+**Verificação real (01/12/2026):** `python -m agentes.teste_llm` com `deepseek-chat` e o projeto do LangFuse na região dos EUA (`LANGFUSE_BASE_URL=https://us.cloud.langfuse.com`). O modelo respondeu "A capital do Brasil é Brasília." com 19 tokens de entrada e 8 de saída, e o traço apareceu no painel, em *Tracing*, com o endereço impresso pelo comando.
