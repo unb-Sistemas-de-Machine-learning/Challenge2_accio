@@ -9,6 +9,7 @@ Modelo que lê a foto da notinha e devolve os itens em **JSON** (imagem para JSO
 - **Comando de lote**: imagens, `metadata.jsonl` no formato do Donut e manifesto.
 - **Dataset v1** com divisão em treino, validação e teste sem sobreposição e verificação de vazamento: `python -m gerador.dataset` ([doc](../../docs/ocr-dataset.md)).
 - **Treino do Donut com LoRA** (`treino/`), avaliador e o notebook do Colab ([doc](../../docs/ocr-treino.md)). Decisão da S1-11: seguir com o Donut.
+- **Dataset e pesos fora do Git**: `python -m artefatos` publica e baixa no Hugging Face Hub privado, com versão por tag e verificação de hash ([doc](../../docs/ocr-artefatos.md)).
 - **Registro dos experimentos**: cada rodada de treino, o que mudou e o resultado, em [`docs/ocr-experimentos.md`](../../docs/ocr-experimentos.md).
 
 ## Como rodar
@@ -21,7 +22,6 @@ python -m gerador.lote --saida ../../data/ocr/v0 --quantidade 50
 ```
 
 ## O que vai ficar aqui
-- **Versionamento** do dataset e dos pesos fora do Git (S2-02).
 - **Treino grande** com curva de aprendizado de 500, 1.000 e 2.000 notas (S2-03).
 - **Avaliação final:** acerto por campo e fração de notas 100% corretas, **sintético e real separados** (S2-05).
 - Código de inferência usado pela API.
