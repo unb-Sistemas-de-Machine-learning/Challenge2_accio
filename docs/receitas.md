@@ -110,3 +110,24 @@ Definidos em [`003_indices.sql`](../src/rag/sql/003_indices.sql). O conceito de 
 Os tempos são do banco, no notebook de desenvolvimento, sem contar o cálculo do vetor da consulta. Com cerca de 6 mil receitas, a busca exata também é viável.
 
 Ao medir pelo `psycopg`, desligue a preparação automática (`prepare_threshold=None`) e confira o plano: numa primeira medição, os modos tiveram resultados idênticos aos da busca exata, e ela foi descartada.
+
+## Busca híbrida
+Função `buscar(conexao, consulta, codificar, filtros)` em [`busca.py`](../src/rag/receitas/busca.py).
+
+1. Três listas de até 50 receitas, todas com os mesmos filtros: por palavra, por título parecido e por significado.
+2. Fusão por **Reciprocal Rank Fusion**: cada receita soma `1 / (60 + posição)` em cada lista onde aparece. Empates são resolvidos pelo `id`.
+3. Devolve as 20 melhores. O re-rank dessas 20 é a etapa S2-13.
+
+A fusão fica em Python ([`fusao.py`](../src/rag/receitas/fusao.py)), o que permite testá-la sem banco. Os valores dos filtros são enviados como parâmetros, nunca concatenados no SQL. As três listas rodam na mesma transação, e os ajustes do banco valem só dentro dela.
+
+### Decisões
+- **Palavra:** os termos são combinados com OU; a ordenação (`ts_rank_cd`) favorece quem casa melhor.
+- **Título parecido:** limite de similaridade por palavra em **0,5**. Com 0,6 (padrão), `chiken fryed rice` não achava nada; com 0,5, achou 4 receitas de arroz frito com frango. Com 0,4 e 0,3, entraram mais resultados distantes. A escolha usou 8 consultas e não foi medida com um conjunto de avaliação.
+- **Significado:** `ef_search = 100`, varredura iterativa e reordenação por distância (ver Índices).
+- **Ingredientes:** o filtro compara cada item de `ner` separadamente, então `chicken broth` não casa com os itens `chicken` e `broth`. Aceita plural (`egg` e `eggs`) e não confunde `egg` com `eggplant`.
+- **Despensa:** basta um ingrediente em comum. Saber o que falta para cozinhar é outra função (`cruzar_com_despensa`, S2-14).
+
+### Limitações do filtro de ingredientes
+- `rice` também casa com itens como `rice vinegar`.
+- Itens que a vírgula quebrou continuam quebrados até a padronização (S2-09).
+- Os nomes precisam estar em inglês; o vocabulário comum com a despensa em português ainda não foi definido.

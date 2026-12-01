@@ -80,3 +80,27 @@ pip install -r requirements-embeddings.txt   # PyTorch só para CPU
 python -m receitas.embeddings
 ```
 Só gera o que falta: receitas sem vetor ou cujo título, nomes de ingredientes ou modelo mudaram. Na primeira execução, o modelo é baixado do Hugging Face. Depois de uma carga que insira ou altere receitas, rode o comando de novo.
+
+### Buscar receitas
+```python
+from receitas.busca import buscar
+from receitas.embeddings import carregar_codificador
+from receitas.filtros import Filtros
+
+codificar = carregar_codificador()  # carregar uma vez e reaproveitar
+candidatas = buscar(
+    conexao, "chicken dinner", codificar, Filtros(ingredientes=("rice",))
+)
+```
+Pela linha de comando, com `DATABASE_URL` definida: `python -m receitas.busca "chicken dinner"`.
+
+`buscar` devolve até 20 candidatas, cada uma com os dados da receita, a pontuação e a posição em cada lista. **A consulta deve estar em inglês.**
+
+| Filtro | Efeito |
+|---|---|
+| `culinaria`, `categoria` | valor igual, sem diferenciar maiúsculas |
+| `tempo_max`, `kcal_max`, `gordura_max`, `acucar_max` | valor menor ou igual |
+| `ingredientes` | a receita tem **todos** (nomes em inglês) |
+| `despensa` | a receita tem **ao menos um** |
+
+Filtros diferentes se acumulam. Receita sem o dado não passa no filtro. **Culinária, categoria, tempo e nutrição ainda estão vazios**, então esses filtros não devolvem nada até o enriquecimento (S2-10 e S2-11).
