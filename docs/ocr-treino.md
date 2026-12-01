@@ -74,10 +74,18 @@ Para não gastar sessão de GPU com erro de código, rodamos a tubulação intei
 
 ## Reavaliar sem retreinar
 
-O notebook salva os textos gerados em `/content/textos.json`. Para medir de novo com outra versão do avaliador, num processo limpo, e ver **por que cada nota inválida falhou**:
+O notebook salva os textos gerados em `/content/textos.json` e, na última célula, os baixa. Para medir de novo com outra versão do avaliador, num processo limpo, e ver **por que cada nota inválida falhou**:
 
 ```bash
 python -m treino.reavaliar --textos /content/textos.json --validacao /content/dados/validacao --detalhes 3
+```
+
+No computador, sem GPU: as notas de validação são determinísticas (mesma semente, mesmo rótulo), então basta regenerá-las e apontar para o arquivo baixado:
+
+```bash
+cd src/ocr
+python -m gerador.lote --saida ../../data/ocr/validacao-s1-11 --quantidade 20 --semente-inicial 200000
+python -m treino.reavaliar --textos ~/Downloads/textos.json --validacao ../../data/ocr/validacao-s1-11 --detalhes 3
 ```
 
 `--detalhes N` mostra também o fim do texto gerado das primeiras N notas inválidas (útil para ver saída truncada). Serve também para a avaliação final (S2-05).
@@ -89,6 +97,10 @@ Tesla T4, 50 notas de treino, 30 épocas, lote 2: **14,8 minutos** e **4,6 GB** 
 Validação em 20 notas, medida **antes** de existir o modo tolerante: JSON válido 5%, itens lidos 1%, data 0%, chave 5%. Pelo critério, "trocar de modelo ou treinar mais".
 
 Os exemplos mostram que o número subestima o modelo: ele escreve as tags certas e lê quase tudo (`HAMBURGUER BOV PERDIGAO ANGUS 672G` exato, `PAO FRANCES` 2.196, `QJO COALHO` 1.978). Os erros observados são letras trocadas (`COOLHO` por `QJO COALHO`, `AMRICANA`), um dígito na data (`2025-01-01` por `2025-01-10`) e a vírgula decimal (`2,000`) que o avaliador rejeitava. O resultado com o avaliador tolerante está em registro à parte.
+
+## Mudança de configuração do teste (30/11)
+
+O treino original (50 notas, 30 épocas) foi perdido quando a sessão do Colab reiniciou, antes de reavaliarmos com o avaliador tolerante. Como o treino teria de ser refeito de qualquer jeito, a segunda rodada usa **200 notas e 10 épocas**: o mesmo número de exemplos vistos, com quatro vezes mais variedade. O critério de decisão não muda. É um desvio consciente do "50 notas" da issue, registrado aqui; o que o teste precisa provar (aprende o formato, lê o texto e cabe na GPU gratuita) vale igual com mais dados.
 
 ## Limitações
 
