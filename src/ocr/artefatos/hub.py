@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import time
 from collections.abc import Callable
 from pathlib import Path
 
@@ -13,6 +14,9 @@ CHECKPOINT_BASE = "naver-clova-ix/donut-base-finetuned-cord-v2"
 VARIAVEL_DO_USUARIO = "HF_USUARIO"
 TIPO_DATASET = "dataset"
 TIPO_MODELO = "model"
+LIMITE_DE_REQUISICOES_EXCEDIDO = 429
+ESPERA_DO_LIMITE_EM_SEGUNDOS = 310
+TENTATIVAS_DE_DOWNLOAD = 4
 
 
 class ErroDeArtefato(Exception):
@@ -29,6 +33,27 @@ def _baixar_padrao(**argumentos) -> str:
     from huggingface_hub import snapshot_download
 
     return snapshot_download(**argumentos)
+
+
+def _baixar_com_novas_tentativas(
+    baixar: Callable[..., str], esperar: Callable[[float], None] = time.sleep, **pedido
+) -> None:
+    for tentativa in range(1, TENTATIVAS_DE_DOWNLOAD + 1):
+        try:
+            baixar(**pedido)
+            return
+        except Exception as erro:
+            limitado = (
+                getattr(getattr(erro, "response", None), "status_code", None)
+                == LIMITE_DE_REQUISICOES_EXCEDIDO
+            )
+            if not limitado or tentativa == TENTATIVAS_DE_DOWNLOAD:
+                raise
+            print(
+                f"Limite de requisições do Hub; esperando {ESPERA_DO_LIMITE_EM_SEGUNDOS} s "
+                f"e retomando (tentativa {tentativa} de {TENTATIVAS_DE_DOWNLOAD})"
+            )
+            esperar(ESPERA_DO_LIMITE_EM_SEGUNDOS)
 
 
 def resolver_usuario(usuario: str | None, api) -> str:
@@ -179,7 +204,8 @@ def baixar_dataset(
 ) -> Path:
     api = api or _api_padrao()
     repositorio = f"{resolver_usuario(usuario, api)}/{REPOSITORIO_DO_DATASET}"
-    (baixar or _baixar_padrao)(
+    _baixar_com_novas_tentativas(
+        baixar or _baixar_padrao,
         repo_id=repositorio,
         repo_type=TIPO_DATASET,
         revision=versao,
@@ -231,7 +257,8 @@ def baixar_pesos(
 ) -> Path:
     api = api or _api_padrao()
     repositorio = f"{resolver_usuario(usuario, api)}/{REPOSITORIO_DOS_PESOS}"
-    (baixar or _baixar_padrao)(
+    _baixar_com_novas_tentativas(
+        baixar or _baixar_padrao,
         repo_id=repositorio,
         repo_type=TIPO_MODELO,
         revision=versao,

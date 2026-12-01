@@ -8,7 +8,7 @@ Modelo que lê a foto da notinha e devolve os itens em **JSON** (imagem para JSO
 - **Gerador de notas sintéticas** ([doc](../../docs/ocr-gerador.md)): sorteia a nota a partir do catálogo com semente fixa, compõe o cupom em três layouts de NFC-e, desenha a imagem e a degrada como uma foto de celular.
 - **Comando de lote**: imagens, `metadata.jsonl` no formato do Donut e manifesto.
 - **Dataset v1** com divisão em treino, validação e teste sem sobreposição e verificação de vazamento: `python -m gerador.dataset` ([doc](../../docs/ocr-dataset.md)).
-- **Treino do Donut com LoRA** (`treino/`), avaliador e o notebook do Colab ([doc](../../docs/ocr-treino.md)). Decisão da S1-11: seguir com o Donut.
+- **Treino do Donut com LoRA** (`treino/`), avaliador e os notebooks do Colab (S1-11) e do Kaggle (curva da S2-03) ([doc](../../docs/ocr-treino.md)). Decisão da S1-11: seguir com o Donut.
 - **Dataset e pesos fora do Git**: `python -m artefatos` publica e baixa no Hugging Face Hub privado, com versão por tag e verificação de hash ([doc](../../docs/ocr-artefatos.md)).
 - **Registro dos experimentos**: cada rodada de treino, o que mudou e o resultado, em [`docs/ocr-experimentos.md`](../../docs/ocr-experimentos.md).
 

@@ -77,8 +77,11 @@ Curva de aprendizado (validação a cada 5 épocas):
 - **Ressalvas honestas:** a validação tem só 20 notas (151 itens), então os 61% têm margem de erro de uns 8 a 10 pontos, e o limite de 50% fica dentro dessa margem. Além disso, olhamos a mesma validação quatro vezes (épocas 5, 10, 15 e 20), e só a escolha do número de épocas dependeu dela. A S2-05 mede com validação e teste de 250 notas cada e, no fim, com as notas reais.
 - **Decisão (01/12, critério combinado em 30/11):** a S1-11 fecha com **seguir com o Donut**. As decisões D4 (checkpoint CORD v2) e D5 (plano B) estão resolvidas: D4 confirmada, D5 não foi necessária.
 
-## Próxima rodada: R4 (S2-03)
+## Plano da curva de aprendizado: R4, R5 e R6 (S2-03)
 
-- **O que muda:** o treino passa para o dataset v1 da S2-01 ([`ocr-dataset.md`](ocr-dataset.md)): fotos em 9:16 (900 × 1600), perfis de degradação (leve, médio e forte) e divisão com 250 notas de validação e 250 de teste, sem sobreposição.
-- **Pontos abertos para a rodada:** número de épocas por tamanho de treino (a R3 ainda subia aos 20), tamanho de lote maior (a memória pico foi 4,6 GB em 16 GB) e tempo por rodada (cerca de 0,6 s por nota e época na T4).
-- **Registro:** a R4 e as seguintes entram aqui, no mesmo formato.
+- **O que muda:** o treino passa para o dataset v1 da S2-01 ([`ocr-dataset.md`](ocr-dataset.md)): fotos em 9:16 (900 × 1600), perfis de degradação (leve, médio e forte) e divisão com 250 notas de validação e 250 de teste, sem sobreposição. A validação passa de 20 para 250 notas, o que reduz a incerteza dos números.
+- **Plano (decisão de 01/12):** três rodadas no Kaggle com o mesmo número de passos (5.000, lote 2): R4 com 500 notas e 20 épocas, R5 com 1.000 e 10, R6 com 2.000 e 5. O quarto ponto da curva é a R3 (300 notas), que usou o dataset da S1-11 e outra validação; serve de referência, não de comparação direta.
+- **Por que os mesmos passos:** com 20 épocas em todas, a R6 levaria cerca de 6h40 e não caberia numa sessão. O efeito de menos épocas com mais dados fica registrado como limitação da curva.
+- **Tempo estimado:** cerca de 0,6 s por nota e época na T4 (R3), mais a avaliação das 250 notas.
+- **Registro:** o `run.json` de cada rodada tem os números; o resumo de cada uma entra aqui, no mesmo formato das anteriores, quando o resultado chegar.
+

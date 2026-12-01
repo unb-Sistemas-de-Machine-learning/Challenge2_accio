@@ -147,6 +147,24 @@ O que isso **não** garante:
 
 O histórico completo das três rodadas, com o que mudou em cada uma, está em [`ocr-experimentos.md`](ocr-experimentos.md).
 
+## Curva de aprendizado no Kaggle (S2-03)
+
+O notebook [`s2_03_curva_de_aprendizado_kaggle.ipynb`](../src/ocr/notebooks/s2_03_curva_de_aprendizado_kaggle.ipynb) treina no dataset v1 e mede sempre nas mesmas 250 notas de validação. Ele baixa o dataset pelo `python -m artefatos` (ver [`ocr-artefatos.md`](ocr-artefatos.md)) e chama `treino.rodada.executar_rodada`, que:
+
+- usa as primeiras N notas da divisão `train` (as menores rodadas são subconjuntos das maiores);
+- recusa rodar se alguma nota tiver tokens demais para o decoder (o rótulo seria cortado em silêncio);
+- salva o adaptador, os textos gerados e um `run.json` com dataset (versão e hash), commit do código, configuração, tempos, memória, perda e métricas.
+
+| Rodada | Notas | Épocas | Passos | Avaliação intermediária |
+|---|---|---|---|---|
+| R4 | 500 | 20 | 5.000 | época 10 |
+| R5 | 1.000 | 10 | 5.000 | época 5 |
+| R6 | 2.000 | 5 | 5.000 | nenhuma |
+
+Os passos são os mesmos nas três rodadas, para a diferença vir da quantidade de dados e não de treinar mais. Cada rodada cabe numa sessão do Kaggle (cerca de 1h40 de treino na T4, mais cerca de 20 minutos por avaliação de 250 notas, estimativa a confirmar). O Kaggle roda em segundo plano com o navegador fechado (*Save & Run All*), e o token de leitura do Hugging Face fica em *Secrets*.
+
+Verificação feita antes de ir ao Kaggle: uma rodada de uma época com um dataset de 4 notas, na CPU do Mac, passou de ponta a ponta (treino, avaliação, adaptador, `run.json`).
+
 ## Limitações
 
 - A comparação de descrição é exata. Um erro de uma letra conta como item não lido, o que é severo. A versão tolerante (distância de edição) fica para a avaliação final (S2-05).
