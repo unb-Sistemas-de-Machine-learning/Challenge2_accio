@@ -12,7 +12,7 @@ As extensões são criadas na primeira subida do banco por [`src/infra/db/init/0
 | Texto aproximado | `pg_trgm` | "Quais textos se parecem com este, mesmo com erro?" | Tolera erro de digitação e de OCR | Compara letras, não significado |
 | Vetorial | `pgvector` (`vector`) | "Quais receitas têm significado parecido?" | Acha o que as palavras exatas não acham | Depende do modelo de embeddings; pode errar o que é literal |
 
-Na busca da aplicação, as listas de resultados são fundidas com **Reciprocal Rank Fusion (RRF)** e reordenadas por um **cross-encoder** (cerca de 20 candidatos para 5). Cada técnica cobre a falha da outra.
+Na busca da aplicação, as listas de resultados são fundidas com **Reciprocal Rank Fusion (RRF)** e reordenadas por um **cross-encoder** (cerca de 20 candidatos para 5). Cada técnica cobre a falha da outra. A fusão já está implementada ([receitas.md](receitas.md)); o re-rank ainda não (S2-13).
 
 ## Como cada uma funciona
 
@@ -48,7 +48,7 @@ FROM receita ORDER BY emb <=> '[0.85,0.05,0.1]' LIMIT 3;
 Resultado no exemplo (vetores de 3 dimensões, só para ilustrar): "Chicken fried rice" 0,008; "Egg omelette" 0,031; "Tomato pasta" 0,821. Em produção os vetores têm centenas de dimensões e usam índice **HNSW**.
 
 ## Riscos e limitações
-- **Idioma:** as receitas (RecipeNLG Lite) estão em inglês e o usuário fala português. A consulta é reescrita em inglês antes da busca (decisão D7 do pipeline).
+- **Idioma:** as receitas (RecipeNLG Lite) estão em inglês e o usuário fala português. A consulta precisa ser reescrita em inglês antes da busca; isso caberá aos agentes e ainda não está implementado.
 - **Escolha do modelo de embeddings** afeta diretamente a qualidade da busca vetorial; será medida com Recall@k e MRR (S2-13).
 - **Índices vetoriais** trocam um pouco de precisão por velocidade (busca aproximada).
 - Os exemplos acima usam dados fictícios mínimos, apenas para demonstrar o funcionamento.
