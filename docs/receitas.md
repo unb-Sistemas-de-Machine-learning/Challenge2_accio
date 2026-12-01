@@ -34,15 +34,15 @@ Os comandos estão no [README de `src/rag`](../src/rag/README.md).
 | Descartadas: em holandês (heurística) | 510 |
 | Descartadas: sem ingredientes | 179 |
 | Descartadas: sem preparo utilizável | 92 |
-| Descartadas: lista de exclusão | 11 |
-| **Carregadas** | **6.406** |
+| Descartadas: lista de exclusão | 12 |
+| **Carregadas** | **6.405** |
 
-Cada receita descartada conta em um só motivo. Em 103 das carregadas, itens vazios ou `none none` foram removidos dos ingredientes. Uma segunda execução resultou em 0 inseridas, 0 atualizadas e 6.406 inalteradas.
+Cada receita descartada conta em um só motivo. Em 103 das carregadas, itens vazios ou `none none` foram removidos dos ingredientes. Uma segunda execução resultou em 0 inseridas, 0 atualizadas e 6.405 inalteradas.
 
-O notebook registra a análise inicial, que estimava 774 descartes. O total final é 792 porque as regras mudaram depois dela:
+O notebook registra a análise inicial, que estimava 774 descartes. O total final é 793 porque as regras mudaram depois dela:
 - a detecção de holandês ganhou uma segunda verificação, pela proporção de palavras, para pegar preparos curtos;
 - um preparo com link ou aviso só é descartado quando há menos de 150 caracteres antes dele, o que mantém receitas completas que apenas citam um site;
-- uma conferência do banco achou 11 receitas que passaram pelas regras (3 em holandês, 3 em alemão, 1 em italiano, 1 spam e 3 sem preparo). Elas estão em [`exclusoes.csv`](../src/rag/receitas/exclusoes.csv).
+- uma conferência do banco achou 12 receitas que passaram pelas regras (4 em holandês, 3 em alemão, 1 em italiano, 1 spam e 3 sem preparo). Elas estão em [`exclusoes.csv`](../src/rag/receitas/exclusoes.csv).
 
 ### Exemplo de consulta
 ```sql
@@ -72,6 +72,6 @@ SELECT count(*) FROM receitas WHERE ner_texto ILIKE '%chicken%';
 
 Cada vetor guarda uma assinatura do modelo e do texto. Se um deles mudar, a próxima execução refaz só os vetores afetados.
 
-**Execução:** os 6.406 vetores foram gerados em cerca de 77 s em CPU (12 threads), incluindo o carregamento do modelo, com pico de cerca de 0,9 GB de memória. Uma segunda execução não gerou nenhum.
+**Execução:** os vetores das 6.406 receitas então carregadas foram gerados em cerca de 77 s em CPU (12 threads), incluindo o carregamento do modelo, com pico de cerca de 0,9 GB de memória. Uma segunda execução não gerou nenhum.
 
 **Limitação:** o modelo não atende bem consultas em português. Num teste rápido, "jantar rápido com frango" trouxe resultados em geral sem relação com o pedido, enquanto consultas em inglês trouxeram títulos coerentes. Isso confirma que o pedido precisa ser reescrito em inglês. A qualidade da busca ainda será medida (S2-13).
