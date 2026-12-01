@@ -75,3 +75,38 @@ Cada vetor guarda uma assinatura do modelo e do texto. Se um deles mudar, a pró
 **Execução:** os vetores das 6.406 receitas então carregadas foram gerados em cerca de 77 s em CPU (12 threads), incluindo o carregamento do modelo, com pico de cerca de 0,9 GB de memória. Uma segunda execução não gerou nenhum.
 
 **Limitação:** o modelo não atende bem consultas em português. Num teste rápido, "jantar rápido com frango" trouxe resultados em geral sem relação com o pedido, enquanto consultas em inglês trouxeram títulos coerentes. Isso confirma que o pedido precisa ser reescrito em inglês. A qualidade da busca ainda será medida (S2-13).
+
+## Índices
+Definidos em [`003_indices.sql`](../src/rag/sql/003_indices.sql). O conceito de cada técnica está em [banco-de-dados.md](banco-de-dados.md).
+
+| Técnica | Índice | Sobre o quê |
+|---|---|---|
+| Palavra | GIN em `tsv` | título (peso maior) e nomes dos ingredientes, em inglês; a coluna é gerada pelo banco e acompanha o texto |
+| Texto parecido | GIN com `gin_trgm_ops` | título |
+| Significado | HNSW com distância de cosseno | `embedding` |
+
+### O que as consultas mostraram
+- **Palavra:** `websearch_to_tsquery` exige todos os termos. Para `quick chicken dinner with rice`, isso devolve 1 receita; aceitando qualquer termo, 1.671.
+- **Texto parecido:** com o limite padrão de comparação por palavra (0,6), `chiken fried rice` (um erro) encontra `chicken fried rice`, mas `chiken fryed rice` (dois erros, similaridade 0,54) não.
+
+### HNSW comparado com a busca exata
+12 consultas em inglês, pedindo 50 resultados, forçando o índice nas linhas "HNSW". A **cobertura** é a fração dos resultados da busca exata que o modo também trouxe. Os filtros usam `tsv` no lugar dos filtros por metadados, que ainda não têm dados.
+
+| Filtro | Modo | Resultados (média) | Cobertura média | Mediana |
+|---|---|---|---|---|
+| nenhum | exata | 50 | 1,000 | 20,8 ms |
+| nenhum | HNSW, `ef_search=40` (padrão) | 40 | 0,800 | 1,3 ms |
+| nenhum | HNSW, `ef_search=100` | 50 | 0,985 | 1,6 ms |
+| `chicken` (1.177 receitas) | HNSW, `ef_search=40` | 8,2 | 0,163 | 1,1 ms |
+| `chicken` | HNSW, `ef_search=100` | 18,5 | 0,370 | 1,6 ms |
+| `chicken` | HNSW, 100 + varredura iterativa | 50 | 0,982 | 3,3 ms |
+| `tofu` (42 receitas) | HNSW, `ef_search=40` | 0,3 | 0,008 | 0,8 ms |
+| `tofu` | HNSW, 100 + varredura iterativa | 42 | 1,000 | 22,5 ms |
+
+- Sem ajuste, o índice nunca passa de 40 resultados, e com filtro perde a maior parte deles; houve consulta sem nenhum.
+- Sem forçar nada, o banco **escolheu o HNSW com o filtro `chicken`**, então o problema atinge consultas normais. Com os filtros `tofu` e `saffron`, escolheu filtrar primeiro e comparar exatamente.
+- **Para a função de busca:** usar `hnsw.ef_search = 100` e `hnsw.iterative_scan = relaxed_order` na transação. Como esse modo pode devolver resultados levemente fora de ordem, é preciso reordenar por distância antes de numerar o ranking.
+
+Os tempos são do banco, no notebook de desenvolvimento, sem contar o cálculo do vetor da consulta. Com cerca de 6 mil receitas, a busca exata também é viável.
+
+Ao medir pelo `psycopg`, desligue a preparação automática (`prepare_threshold=None`) e confira o plano: numa primeira medição, os modos tiveram resultados idênticos aos da busca exata, e ela foi descartada.

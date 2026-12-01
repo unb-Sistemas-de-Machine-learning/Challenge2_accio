@@ -47,7 +47,7 @@ Os dados são gravados em `data/raw/`, fora do Git. A lista de problemas dos dad
 ### Criar a tabela
 Com o banco do Compose no ar, na raiz do repositório:
 ```bash
-docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < src/rag/sql/001_receitas.sql
+cat src/rag/sql/*.sql | docker compose exec -T db sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 ```
 O SQL pode ser reaplicado sem apagar dados. Ele **não altera** uma tabela `receitas` que já exista com outro formato: mudanças entram em novos arquivos numerados em `sql/`. Esta tabela foi criada antes das migrações da S1-04 e precisa ser alinhada com elas.
 
