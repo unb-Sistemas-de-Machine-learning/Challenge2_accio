@@ -40,12 +40,22 @@ python -m gerador.dataset verificar --saida ../../data/ocr/v1
 
 Gere o dataset oficial **depois** de commitar o gerador: o `dataset.json` grava o commit do código, e um commit com alterações pendentes não reproduz o dataset.
 
-Exemplo real (30 notas, 5 s num Mac M4):
+Exemplo real, o v1 (Mac M4 com 10 núcleos, 3 min 27 s, 533 MB):
 
 ```
-Dataset v0-demo gerado em .../dsv
+Dataset v1 gerado em ../../data/ocr/v1
 Verificação ok: divisões sem sobreposição
 ```
+
+| | Treino | Validação | Teste |
+|---|---|---|---|
+| Notas | 2.000 | 250 | 250 |
+| Sementes | 1.000.000 a 1.001.999 | 2.000.000 a 2.000.249 | 3.000.000 a 3.000.249 |
+| Perfil leve / médio / forte | 594 / 869 / 537 | 57 / 116 / 77 | 71 / 111 / 68 |
+| Layout A / B / C | 665 / 693 / 642 | 95 / 75 / 80 | 82 / 76 / 92 |
+| Itens por nota (mediana, máximo) | 6, 30 | 7, 30 | 6, 30 |
+
+Todas as 2.500 imagens têm hash diferente e 900 × 1600 px. O v1 foi gerado com o commit `c4096db` do gerador.
 
 ## Formato em disco
 
