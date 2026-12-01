@@ -2,7 +2,7 @@
 
 O projeto usa **um único PostgreSQL 16** (imagem `pgvector/pgvector:pg16`) para dados relacionais (despensa, notas, receitas) e para os três tipos de busca de receitas. Manter tudo em um só banco evita sincronizar dois sistemas e permite cruzar despensa e receitas na mesma consulta.
 
-As extensões são criadas na primeira subida do banco por [`src/infra/db/init/01-extensoes.sql`](../src/infra/db/init/01-extensoes.sql). As tabelas virão por migrações (issue S1-04).
+As extensões são criadas na primeira subida do banco por [`src/infra/db/init/01-extensoes.sql`](../src/infra/db/init/01-extensoes.sql). As tabelas virão por migrações (issue S1-04). Como a carga das receitas veio antes, a tabela `receitas` já existe em SQL próprio (ver [receitas.md](receitas.md)) e precisa ser alinhada com essas migrações.
 
 ## As três formas de busca
 
