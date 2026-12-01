@@ -9,6 +9,8 @@ Todos os integrantes usam Docker para que o ambiente seja o mesmo em Mac, Linux 
 | `db` | `pgvector/pgvector:pg16` | PostgreSQL com pgvector, pg_trgm e tsvector | 5432 (só `127.0.0.1`) |
 | `api` | construída de [`src/api/Dockerfile`](../src/api/Dockerfile) | FastAPI | 8000 |
 
+O perfil `airflow` acrescenta os serviços do Airflow, descritos em [airflow.md](airflow.md).
+
 ## Decisões e motivos
 
 - **Ordem de subida garantida.** O banco leva alguns segundos para aceitar conexões. O `db` tem um healthcheck (`pg_isready`) e a `api` declara `depends_on` com `condition: service_healthy`, então ela só inicia com o banco pronto.
@@ -34,5 +36,5 @@ O mesmo endpoint serve ao healthcheck do Docker, à CI e ao teste de fumaça do 
 
 ## Limitações conhecidas
 
-- O Airflow ainda não está no Compose (issue S1-07).
+- O Airflow só foi testado em Linux (ver [airflow.md](airflow.md)).
 - O Compose é de desenvolvimento. O de deploy na AWS será definido na S3-08.

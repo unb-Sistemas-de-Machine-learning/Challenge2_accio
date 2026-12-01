@@ -59,17 +59,34 @@ curl localhost:8000/health
 ```
 Resposta esperada: `{"status":"ok","banco":"ok"}`. A documentação interativa da API fica em http://localhost:8000/docs.
 
+### Airflow (opcional)
+Fica num perfil do Compose e só sobe quando você pede. O Docker precisa de **pelo menos 4 GB de memória**. Quem tem menos trabalha sem ele, com os dados já carregados.
+
+**Uma vez:** preencha no `.env` as variáveis `AIRFLOW_*`; o [`.env.example`](.env.example) mostra como gerar cada senha e chave. Se o seu `.env` é antigo, copie essas linhas para ele. No Linux, use em `AIRFLOW_UID` o resultado de `id -u`.
+
+**Ligar:**
+```bash
+docker compose --profile airflow up -d --build --wait
+```
+Painel em http://localhost:8080, com `AIRFLOW_ADMIN_USER` e `AIRFLOW_ADMIN_PASSWORD`. A DAG `exemplo_contar_receitas` começa pausada: ative-a e clique em *Trigger*. Ela exige as receitas carregadas ([como carregar](src/rag/README.md)).
+
+**Desligar só o Airflow** (banco e API continuam no ar):
+```bash
+docker compose stop airflow-apiserver airflow-scheduler airflow-dag-processor
+```
+Detalhes em [docs/airflow.md](docs/airflow.md).
+
 ### Derrubar
 ```bash
 docker compose down
 ```
-Para os contêineres e **mantém os dados** do banco no volume `pgdata`.
+Para os contêineres e **mantém os dados** do banco no volume `pgdata`. Se o Airflow foi ligado, use `docker compose --profile airflow down`, que remove também os contêineres dele.
 
 ### Limpar tudo
 ```bash
 docker compose down -v
 ```
-Remove também o volume: **apaga o banco**. Use para recomeçar do zero (as extensões são recriadas na próxima subida).
+Remove também o volume: **apaga o banco** (com `--profile airflow`, também os logs do Airflow, e o banco dele vai junto). Use para recomeçar do zero (as extensões são recriadas na próxima subida).
 
 ### Acessar o banco
 ```bash
