@@ -21,6 +21,14 @@ Outras faixas já em uso e que não se misturam com o v1: sementes a partir de 1
 
 Notas reais **não entram** em nenhuma divisão. Elas são o teste real separado (S2-04 e S2-05).
 
+## Variedade de aparência
+
+O v1 usa os **perfis de degradação** do gerador (leve 30%, médio 45%, forte 25%, ver [`ocr-gerador.md`](ocr-gerador.md)), além dos 3 layouts, 2 famílias de fonte, 7 tamanhos e das abreviações do catálogo. A variedade pesa mais do que a quantidade: a meta é cobrir da foto limpa à foto ruim, com rotação, desfoque, tinta desbotada, falhas de impressão, papel amassado e fundo claro ou escuro.
+
+- Todas as fotos do v1 têm **900 × 1600** (9:16), como as notas reais. Em notas longas o papel fica mais estreito e a letra menor.
+- O perfil de cada nota vai no manifesto, para a S2-05 medir o acerto **por perfil** (o esperado é acerto menor no forte).
+- Os perfis são suposições razoáveis sobre as notas reais borradas, não medidas. O teste real (S2-04) mostrará se a faixa forte é parecida demais, ou de menos, com a realidade.
+
 ## Como gerar e verificar
 
 ```bash
@@ -48,7 +56,7 @@ v1/
   train/  validation/  test/
     imagens/nota_1000000.jpg
     metadata.jsonl      # formato do Donut (file_name + ground_truth com gt_parse)
-    manifesto.jsonl     # id, semente, layout, arquivo, sha256, itens, largura, altura
+    manifesto.jsonl     # id, semente, layout, perfil, arquivo, sha256, itens, largura, altura
 ```
 
 Cada divisão segue o formato `imagefolder` do Hugging Face (`metadata.jsonl` ao lado de `imagens/`), que é o que o treino lê e o que a S2-02 vai publicar. No manifesto global, `arquivo` é o caminho a partir da raiz do dataset (`train/imagens/...`).

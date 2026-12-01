@@ -99,7 +99,7 @@ def gerar_dataset(
         sementes = escolher_sementes(
             divisao, quantidades[divisao], rotulo, chaves_vistas, itens_vistos
         )
-        registros = gerar_notas(pasta / divisao, sementes, processos)
+        registros = gerar_notas(pasta / divisao, sementes, processos, com_perfis=True)
         sementes_por_divisao[divisao] = sementes
         for semente in sementes:
             nota = rotulo(semente)
