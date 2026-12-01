@@ -1,0 +1,84 @@
+# OCR: registro dos experimentos de treino
+
+Cada rodada de treino do OCR é registrada aqui: o que mudou em relação à anterior, o resultado e o que aprendemos. A ideia é que dê para reconstruir **por que** o modelo está como está, e que as decisões fiquem justificadas por evidência, não por impressão.
+
+Condições comuns a todas as rodadas, salvo indicação: checkpoint `donut-base-finetuned-cord-v2`, LoRA (posto 16) no encoder e no decoder mais as linhas novas do vocabulário, imagem de entrada 1280 × 960, lote 2, GPU Tesla T4 (Colab gratuito), `fp16`, taxa de aprendizado inicial 2e-4. Notas de treino com sementes a partir de 100000 e de validação (20 notas) com sementes a partir de 200000, geradas pelo comando de lote. Detalhes do método em [`ocr-treino.md`](ocr-treino.md).
+
+## Versões do avaliador
+
+| Versão | O que mede | Quando |
+|---|---|---|
+| **v1 (estrita)** | JSON válido só se passar no esquema sem nenhuma exceção | R1 |
+| **v2 (tolerante)** | v1 mais aceitar vírgula decimal (`2,000`), unidade em outra caixa (`Kg`, `kg`) e descartar a chave de acesso quando ela não fecha em 44 dígitos; mantém o número estrito ao lado | R2 em diante |
+| **v2 + próximos** | v2 mais `itens_proximos` (descrição com até 2 letras de diferença), só informativa | R3 em diante |
+
+A decisão da S1-11 usa sempre a descrição **exata** (`itens_lidos >= 50%`) e `json_valido >= 90%`.
+
+## Visão geral
+
+| Rodada | Notas de treino | Épocas | Taxa de aprendizado | Tempo | Perda final | JSON válido | Itens lidos | Itens próximos | Data | Chave |
+|---|---|---|---|---|---|---|---|---|---|---|
+| R1 | 50 | 30 | 2e-4 constante | 14,8 min | 0,141 | 5% (v1) | 1% (v1) | n/d | 0% (v1) | 5% (v1) |
+| R2 | 200 | 10 | 2e-4 constante | 18,9 min | 0,241 | 90% (estrito 45%) | 38% | 63% | 30% | 30% |
+| R3 | 300 | 20 | 2e-4, queda linear até 10% | 59,8 min | 0,208 | 95% (estrito 35%) | **61%** | 82% | 85% | 25% |
+
+## R1: primeiro teste (50 notas, 30 épocas)
+
+- **Código:** commit `f66e0c4` (30/11 21:55).
+- **O que mudou:** é a rodada inicial.
+- **Resultado:** com o avaliador v1, JSON válido 5%, itens lidos 1%. Os dois exemplos que olhamos mostravam o modelo lendo quase tudo certo (`HAMBURGUER BOV PERDIGAO ANGUS 672G` exato, `PAO FRANCES` 2.196).
+- **O que aprendemos:** o avaliador estava rejeitando notas lidas quase certas. Três causas: a vírgula decimal que o layout A imprime (`2,000`), a caixa da unidade (`Kg`, `kg`, `Un`) e a chave de acesso de 44 dígitos, que anulava a nota inteira por um dígito errado. Isso levou ao avaliador v2.
+- **Limitação:** o modelo se perdeu (sessão do Colab reiniciada) antes da reavaliação, então o resultado de R1 com o avaliador v2 não existe.
+
+## R2: mais dados, menos épocas (200 notas, 10 épocas)
+
+- **Código:** commit `1f22012` (30/11 23:09).
+- **O que mudou em relação a R1:** notas de treino 50 → 200; épocas 30 → 10 (mesmo número de exemplos vistos, com quatro vezes mais variedade); avaliador v1 → v2.
+- **Resultado:** JSON válido 90% (estrito 45%), itens lidos 38%, itens próximos 63%, data 30%, chave 30%. Pelo critério (90% e 50%), **não atingiu**.
+- **O que aprendemos:**
+  - Os erros são de poucas letras (`AMRICANA`, `900AL`, `FRALDIHA`): 41% exatas, 55% com até 1 letra de diferença, 64% com até 2.
+  - Duas notas inválidas valem 20% dos itens: uma por uma tag quebrada, outra por uma data truncada.
+  - Data: nos layouts A e B o dia sai errado quase sempre; no layout C, que imprime a data em formato ISO, acerta.
+  - A perda ainda estava em 0,24 e a taxa era constante: **o treino estava curto**, e 10 épocas foi pouco.
+- **Decisão (30/11, Ângelo):** mais uma rodada com curva de validação, antes de fechar a S1-11.
+
+## R3: mais treino, curva e taxa decrescente (300 notas, 20 épocas)
+
+- **O que muda em relação a R2:**
+  - notas de treino 200 → 300;
+  - épocas 10 → 20;
+  - taxa de aprendizado com queda linear até 10% do valor inicial (R1 e R2 usaram taxa constante);
+  - validação medida a cada 5 épocas (curva de aprendizado dentro de uma rodada);
+  - adaptador salvo no Google Drive a cada avaliação e baixado no final;
+  - métrica informativa `itens_proximos`.
+- **Hipótese:** o treino curto explica a leitura com erros de letra; se for isso, os itens lidos devem subir ao longo das épocas e se aproximar de 50% ou passar.
+- **Como lemos o resultado:**
+  - Itens lidos subindo e chegando a 50% ou mais: S1-11 fecha com "seguir com o Donut".
+  - Subindo, mas com platô abaixo de 50%: seguir mesmo assim só com evidência de que mais dados ou mais épocas resolvem (a S2-03 tem a curva de 500, 1.000 e 2.000 notas).
+  - Sem melhora ao longo das épocas: a causa não é treino curto, e é preciso revisar resolução, taxa de aprendizado ou o modelo.
+- **Código:** commit `15a315a` (30/11 23:50). Adaptador salvo no Google Drive (`despensa-ocr/s1-11`) e baixado.
+- **Resultado:** T4, **59,8 minutos**, 4,6 GB de memória no pico, perda de 13,03 para 0,208. Validação em 20 notas, com o avaliador v2 mais itens próximos: JSON válido 95% (estrito 35%), **itens lidos 61%**, itens próximos 82%, data 85%, chave de acesso 25%. Pelo critério (90% e 50%), **atingiu: seguir com o Donut**.
+
+Curva de aprendizado (validação a cada 5 épocas):
+
+| Época | JSON válido | Itens lidos | Itens próximos | Data |
+|---|---|---|---|---|
+| 5 | 70% | 28% | 51% | 35% |
+| 10 | 100% | 49% | 75% | 45% |
+| 15 | 100% | 56% | 81% | 95% |
+| 20 | 95% | 61% | 82% | 85% |
+
+- **O que aprendemos:**
+  - **A hipótese se confirmou:** o treino curto explicava os erros de R2. Com mais épocas e taxa decrescente, os itens lidos subiram de 38% para 61%, a data de 30% para 85% e o JSON válido de 90% para 95%. O problema não era o formato nem o modelo.
+  - **Ainda não convergiu.** Os itens lidos continuam subindo (28%, 49%, 56%, 61%), com ganho menor a cada 5 épocas, e os itens próximos quase estabilizam em 82%. Mais dados e mais épocas ajudam, mas com retorno decrescente; é isso que a S2-03 vai medir com 500, 1.000 e 2.000 notas.
+  - **A chave de acesso continua fraca (25%).** São 44 dígitos em texto pequeno, e é opcional no esquema. Vale medi-la em separado na avaliação final (S2-05) e tratar como dado auxiliar, não como garantia.
+  - **O JSON estrito caiu** (45% em R2, 35% em R3), porque o modelo passou a copiar o que o cupom imprime (`2,000`, `Kg`). O modo tolerante cobre esses casos, e a normalização é determinística.
+  - **A perda oscila** de uma época para outra (lote de 2 e poucas notas), então a curva de validação é a medida confiável, não a perda.
+- **Ressalvas honestas:** a validação tem só 20 notas (151 itens), então os 61% têm margem de erro de uns 8 a 10 pontos, e o limite de 50% fica dentro dessa margem. Além disso, olhamos a mesma validação quatro vezes (épocas 5, 10, 15 e 20), e só a escolha do número de épocas dependeu dela. A S2-05 mede com validação e teste de 250 notas cada e, no fim, com as notas reais.
+- **Decisão (01/12, critério combinado em 30/11):** a S1-11 fecha com **seguir com o Donut**. As decisões D4 (checkpoint CORD v2) e D5 (plano B) estão resolvidas: D4 confirmada, D5 não foi necessária.
+
+## Próxima rodada: R4 (S2-03)
+
+- **O que muda:** o treino passa para o dataset v1 da S2-01 ([`ocr-dataset.md`](ocr-dataset.md)): fotos em 9:16 (900 × 1600), perfis de degradação (leve, médio e forte) e divisão com 250 notas de validação e 250 de teste, sem sobreposição.
+- **Pontos abertos para a rodada:** número de épocas por tamanho de treino (a R3 ainda subia aos 20), tamanho de lote maior (a memória pico foi 4,6 GB em 16 GB) e tempo por rodada (cerca de 0,6 s por nota e época na T4).
+- **Registro:** a R4 e as seguintes entram aqui, no mesmo formato.

@@ -5,28 +5,18 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 from gerador.desenho import CupomDesenhado, Regiao
+from gerador.perfis import PERFIL_PADRAO, Perfil
 
 LARGURA_DA_FOTO = 900
 ALTURA_MINIMA_DA_FOTO = 1600
-FRACAO_DA_LARGURA_DO_PAPEL = (0.62, 0.88)
+FOLGA_VERTICAL = 1.08
 DESLOCAMENTO_HORIZONTAL_MAXIMO = 0.05
 CHANCE_DE_BORRAR_CPF = 0.5
 RAIO_DO_BORRAO = 0.6
-FORCA_DA_TINTA = (0.55, 0.95)
-IRREGULARIDADE_DA_TINTA = (0.10, 0.50)
-FALHAS_DA_TINTA = (0.0, 0.03)
 TONS_DO_PAPEL = ((255, 255, 255), (252, 250, 242), (249, 245, 232), (253, 252, 247))
 COR_DA_TINTA = (30, 30, 36)
-QUANTIDADE_DE_DOBRAS = (1, 3)
-QUANTIDADE_DE_AMASSADOS = (0, 3)
-SOMBRA_SUPERIOR = (0.15, 0.65)
 ALTURA_DA_SOMBRA_SUPERIOR = 0.25
 CALOR_DA_LUZ = (0.0, 0.10)
-ANGULO_MAXIMO_EM_GRAUS = 2.5
-INCLINACAO_MAXIMA = 0.02
-DESFOQUE = (0.4, 1.3)
-RUIDO_DO_SENSOR = (2.0, 6.0)
-QUALIDADE_JPEG = (55, 90)
 
 
 def _ruido_suave(rng: np.random.Generator, altura: int, largura: int, celula: int):
@@ -46,20 +36,26 @@ def _borrar_regioes(cinza: Image.Image, regioes: tuple[Regiao, ...]) -> Image.Im
     return resultado
 
 
-def _desbotar_tinta(rng: np.random.Generator, cinza: Image.Image) -> np.ndarray:
+def _desbotar_tinta(
+    rng: np.random.Generator, cinza: Image.Image, perfil: Perfil = PERFIL_PADRAO
+) -> np.ndarray:
     tinta = 1 - np.asarray(cinza, dtype=np.float32) / 255
     altura, largura = tinta.shape
-    forca = rng.uniform(*FORCA_DA_TINTA)
-    irregularidade = rng.uniform(*IRREGULARIDADE_DA_TINTA)
+    forca = rng.uniform(*perfil.forca_da_tinta)
+    irregularidade = rng.uniform(*perfil.irregularidade_da_tinta)
     desigual = 1 - irregularidade * _ruido_suave(rng, altura, largura, 60)
-    sem_falha = rng.random(tinta.shape) >= rng.uniform(*FALHAS_DA_TINTA)
+    sem_falha = rng.random(tinta.shape) >= rng.uniform(*perfil.falhas_da_tinta)
     return tinta * forca * desigual * sem_falha
 
 
-def _sombra_de_dobras(rng: np.random.Generator, altura: int, largura: int):
+def _sombra_de_dobras(
+    rng: np.random.Generator, altura: int, largura: int, perfil: Perfil
+):
     y, x = np.mgrid[0:altura, 0:largura].astype(np.float32)
     fator = np.ones((altura, largura), dtype=np.float32)
-    for _ in range(rng.integers(QUANTIDADE_DE_DOBRAS[0], QUANTIDADE_DE_DOBRAS[1] + 1)):
+    for _ in range(
+        rng.integers(perfil.quantidade_de_dobras[0], perfil.quantidade_de_dobras[1] + 1)
+    ):
         distancia = (y - rng.uniform(0.15, 0.9) * altura) - rng.uniform(-0.02, 0.02) * (
             x - largura / 2
         )
@@ -72,7 +68,9 @@ def _sombra_de_dobras(rng: np.random.Generator, altura: int, largura: int):
             * np.exp(-(((distancia - 3 * espessura) / (2 * espessura)) ** 2))
         )
     for _ in range(
-        rng.integers(QUANTIDADE_DE_AMASSADOS[0], QUANTIDADE_DE_AMASSADOS[1] + 1)
+        rng.integers(
+            perfil.quantidade_de_amassados[0], perfil.quantidade_de_amassados[1] + 1
+        )
     ):
         angulo = rng.uniform(0.4, 1.2) * rng.choice([-1, 1])
         x0, y0 = rng.uniform(0, largura), rng.uniform(0, altura)
@@ -87,10 +85,12 @@ def _sombra_de_dobras(rng: np.random.Generator, altura: int, largura: int):
     return fator
 
 
-def _luz_do_papel(rng: np.random.Generator, altura: int, largura: int) -> np.ndarray:
+def _luz_do_papel(
+    rng: np.random.Generator, altura: int, largura: int, perfil: Perfil
+) -> np.ndarray:
     y = np.arange(altura, dtype=np.float32)[:, None]
     transicao = np.clip(1 - y / (altura * ALTURA_DA_SOMBRA_SUPERIOR), 0, 1) ** 2
-    sombra = 1 - rng.uniform(*SOMBRA_SUPERIOR) * transicao
+    sombra = 1 - rng.uniform(*perfil.sombra_superior) * transicao
     calor = rng.uniform(*CALOR_DA_LUZ)
     cor = np.array([1.0, 1 - 0.4 * calor, 1 - calor], dtype=np.float32)
     return (
@@ -99,23 +99,29 @@ def _luz_do_papel(rng: np.random.Generator, altura: int, largura: int) -> np.nda
 
 
 def _montar_papel(
-    rng: np.random.Generator, cupom: CupomDesenhado, borrar_cpf: bool
+    rng: np.random.Generator,
+    cupom: CupomDesenhado,
+    borrar_cpf: bool,
+    perfil: Perfil,
 ) -> Image.Image:
     cinza = cupom.imagem
     if borrar_cpf:
         cinza = _borrar_regioes(cinza, cupom.regioes_sensiveis)
-    tinta = _desbotar_tinta(rng, cinza)[:, :, None]
+    tinta = _desbotar_tinta(rng, cinza, perfil)[:, :, None]
     altura, largura = tinta.shape[:2]
     papel = np.array(TONS_DO_PAPEL[rng.integers(len(TONS_DO_PAPEL))], dtype=np.float32)
     rgb = papel * (1 - tinta) + np.array(COR_DA_TINTA, dtype=np.float32) * tinta
-    rgb *= _sombra_de_dobras(rng, altura, largura)[:, :, None]
-    rgb *= _luz_do_papel(rng, altura, largura)
+    rgb *= _sombra_de_dobras(rng, altura, largura, perfil)[:, :, None]
+    rgb *= _luz_do_papel(rng, altura, largura, perfil)
     return Image.fromarray(np.clip(rgb, 0, 255).astype(np.uint8))
 
 
-def _fundo(rng: np.random.Generator, altura: int, largura: int) -> np.ndarray:
+def _fundo(
+    rng: np.random.Generator, altura: int, largura: int, claro: bool = False
+) -> np.ndarray:
     y, x = np.mgrid[0:altura, 0:largura].astype(np.float32)
-    claridade = 38 + 22 * _ruido_suave(rng, altura, largura, 90)
+    base, amplitude = (125, 60) if claro else (38, 22)
+    claridade = base + amplitude * _ruido_suave(rng, altura, largura, 90)
     trama = 7 * np.sin(x * 0.8) * np.sin(y * 0.8)
     fino = rng.normal(0, 4, (altura, largura))
     cinza = np.clip(claridade + trama + fino, 0, 255)
@@ -130,8 +136,12 @@ def _coeficientes_de_perspectiva(destino, origem) -> np.ndarray:
     return np.linalg.solve(np.array(linhas, float), np.array(origem, float).reshape(8))
 
 
-def _quadrilatero_de_origem(rng: np.random.Generator, largura: int, altura: int):
-    angulo = math.radians(rng.uniform(-ANGULO_MAXIMO_EM_GRAUS, ANGULO_MAXIMO_EM_GRAUS))
+def _quadrilatero_de_origem(
+    rng: np.random.Generator, largura: int, altura: int, perfil: Perfil
+):
+    maximo = perfil.angulo_maximo_em_graus
+    angulo = math.radians(rng.uniform(-maximo, maximo))
+    inclinacao = perfil.inclinacao_maxima
     cx, cy = largura / 2, altura / 2
     pontos = []
     for x, y in ((0, 0), (largura, 0), (largura, altura), (0, altura)):
@@ -139,27 +149,34 @@ def _quadrilatero_de_origem(rng: np.random.Generator, largura: int, altura: int)
         ry = cy + (x - cx) * math.sin(angulo) + (y - cy) * math.cos(angulo)
         pontos.append(
             (
-                rx + rng.uniform(-INCLINACAO_MAXIMA, INCLINACAO_MAXIMA) * largura,
-                ry + rng.uniform(-INCLINACAO_MAXIMA, INCLINACAO_MAXIMA) * largura,
+                rx + rng.uniform(-inclinacao, inclinacao) * largura,
+                ry + rng.uniform(-inclinacao, inclinacao) * largura,
             )
         )
     return pontos
 
 
 def _posicionar_papel(
-    rng: np.random.Generator, papel: Image.Image
+    rng: np.random.Generator, papel: Image.Image, perfil: Perfil
 ) -> tuple[Image.Image, int]:
-    largura_do_papel = round(rng.uniform(*FRACAO_DA_LARGURA_DO_PAPEL) * LARGURA_DA_FOTO)
+    largura_do_papel = round(
+        rng.uniform(*perfil.fracao_da_largura_do_papel) * LARGURA_DA_FOTO
+    )
+    if perfil.forcar_formato_retrato:
+        largura_que_cabe = ALTURA_MINIMA_DA_FOTO / FOLGA_VERTICAL * papel.width
+        largura_do_papel = min(largura_do_papel, int(largura_que_cabe / papel.height))
     altura_do_papel = round(papel.height * largura_do_papel / papel.width)
     papel = papel.resize((largura_do_papel, altura_do_papel), Image.Resampling.LANCZOS)
-    altura_da_foto = max(ALTURA_MINIMA_DA_FOTO, round(altura_do_papel * 1.12))
+    altura_da_foto = ALTURA_MINIMA_DA_FOTO
+    if not perfil.forcar_formato_retrato:
+        altura_da_foto = max(ALTURA_MINIMA_DA_FOTO, round(altura_do_papel * 1.12))
     x = (LARGURA_DA_FOTO - largura_do_papel) // 2 + round(
         rng.uniform(-1, 1) * DESLOCAMENTO_HORIZONTAL_MAXIMO * LARGURA_DA_FOTO
     )
     y = round((altura_da_foto - altura_do_papel) * rng.uniform(0.3, 0.7))
     camada = Image.new("RGBA", (LARGURA_DA_FOTO, altura_da_foto), (0, 0, 0, 0))
     camada.paste(papel, (x, y))
-    quadrilatero = _quadrilatero_de_origem(rng, LARGURA_DA_FOTO, altura_da_foto)
+    quadrilatero = _quadrilatero_de_origem(rng, LARGURA_DA_FOTO, altura_da_foto, perfil)
     cantos = [
         (0, 0),
         (LARGURA_DA_FOTO, 0),
@@ -176,10 +193,13 @@ def _posicionar_papel(
 
 
 def _compor_foto(
-    rng: np.random.Generator, camada: Image.Image, altura: int
+    rng: np.random.Generator, camada: Image.Image, altura: int, perfil: Perfil
 ) -> np.ndarray:
+    claro = (
+        perfil.chance_de_fundo_claro > 0 and rng.random() < perfil.chance_de_fundo_claro
+    )
     fundo = Image.fromarray(
-        np.clip(_fundo(rng, altura, LARGURA_DA_FOTO), 0, 255).astype(np.uint8)
+        np.clip(_fundo(rng, altura, LARGURA_DA_FOTO, claro), 0, 255).astype(np.uint8)
     )
     foto = np.asarray(
         Image.alpha_composite(fundo.convert("RGBA"), camada).convert("RGB"), np.float32
@@ -188,22 +208,28 @@ def _compor_foto(
     return foto * iluminacao[:, :, None]
 
 
-def _camera(rng: np.random.Generator, foto: np.ndarray) -> Image.Image:
+def _camera(rng: np.random.Generator, foto: np.ndarray, perfil: Perfil) -> Image.Image:
     imagem = Image.fromarray(np.clip(foto, 0, 255).astype(np.uint8))
-    imagem = imagem.filter(ImageFilter.GaussianBlur(rng.uniform(*DESFOQUE)))
-    ruido = rng.normal(0, rng.uniform(*RUIDO_DO_SENSOR), foto.shape).astype(np.float32)
+    imagem = imagem.filter(ImageFilter.GaussianBlur(rng.uniform(*perfil.desfoque)))
+    ruido = rng.normal(0, rng.uniform(*perfil.ruido_do_sensor), foto.shape).astype(
+        np.float32
+    )
     imagem = Image.fromarray(
         np.clip(np.asarray(imagem, np.float32) + ruido, 0, 255).astype(np.uint8)
     )
     memoria = io.BytesIO()
-    imagem.save(memoria, format="JPEG", quality=int(rng.integers(*QUALIDADE_JPEG)))
+    imagem.save(
+        memoria, format="JPEG", quality=int(rng.integers(*perfil.qualidade_jpeg))
+    )
     memoria.seek(0)
     return Image.open(memoria).convert("RGB")
 
 
-def degradar(cupom: CupomDesenhado, semente: int) -> Image.Image:
+def degradar(
+    cupom: CupomDesenhado, semente: int, perfil: Perfil = PERFIL_PADRAO
+) -> Image.Image:
     rng = np.random.default_rng(semente)
     borrar_cpf = rng.random() < CHANCE_DE_BORRAR_CPF
-    papel = _montar_papel(rng, cupom, borrar_cpf)
-    camada, altura = _posicionar_papel(rng, papel)
-    return _camera(rng, _compor_foto(rng, camada, altura))
+    papel = _montar_papel(rng, cupom, borrar_cpf, perfil)
+    camada, altura = _posicionar_papel(rng, papel, perfil)
+    return _camera(rng, _compor_foto(rng, camada, altura, perfil), perfil)

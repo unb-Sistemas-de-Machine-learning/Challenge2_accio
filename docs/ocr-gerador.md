@@ -68,6 +68,23 @@ Implementada com Pillow e NumPy, sem dependências extras.
 
 A largura é fixa em 900 px e a altura cresce com o número de itens, com mínimo de 1600. Nas medições com a distribuição atual, a altura mediana fica em 1200 a 1550 px, e cerca de 30% das notas do layout A passam de 1600 px, chegando a cerca de 2400 px. As notas reais são sempre 9:16, então essas fotos mais altas são mais compridas do que o que o modelo verá no teste. Antes do treino, convém redimensionar ou limitar a altura na entrada do Donut (S1-11).
 
+### Perfis de degradação
+
+Por padrão (`PERFIL_PADRAO`), a degradação é a descrita acima, e as sementes antigas geram exatamente as mesmas fotos. Com `--perfis`, a semente sorteia também um **perfil de severidade**, que muda as faixas de cada efeito. O sorteio usa um gerador próprio, então não altera os outros sorteios da nota.
+
+| | Leve (30%) | Médio (45%) | Forte (25%) |
+|---|---|---|---|
+| Rotação máxima | 1,5° | 3,5° | 6° |
+| Desfoque (raio) | 0,3 a 0,9 | 0,7 a 1,5 | 1,1 a 1,9 |
+| Tinta (força) | 0,75 a 0,97 | 0,5 a 0,9 | 0,38 a 0,7 |
+| Falhas de impressão | até 1% | até 4% | 2% a 6% |
+| Amassados | 0 a 1 | 1 a 4 | 2 a 5 |
+| Ruído do sensor | 1 a 3,5 | 3 a 7 | 5 a 9 |
+| JPEG (qualidade) | 72 a 92 | 55 a 85 | 40 a 70 |
+| Fundo claro (mesa) | nunca | 15% | 30% |
+
+Os perfis também **forçam o formato 9:16**: a foto fica sempre em 900 × 1600, e notas longas ganham um papel mais estreito (letra menor), como numa foto real em que o cupom inteiro precisa caber. O perfil de cada nota vai na coluna `perfil` do manifesto.
+
 ## Gerar um lote
 
 ```bash
@@ -80,6 +97,7 @@ python -m gerador.lote --saida ../../data/ocr/v0 --quantidade 50 --semente-inici
 | `--saida` | obrigatória | Pasta do lote. Use `data/`, que o Git ignora |
 | `--quantidade` | obrigatória | Número de notas |
 | `--semente-inicial` | 0 | A nota `i` usa a semente `semente-inicial + i`. Lotes com faixas de sementes diferentes não repetem notas |
+| `--perfis` | desligado | Sorteia um perfil de degradação por nota (ver acima) |
 | `--processos` | todos os núcleos | Cada nota é independente, então o resultado é o mesmo com 1 ou com vários processos |
 
 Saída:
@@ -88,7 +106,7 @@ Saída:
 saida/
   imagens/nota_0000000.jpg   # foto degradada, 900 px de largura, JPEG qualidade 92
   metadata.jsonl             # formato do Donut: file_name + ground_truth
-  manifesto.jsonl            # id, semente, layout, arquivo, sha256, itens, largura, altura
+  manifesto.jsonl            # id, semente, layout, perfil, arquivo, sha256, itens, largura, altura
 ```
 
 Cada linha do `metadata.jsonl` tem o rótulo no formato que o Donut espera:
