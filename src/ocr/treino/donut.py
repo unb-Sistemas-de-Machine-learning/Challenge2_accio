@@ -1,4 +1,5 @@
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import torch
@@ -15,6 +16,7 @@ ALVOS_DO_DECODER = ["q_proj", "k_proj", "v_proj", "out_proj"]
 ALVOS_DO_ENCODER = ["query", "key", "value"]
 IGNORAR_NA_PERDA = -100
 LIMITE_DE_POSICOES_DO_DECODER = 768
+FRACAO_DA_QUEDA_DA_TAXA = 0.9
 
 
 @dataclass(frozen=True)
@@ -135,6 +137,7 @@ def treinar(
     taxa_de_aprendizado: float = 2e-4,
     passos_maximos: int | None = None,
     semente: int = 0,
+    depois_da_epoca: Callable[[int], None] | None = None,
 ) -> list[float]:
     torch.manual_seed(semente)
     random.seed(semente)
@@ -148,9 +151,13 @@ def treinar(
     otimizador = torch.optim.AdamW(treinaveis, lr=taxa_de_aprendizado)
     usa_fp16 = donut.dispositivo.type == "cuda"
     escala = torch.amp.GradScaler(enabled=usa_fp16)
-    donut.modelo.train()
+    total_de_passos = epocas * len(carregador)
+    agenda = torch.optim.lr_scheduler.LambdaLR(
+        otimizador, lambda passo: 1 - FRACAO_DA_QUEDA_DA_TAXA * passo / total_de_passos
+    )
     perdas: list[float] = []
     for epoca in range(epocas):
+        donut.modelo.train()
         for lote in carregador:
             lote = {nome: t.to(donut.dispositivo) for nome, t in lote.items()}
             with torch.autocast(
@@ -160,11 +167,14 @@ def treinar(
             escala.scale(perda).backward()
             escala.step(otimizador)
             escala.update()
+            agenda.step()
             otimizador.zero_grad()
             perdas.append(perda.item())
             if passos_maximos and len(perdas) >= passos_maximos:
                 return perdas
         print(f"época {epoca + 1}/{epocas}  perda {perdas[-1]:.4f}")
+        if depois_da_epoca:
+            depois_da_epoca(epoca + 1)
     return perdas
 
 

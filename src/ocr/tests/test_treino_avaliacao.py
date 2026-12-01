@@ -1,7 +1,7 @@
 import pytest
 
 from gerador.lote import gerar_lote
-from treino.avaliacao import Metricas, avaliar, decidir
+from treino.avaliacao import Metricas, avaliar, decidir, distancia_de_edicao
 from treino.dados import ler_lote
 from treino.formato import nota_para_tokens
 
@@ -94,6 +94,7 @@ def test_decisao_segue_o_criterio_de_90_e_50_por_cento(
         json_valido=json_valido,
         json_estrito=json_valido,
         itens_lidos=itens_lidos,
+        itens_proximos=itens_lidos,
         data_correta=1.0,
         chave_correta=1.0,
     )
@@ -131,3 +132,42 @@ def test_nota_com_virgula_decimal_e_chave_ruim_conta_no_tolerante_mas_nao_no_est
     assert metricas.json_valido == 1.0
     assert metricas.itens_lidos == 1.0
     assert metricas.chave_correta == 0.0
+
+
+@pytest.mark.parametrize(
+    ("a", "b", "esperado"),
+    [
+        ("", "", 0),
+        ("abc", "abc", 0),
+        ("AMERICANA", "AMRICANA", 1),
+        ("900ML", "900AL", 1),
+        ("kitten", "sitting", 3),
+        ("", "abc", 3),
+    ],
+)
+def test_distancia_de_edicao(a, b, esperado):
+    assert distancia_de_edicao(a, b) == esperado
+
+
+def test_item_com_erro_de_uma_letra_conta_como_proximo_mas_nao_como_lido():
+    esperado = _nota("ALFACE AMERICANA", "PAO FRANCES")
+    previsto = nota_para_tokens(_nota("ALFACE AMRICANA", "PAO FRANCES"))
+
+    metricas = avaliar([previsto], [esperado])
+
+    assert metricas.itens_lidos == 0.5
+    assert metricas.itens_proximos == 1.0
+
+
+def test_item_muito_diferente_nao_e_proximo():
+    esperado = _nota("ALFACE AMERICANA")
+    previsto = nota_para_tokens(_nota("MORANGO CONGELADO"))
+
+    assert avaliar([previsto], [esperado]).itens_proximos == 0.0
+
+
+def test_um_item_previsto_so_casa_com_um_esperado():
+    esperado = _nota("OLEO SOJA", "OLEO SOJA")
+    previsto = nota_para_tokens(_nota("OLEO SOJ"))
+
+    assert avaliar([previsto], [esperado]).itens_proximos == 0.5

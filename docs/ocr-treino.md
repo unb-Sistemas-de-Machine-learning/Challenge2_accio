@@ -102,6 +102,28 @@ Os exemplos mostram que o número subestima o modelo: ele escreve as tags certas
 
 O treino original (50 notas, 30 épocas) foi perdido quando a sessão do Colab reiniciou, antes de reavaliarmos com o avaliador tolerante. Como o treino teria de ser refeito de qualquer jeito, a segunda rodada usa **200 notas e 10 épocas**: o mesmo número de exemplos vistos, com quatro vezes mais variedade. O critério de decisão não muda. É um desvio consciente do "50 notas" da issue, registrado aqui; o que o teste precisa provar (aprende o formato, lê o texto e cabe na GPU gratuita) vale igual com mais dados.
 
+## Segundo resultado no Colab (30/11): 200 notas, 10 épocas
+
+T4, **18,9 minutos**, 4,6 GB de memória no pico, perda de 14,64 para 0,24. Validação em 20 notas, com o avaliador tolerante:
+
+| Métrica | Resultado | Critério |
+|---|---|---|
+| JSON válido | 90% (estrito 45%) | 90% (atingido, no limite) |
+| Itens lidos (descrição exata) | **38%** | 50% (**não atingido**) |
+| Itens próximos (até 2 letras de diferença) | 63% | informativo |
+| Data correta | 30% | informativo |
+| Chave de acesso correta | 30% | informativo |
+
+Pelo critério combinado em 30/11, **a decisão é "não atingiu"**. A análise dos textos gerados mostra o que há por trás:
+
+- **Erros de letra, não de formato.** Descrições exatas: 41%; com até 1 letra de diferença: 55%; até 2: 64%. Exemplos: `AMRICANA` por `AMERICANA`, `900AL` por `900ML`, `FRALDIHA` por `FRALDINHA`. É leitura de texto minúsculo com pouco treino.
+- **Duas notas inválidas valem 20% dos itens** e contam como zero. Uma delas tinha uma só tag quebrada (11 `<s_descricao>` abertas e 10 fechadas), e a outra uma data truncada. Nas 18 notas válidas, as descrições exatas ficam em torno de 52%.
+- **Data:** nos layouts A e B o ano e o mês saem certos, e o dia quase sempre errado; no layout C, que imprime a data também em formato ISO, acerta. Um dia errado tem efeito pequeno na despensa.
+- **Chave de acesso:** 30%. É a parte mais difícil de ler (44 dígitos em texto pequeno) e é opcional no esquema.
+- O treino terminou longe da convergência (perda 0,24), então o resultado reflete **pouco treino**, e não necessariamente o limite do modelo.
+
+A rodada seguinte (300 notas, 20 épocas) mede a validação a cada 5 épocas, para mostrar se o modelo ainda melhora, usa decaimento linear da taxa de aprendizado e salva o adaptador no Drive. Cada rodada e o que mudou entre elas está em [`ocr-experimentos.md`](ocr-experimentos.md).
+
 ## Limitações
 
 - A comparação de descrição é exata. Um erro de uma letra conta como item não lido, o que é severo. A versão tolerante (distância de edição) fica para a avaliação final (S2-05).
