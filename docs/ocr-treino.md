@@ -42,6 +42,26 @@ Uma saída é válida quando todas as condições valem: tem `data` e `itens`; c
 
 Decidido em 30/11 (Ângelo): **seguir com o Donut** se, em 20 notas de validação (sementes diferentes das de treino), `json_valido >= 90%` e `itens_lidos >= 50%`. Só JSON válido não basta, porque o modelo pode aprender o formato sem ler o texto. Com 50 notas de treino é um mínimo, e o treino completo deve ficar bem acima disso.
 
+## Como o treino funciona
+
+Código em [`treino/donut.py`](../src/ocr/treino/donut.py), chamado pelo notebook [`notebooks/s1_11_teste_rapido_donut.ipynb`](../src/ocr/notebooks/s1_11_teste_rapido_donut.ipynb).
+
+- **Ponto de partida (D4):** `naver-clova-ix/donut-base-finetuned-cord-v2`, já ajustado em cupons fiscais, com entrada em retrato de 1280 × 960 px. Fotos mais altas que a proporção do modelo são reduzidas e completadas com margem, sem esticar.
+- **LoRA** (PEFT) nas projeções de atenção do decoder (`q_proj`, `k_proj`, `v_proj`, `out_proj`) e do encoder (`query`, `key`, `value`), posto 16. Cerca de 2% dos 203 milhões de parâmetros são treinados.
+- **Tokens novos:** as 13 tags do formato entram no vocabulário. O vocabulário do Donut tem entrada e saída **amarradas** (mesmo peso). Com LoRA isso esconde um problema: só a entrada aprenderia os tokens novos, e a saída nunca aprenderia a escrevê-los. Por isso desamarramos as duas matrizes e treinamos as linhas novas de cada uma (`trainable_token_indices`).
+- **Entrada do decoder:** `<s_nota>` seguido do alvo, e rótulos iguais ao alvo deslocado. A geração começa do mesmo `<s_nota>`, então treino e inferência coincidem.
+- **Limite do decoder:** 768 posições. Em 1.000 notas geradas, a maior usa 607 tokens (mediana 144, 99% até 559), então nada é truncado.
+- **Precisão e memória:** `fp16` com *gradient checkpointing* (não reentrante) na GPU. O laço é próprio, sem `Trainer`, para ficar curto e explicável.
+
+## Como rodar no Colab
+
+1. Abra o notebook no Colab e escolha GPU T4.
+2. *Executar tudo*. O notebook clona o repositório (público), instala as dependências de [`requirements-treino.txt`](../src/ocr/requirements-treino.txt), gera 50 notas de treino e 20 de validação, treina, avalia e imprime a decisão e um resumo para colar no Docs.
+
+## Verificação feita no Mac (CPU), antes do Colab
+
+Para não gastar sessão de GPU com erro de código, rodamos a tubulação inteira em CPU: carregamento, tokens novos, LoRA, treino, geração e avaliador. Dois exemplos curtos, sobreajustados por 50 passos, viram texto lido da foto, com as tags novas, em formato válido, e a perda caiu de 13,7 para 0,08. Isso prova que o código funciona. **Não** prova o desempenho com 50 notas, nem o `fp16` e o consumo de memória na T4, que só o Colab mostra.
+
 ## Limitações
 
 - A comparação de descrição é exata. Um erro de uma letra conta como item não lido, o que é severo. A versão tolerante (distância de edição) fica para a avaliação final (S2-05).

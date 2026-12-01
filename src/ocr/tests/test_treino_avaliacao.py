@@ -1,7 +1,7 @@
 import pytest
 
 from gerador.lote import gerar_lote
-from treino.avaliacao import avaliar
+from treino.avaliacao import Metricas, avaliar, decidir
 from treino.dados import ler_lote
 from treino.formato import nota_para_tokens
 
@@ -74,6 +74,24 @@ def test_data_e_chave_erradas_sao_medidas_separadamente():
     assert metricas.json_valido == 1.0
     assert metricas.data_correta == 0.0
     assert metricas.chave_correta == 0.0
+
+
+@pytest.mark.parametrize(
+    ("json_valido", "itens_lidos", "esperado"),
+    [
+        (0.90, 0.50, True),
+        (1.0, 1.0, True),
+        (0.85, 0.90, False),
+        (1.0, 0.45, False),
+        (0.0, 0.0, False),
+    ],
+)
+def test_decisao_segue_o_criterio_de_90_e_50_por_cento(
+    json_valido, itens_lidos, esperado
+):
+    metricas = Metricas(20, json_valido, itens_lidos, 1.0, 1.0)
+
+    assert decidir(metricas) is esperado
 
 
 def test_listas_de_tamanhos_diferentes_sao_recusadas():

@@ -13,6 +13,17 @@ class Metricas:
     chave_correta: float
 
 
+LIMITE_JSON_VALIDO = 0.90
+LIMITE_ITENS_LIDOS = 0.50
+
+
+def decidir(metricas: Metricas) -> bool:
+    return (
+        metricas.json_valido >= LIMITE_JSON_VALIDO
+        and metricas.itens_lidos >= LIMITE_ITENS_LIDOS
+    )
+
+
 def _fracao(acertos: int, total: int) -> float:
     return acertos / total if total else 0.0
 
