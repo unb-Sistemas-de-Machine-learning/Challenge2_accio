@@ -1,0 +1,94 @@
+import pytest
+
+from gerador.lote import gerar_lote
+from treino.avaliacao import avaliar
+from treino.dados import ler_lote
+from treino.formato import nota_para_tokens
+
+CHAVE = "5325" * 11
+
+
+def _item(descricao: str, quantidade=1.0) -> dict:
+    return {"descricao": descricao, "quantidade": quantidade, "unidade": "UN"}
+
+
+def _nota(*descricoes: str, data="2026-01-21", chave=CHAVE) -> dict:
+    return {
+        "data": data,
+        "itens": [_item(d) for d in descricoes],
+        "chave_acesso": chave,
+    }
+
+
+def test_previsao_perfeita_tem_todas_as_metricas_em_100_por_cento():
+    esperados = [_nota("A", "B"), _nota("C")]
+
+    metricas = avaliar([nota_para_tokens(n) for n in esperados], esperados)
+
+    assert metricas.notas == 2
+    assert metricas.json_valido == 1.0
+    assert metricas.itens_lidos == 1.0
+    assert metricas.data_correta == 1.0
+    assert metricas.chave_correta == 1.0
+
+
+def test_saida_quebrada_zera_a_nota_mas_conta_como_esperada():
+    esperados = [_nota("A", "B"), _nota("C", "D")]
+    previstos = [nota_para_tokens(esperados[0]), "<s_data>"]
+
+    metricas = avaliar(previstos, esperados)
+
+    assert metricas.json_valido == 0.5
+    assert metricas.itens_lidos == 0.5
+    assert metricas.data_correta == 0.5
+
+
+def test_item_faltando_ou_errado_reduz_so_a_leitura_de_itens():
+    esperado = _nota("A", "B", "C", "D")
+    previsto = nota_para_tokens(_nota("A", "B", "X"))
+
+    metricas = avaliar([previsto], [esperado])
+
+    assert metricas.json_valido == 1.0
+    assert metricas.itens_lidos == 0.5
+    assert metricas.data_correta == 1.0
+
+
+def test_ordem_dos_itens_nao_importa_e_repetidos_contam_uma_vez_cada():
+    esperado = _nota("A", "A", "B")
+
+    assert (
+        avaliar([nota_para_tokens(_nota("B", "A", "A"))], [esperado]).itens_lidos == 1.0
+    )
+    assert avaliar(
+        [nota_para_tokens(_nota("A", "B"))], [esperado]
+    ).itens_lidos == pytest.approx(2 / 3)
+
+
+def test_data_e_chave_erradas_sao_medidas_separadamente():
+    esperado = _nota("A")
+    previsto = nota_para_tokens(_nota("A", data="2026-01-22", chave="1111" * 11))
+
+    metricas = avaliar([previsto], [esperado])
+
+    assert metricas.json_valido == 1.0
+    assert metricas.data_correta == 0.0
+    assert metricas.chave_correta == 0.0
+
+
+def test_listas_de_tamanhos_diferentes_sao_recusadas():
+    with pytest.raises(ValueError):
+        avaliar(["x"], [_nota("A"), _nota("B")])
+
+
+def test_le_o_lote_gerado_e_o_modelo_perfeito_acerta_tudo(tmp_path):
+    gerar_lote(tmp_path, 5, semente_inicial=40)
+
+    amostras = ler_lote(tmp_path)
+    esperados = [a.rotulo for a in amostras]
+    metricas = avaliar([nota_para_tokens(r) for r in esperados], esperados)
+
+    assert len(amostras) == 5
+    assert all(a.imagem.is_file() for a in amostras)
+    assert metricas.json_valido == metricas.itens_lidos == 1.0
+    assert metricas.data_correta == metricas.chave_correta == 1.0
