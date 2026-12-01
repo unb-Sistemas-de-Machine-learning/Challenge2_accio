@@ -21,6 +21,7 @@ A decisão da S1-11 usa sempre a descrição **exata** (`itens_lidos >= 50%`) e 
 | R1 | 50 | 30 | 2e-4 constante | 14,8 min | 0,141 | 5% (v1) | 1% (v1) | n/d | 0% (v1) | 5% (v1) |
 | R2 | 200 | 10 | 2e-4 constante | 18,9 min | 0,241 | 90% (estrito 45%) | 38% | 63% | 30% | 30% |
 | R3 | 300 | 20 | 2e-4, queda linear até 10% | 59,8 min | 0,208 | 95% (estrito 35%) | **61%** | 82% | 85% | 25% |
+| R4 (v1, 250 val.) | 500 | 20 | 2e-4, queda linear até 10% | 101,9 min | 0,083 (último lote) | 94% (estrito 51%) | 49% | 62% | 77% | 30% |
 
 ## R1: primeiro teste (50 notas, 30 épocas)
 
@@ -76,6 +77,24 @@ Curva de aprendizado (validação a cada 5 épocas):
   - **A perda oscila** de uma época para outra (lote de 2 e poucas notas), então a curva de validação é a medida confiável, não a perda.
 - **Ressalvas honestas:** a validação tem só 20 notas (151 itens), então os 61% têm margem de erro de uns 8 a 10 pontos, e o limite de 50% fica dentro dessa margem. Além disso, olhamos a mesma validação quatro vezes (épocas 5, 10, 15 e 20), e só a escolha do número de épocas dependeu dela. A S2-05 mede com validação e teste de 250 notas cada e, no fim, com as notas reais.
 - **Decisão (01/12, critério combinado em 30/11):** a S1-11 fecha com **seguir com o Donut**. As decisões D4 (checkpoint CORD v2) e D5 (plano B) estão resolvidas: D4 confirmada, D5 não foi necessária.
+
+## R4: primeiro ponto da curva no dataset v1 (500 notas, 20 épocas)
+
+- **Código:** commit `8fe5921`, notebook `s2_03_curva_de_aprendizado_kaggle.ipynb` no Kaggle (T4).
+- **O que mudou em relação à R3:** o dataset passa a ser o **v1** (fotos 9:16, perfis de degradação leve, média e forte, três layouts) e a validação sobe de 20 para **250 notas**, as mesmas para todos os pontos da curva. Notas de treino: as 500 primeiras da divisão `train`. A R3 **não é comparável** com a R4: dataset, validação e dificuldade mudaram.
+- **Resultado:** 101,9 min de treino e 5,3 min de avaliação, 4,6 GB de memória no pico (0,61 s por nota e época, como previsto). Validação em 250 notas: JSON válido 94% (estrito 51%), **itens lidos 49%**, itens próximos 62%, data 77%, chave de acesso 30%.
+
+| Época | JSON válido | Itens lidos | Itens próximos |
+|---|---|---|---|
+| 10 | 93% | 43% | 59% |
+| 20 | 94% | 49% | 62% |
+
+- **O que aprendemos:**
+  - **Ainda não convergiu:** os itens lidos subiram de 43% para 49% entre as épocas 10 e 20. Com 250 notas de validação, a margem de erro é de uns 3 pontos, então o ganho é real, mas o limite de 50% do critério da S1-11 fica no limite.
+  - **A perda impressa no log era a do último lote** (2 notas), não a média da época, e oscilou bastante (de 0,06 a 1,5). Não indica instabilidade por si só; a partir da R5 o log mostra a média por época.
+  - **Sinais de pouca variedade:** perda de treino em 0,08 com 49% de itens lidos na validação sugere que o modelo ajusta bem o que viu e generaliza menos. A R5 e a R6 respondem se mais notas ajudam.
+  - **A data (77%) e a chave (30%) estão fracas** no dataset difícil. A análise por campo dos textos gerados está pendente.
+- **Pesos:** guardados no Hugging Face como `r4` (S2-02), com o `run.json` da rodada.
 
 ## Plano da curva de aprendizado: R4, R5 e R6 (S2-03)
 

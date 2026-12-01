@@ -18,6 +18,31 @@ python -m inferencia --adaptador ../../weights/ocr/r3 --dispositivo cpu --imagen
 
 Sem `--dispositivo`, usa CUDA, depois MPS (GPU do Mac) e por último a CPU. O comando imprime o JSON de cada foto, o tempo por nota e a média.
 
+## Na API (`POST /ocr`)
+
+A API carrega o modelo **uma vez, na subida**, quando a variável `OCR_REVISAO` está definida (por exemplo `r3`, a tag dos pesos no Hugging Face). Sem ela, `POST /ocr` responde `501` com a orientação; com `MOCK=1`, responde o exemplo do contrato e não carrega nada.
+
+| Variável | Para quê | Padrão |
+|---|---|---|
+| `OCR_REVISAO` | Tag dos pesos no Hugging Face. Ligar o OCR real | vazio (desligado) |
+| `OCR_PASTA_DOS_PESOS` | Onde guardar os pesos baixados | `pesos-ocr` |
+| `HF_USUARIO`, `HF_TOKEN` | Baixar o adaptador (token só de leitura) | ver `ocr-artefatos.md` |
+
+- Se a pasta já tem os pesos da revisão pedida (marcador `.revisao`), não baixa de novo. Trocar de rodada é mudar `OCR_REVISAO`.
+- Uma leitura por vez (trava), para duas fotos simultâneas não dobrarem memória e tempo.
+- O tempo da leitura vai no cabeçalho `X-Tempo-Do-Ocr-Segundos`.
+- Respostas: `200` com o JSON da nota; `415` se não for JPEG, PNG nem WebP; `422 imagem_invalida` se o arquivo não for uma imagem legível; `422 nota_ilegivel` com o motivo se o modelo não formar uma nota válida.
+
+Rodar local, com o ambiente de treino instalado (`torch`, `transformers`, `peft`):
+
+```bash
+cd src/api
+PYTHONPATH=../ocr OCR_REVISAO=r3 uvicorn app.main:app --port 8000
+curl -F "imagem=@foto.jpg;type=image/jpeg" localhost:8000/ocr
+```
+
+A imagem Docker da API ainda **não** inclui `torch` nem o código do OCR; isso é da S3-08. O `POST /notas` usa este serviço quando a ingestão for implementada (S2-07).
+
 ## Medição (01/12/2026, adaptador `r3`, fotos da validação do dataset v1)
 
 | Dispositivo | Carga do modelo | Tempo por nota | Memória (pico) |
@@ -32,6 +57,10 @@ Leitura qualitativa das 3 primeiras fotos: duas leram os itens quase certos (uma
 - **Memória:** o OCR sozinho usa cerca de 2,9 GB em float32. Uma EC2 de 4 GB (D11) não comporta Donut, Postgres, a API e o cross-encoder juntos. Duas saídas: uma instância de 8 GB, ou reduzir o modelo (bfloat16 ou quantização), o que precisa ser medido contra a perda de acerto.
 - **Velocidade:** 2,3 s foi num Mac de 10 núcleos. Numa EC2 de 2 vCPUs o tempo tende a ser várias vezes maior; deve ser remedido na instância real (S3-11). O app precisa mostrar "lendo sua nota" durante a espera.
 - **Os pesos não entram na imagem Docker.** A API baixa o adaptador na subida, com a versão fixada por variável.
+
+## Verificação na API
+
+Com a API de pé e `OCR_REVISAO=r3` (adaptador baixado do Hugging Face na subida), `POST /ocr` com fotos da validação do v1: `200` em 2,4 s e 1,2 s, com o tempo no cabeçalho; uma terceira foto saiu com data inválida e a API respondeu `422 nota_ilegivel` com o motivo; um PDF recebeu `415`. Com o adaptador antigo da R3; a medição final virá com os pesos da melhor rodada.
 
 ## Limitações
 

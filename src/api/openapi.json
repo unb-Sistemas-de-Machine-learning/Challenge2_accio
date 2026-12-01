@@ -1773,7 +1773,7 @@
     },
     "/ocr": {
       "post": {
-        "description": "Só lê a imagem e devolve o JSON do OCR. Não grava nada; serve para testes.",
+        "description": "Só lê a imagem e devolve o JSON do OCR. Não grava nada; serve para testes.\n\nA resposta traz o tempo da leitura no cabeçalho `X-Tempo-Do-Ocr-Segundos`.",
         "operationId": "ler_nota_ocr_post",
         "requestBody": {
           "content": {
