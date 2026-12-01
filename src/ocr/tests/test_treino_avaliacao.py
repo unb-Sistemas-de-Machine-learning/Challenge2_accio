@@ -89,7 +89,14 @@ def test_data_e_chave_erradas_sao_medidas_separadamente():
 def test_decisao_segue_o_criterio_de_90_e_50_por_cento(
     json_valido, itens_lidos, esperado
 ):
-    metricas = Metricas(20, json_valido, itens_lidos, 1.0, 1.0)
+    metricas = Metricas(
+        notas=20,
+        json_valido=json_valido,
+        json_estrito=json_valido,
+        itens_lidos=itens_lidos,
+        data_correta=1.0,
+        chave_correta=1.0,
+    )
 
     assert decidir(metricas) is esperado
 
@@ -110,3 +117,17 @@ def test_le_o_lote_gerado_e_o_modelo_perfeito_acerta_tudo(tmp_path):
     assert all(a.imagem.is_file() for a in amostras)
     assert metricas.json_valido == metricas.itens_lidos == 1.0
     assert metricas.data_correta == metricas.chave_correta == 1.0
+
+
+def test_nota_com_virgula_decimal_e_chave_ruim_conta_no_tolerante_mas_nao_no_estrito():
+    esperado = _nota("A", "B")
+    previsto = nota_para_tokens(
+        {**esperado, "itens": [_item("A", 2.0), _item("B")], "chave_acesso": CHAVE[:-1]}
+    ).replace("<s_quantidade>2</s_quantidade>", "<s_quantidade>2,000</s_quantidade>")
+
+    metricas = avaliar([previsto], [esperado])
+
+    assert metricas.json_estrito == 0.0
+    assert metricas.json_valido == 1.0
+    assert metricas.itens_lidos == 1.0
+    assert metricas.chave_correta == 0.0

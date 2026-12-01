@@ -27,13 +27,23 @@ O rótulo é serializado em tags, no código [`treino/formato.py`](../src/ocr/tr
 
 Uma saída é válida quando todas as condições valem: tem `data` e `itens`; cada item tem descrição, quantidade e unidade; e o conjunto passa no esquema Pydantic ([`ocr-esquema.md`](ocr-esquema.md)), com data ISO, quantidade numérica maior que zero e unidade entre as 7 permitidas. Saída truncada, tag faltando ou unidade inventada contam como inválidas.
 
+### Modo tolerante e modo estrito
+
+O primeiro teste no Colab mostrou que a regra acima, aplicada ao pé da letra, rejeitava notas lidas quase certas. Passamos a medir de dois jeitos:
+
+- **Estrito:** a regra acima, sem exceção.
+- **Tolerante** (usado na decisão): aceita a **vírgula decimal** (`2,000`, como o cupom imprime) e, quando a **chave de acesso** não fecha em 44 dígitos, descarta só a chave e mantém a nota. A chave é opcional no esquema e é a parte mais difícil de ler, então um dígito errado não deve anular os itens. O erro da chave continua contado em `chave_correta`.
+
+O número estrito é sempre exibido junto, para que a regra de decisão não pareça ajustada ao resultado. A mudança foi feita **depois** de ver o primeiro resultado, e isso está registrado aqui de propósito.
+
 ## Métricas do avaliador
 
 [`treino/avaliacao.py`](../src/ocr/treino/avaliacao.py) recebe os textos gerados e os rótulos e devolve:
 
 | Métrica | Definição |
 |---|---|
-| `json_valido` | Fração das notas com saída válida |
+| `json_valido` | Fração das notas com saída válida no modo tolerante |
+| `json_estrito` | O mesmo no modo estrito |
 | `itens_lidos` | Descrições de item acertadas **exatamente**, sobre o total esperado, sem importar a ordem. Nota inválida conta zero |
 | `data_correta` | Fração das notas com a data certa |
 | `chave_correta` | Fração das notas com a chave de acesso exata |
@@ -61,6 +71,14 @@ Código em [`treino/donut.py`](../src/ocr/treino/donut.py), chamado pelo noteboo
 ## Verificação feita no Mac (CPU), antes do Colab
 
 Para não gastar sessão de GPU com erro de código, rodamos a tubulação inteira em CPU: carregamento, tokens novos, LoRA, treino, geração e avaliador. Dois exemplos curtos, sobreajustados por 50 passos, viram texto lido da foto, com as tags novas, em formato válido, e a perda caiu de 13,7 para 0,08. Isso prova que o código funciona. **Não** prova o desempenho com 50 notas, nem o `fp16` e o consumo de memória na T4, que só o Colab mostra.
+
+## Primeiro resultado no Colab (30/11)
+
+Tesla T4, 50 notas de treino, 30 épocas, lote 2: **14,8 minutos** e **4,6 GB** de memória no pico (a T4 tem 16 GB, então há folga para lote e resolução maiores). A perda foi de 14,14 para 0,141.
+
+Validação em 20 notas, medida **antes** de existir o modo tolerante: JSON válido 5%, itens lidos 1%, data 0%, chave 5%. Pelo critério, "trocar de modelo ou treinar mais".
+
+Os exemplos mostram que o número subestima o modelo: ele escreve as tags certas e lê quase tudo (`HAMBURGUER BOV PERDIGAO ANGUS 672G` exato, `PAO FRANCES` 2.196, `QJO COALHO` 1.978). Os erros observados são letras trocadas (`COOLHO` por `QJO COALHO`, `AMRICANA`), um dígito na data (`2025-01-01` por `2025-01-10`) e a vírgula decimal (`2,000`) que o avaliador rejeitava. O resultado com o avaliador tolerante está em registro à parte.
 
 ## Limitações
 

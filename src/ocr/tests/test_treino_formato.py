@@ -102,3 +102,30 @@ def test_tokens_especiais_cobrem_todas_as_tags_usadas():
 
     assert set(re.findall(r"</?s_\w+>|<sep/>", texto)) <= tokens
     assert TOKEN_DE_TAREFA in tokens
+
+
+def test_virgula_decimal_so_e_aceita_no_modo_tolerante():
+    texto = nota_para_tokens(_rotulo([_item(quantidade=2.0)])).replace(
+        "<s_quantidade>2</s_quantidade>", "<s_quantidade>2,000</s_quantidade>"
+    )
+
+    assert validar_saida(texto, tolerante=False) is None
+    assert validar_saida(texto).itens[0].quantidade == 2.0
+
+
+@pytest.mark.parametrize("chave", [CHAVE[:-1], CHAVE + "7", "abc"])
+def test_chave_ilegivel_e_descartada_sem_perder_os_itens_no_modo_tolerante(chave):
+    texto = nota_para_tokens(_rotulo([_item(), _item("BANANA PRATA", 0.5, "KG")]))
+    texto += f"<s_chave_acesso>{chave}</s_chave_acesso>"
+
+    assert validar_saida(texto, tolerante=False) is None
+    nota = validar_saida(texto)
+    assert nota is not None
+    assert nota.chave_acesso is None
+    assert [i.descricao for i in nota.itens] == ["LEITE INT PARM 1L", "BANANA PRATA"]
+
+
+def test_tolerancia_nao_aceita_o_que_esta_fora_do_esquema():
+    texto = nota_para_tokens(_rotulo([_item(unidade="LATA")]))
+
+    assert validar_saida(texto) is None

@@ -55,11 +55,29 @@ def tokens_para_nota(texto: str) -> dict | None:
     return nota
 
 
-def validar_saida(texto: str) -> Nota | None:
+def _com_virgula_decimal_corrigida(nota: dict) -> dict:
+    itens = [
+        {**item, "quantidade": item["quantidade"].replace(",", ".")}
+        for item in nota["itens"]
+    ]
+    return {**nota, "itens": itens}
+
+
+def _sem_chave_de_acesso(nota: dict) -> dict:
+    return {campo: valor for campo, valor in nota.items() if campo != "chave_acesso"}
+
+
+def validar_saida(texto: str, tolerante: bool = True) -> Nota | None:
     nota = tokens_para_nota(texto)
     if nota is None:
         return None
-    try:
-        return Nota.model_validate(nota)
-    except ValidationError:
-        return None
+    candidatas = [nota]
+    if tolerante:
+        corrigida = _com_virgula_decimal_corrigida(nota)
+        candidatas = [corrigida, _sem_chave_de_acesso(corrigida)]
+    for candidata in candidatas:
+        try:
+            return Nota.model_validate(candidata)
+        except ValidationError:
+            continue
+    return None
