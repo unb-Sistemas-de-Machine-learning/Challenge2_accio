@@ -1,11 +1,25 @@
 from fastapi import FastAPI, Response, status
+from fastapi.exceptions import RequestValidationError
 
 from app.database import banco_disponivel
+from app.erros import ErroDeApi, tratar_dados_invalidos, tratar_erro_de_api
+from app.modelos import Saude
+from app.routers import chat, despensa, notas, ocr
 
-app = FastAPI(title="Gestor de Despensa API", version="0.1.0")
+DESCRICAO = (
+    "Contrato da API do gestor de despensa. Com a variável `MOCK=1`, todas as "
+    "rotas respondem com os exemplos deste contrato, para o app e os agentes "
+    "avançarem antes do backend."
+)
+
+app = FastAPI(title="Gestor de Despensa API", version="0.1.0", description=DESCRICAO)
+app.add_exception_handler(ErroDeApi, tratar_erro_de_api)
+app.add_exception_handler(RequestValidationError, tratar_dados_invalidos)
+for roteador in (despensa.router, notas.router, ocr.router, chat.router):
+    app.include_router(roteador)
 
 
-@app.get("/health")
+@app.get("/health", response_model=Saude, tags=["infra"])
 def health(response: Response) -> dict[str, str]:
     if not banco_disponivel():
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE

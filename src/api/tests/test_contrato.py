@@ -1,0 +1,145 @@
+import inspect
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+
+from app import modelos
+from app.exportar_openapi import ARQUIVO_DO_CONTRATO, gerar_contrato
+from app.main import app
+
+client = TestClient(app)
+JPEG = ("nota.jpg", b"\xff\xd8\xff", "image/jpeg")
+
+MODELOS_COM_EXEMPLO = [
+    classe
+    for _, classe in inspect.getmembers(modelos, inspect.isclass)
+    if issubclass(classe, BaseModel)
+    and classe.__module__ == modelos.__name__
+    and "examples" in (classe.model_config.get("json_schema_extra") or {})
+]
+
+
+@pytest.fixture
+def com_mock(monkeypatch):
+    monkeypatch.setenv("MOCK", "1")
+
+
+@pytest.mark.parametrize("classe", MODELOS_COM_EXEMPLO, ids=lambda c: c.__name__)
+def test_exemplos_do_contrato_validam_contra_o_proprio_modelo(classe):
+    for exemplo in classe.model_config["json_schema_extra"]["examples"]:
+        classe.model_validate(exemplo)
+
+
+def test_os_modelos_de_resposta_principais_tem_exemplo():
+    nomes = {classe.__name__ for classe in MODELOS_COM_EXEMPLO}
+
+    assert {
+        "ItemDespensa",
+        "RascunhoDeNota",
+        "NotaConfirmada",
+        "NotaLida",
+        "RespostaDeChat",
+        "Erro",
+    } <= nomes
+
+
+def test_openapi_json_do_repositorio_esta_atualizado():
+    assert ARQUIVO_DO_CONTRATO.read_text(encoding="utf-8") == gerar_contrato(), (
+        "O contrato mudou: rode `python -m app.exportar_openapi` e comite o arquivo"
+    )
+
+
+@pytest.mark.parametrize(
+    ("metodo", "rota", "pedido", "status"),
+    [
+        ("get", "/despensa", {}, 200),
+        ("get", "/despensa/vencimentos?dias=5", {}, 200),
+        (
+            "post",
+            "/despensa/itens",
+            {"json": {"nome": "arroz", "quantidade": 1, "unidade": "KG"}},
+            201,
+        ),
+        ("patch", "/despensa/itens/7", {"json": {"quantidade": 3}}, 200),
+        ("delete", "/despensa/itens/7", {}, 204),
+        ("post", "/notas", {"files": {"imagem": JPEG}}, 201),
+        ("get", "/notas/12", {}, 200),
+        (
+            "post",
+            "/notas/12/confirmar",
+            {
+                "json": {
+                    "itens": [{"descricao": "LEITE", "quantidade": 2, "unidade": "UN"}]
+                }
+            },
+            200,
+        ),
+        ("post", "/notas/12/descartar", {}, 200),
+        ("post", "/ocr", {"files": {"imagem": JPEG}}, 200),
+        (
+            "post",
+            "/chat",
+            {"json": {"mensagem": "oi", "perfil": "pratico"}},
+            200,
+        ),
+    ],
+)
+def test_modo_mock_responde_cada_rota_do_contrato(
+    com_mock, metodo, rota, pedido, status
+):
+    resposta = getattr(client, metodo)(rota, **pedido)
+
+    assert resposta.status_code == status
+
+
+def test_sem_mock_as_rotas_ainda_nao_implementadas_respondem_501_no_formato_de_erro(
+    monkeypatch,
+):
+    monkeypatch.delenv("MOCK", raising=False)
+
+    resposta = client.get("/despensa")
+
+    assert resposta.status_code == 501
+    assert resposta.json()["codigo"] == "nao_implementado"
+
+
+def test_mock_devolve_o_id_pedido_na_url(com_mock):
+    assert client.get("/notas/99").json()["nota_id"] == 99
+
+
+def test_enviar_arquivo_que_nao_e_imagem_responde_415(com_mock):
+    resposta = client.post(
+        "/notas", files={"imagem": ("nota.pdf", b"%PDF", "application/pdf")}
+    )
+
+    assert resposta.status_code == 415
+    assert resposta.json()["codigo"] == "tipo_nao_aceito"
+
+
+def test_enviar_nota_sem_arquivo_responde_422(com_mock):
+    assert client.post("/notas").status_code == 422
+
+
+def test_quantidade_zero_e_recusada(com_mock):
+    resposta = client.post(
+        "/despensa/itens", json={"nome": "arroz", "quantidade": 0, "unidade": "KG"}
+    )
+
+    assert resposta.status_code == 422
+    assert resposta.json()["codigo"] == "dados_invalidos"
+    assert "quantidade" in resposta.json()["detalhe"]
+
+
+def test_unidade_fora_da_lista_e_recusada(com_mock):
+    resposta = client.post(
+        "/despensa/itens", json={"nome": "arroz", "quantidade": 1, "unidade": "SACO"}
+    )
+
+    assert resposta.status_code == 422
+
+
+def test_perfil_invalido_no_chat_e_recusado(com_mock):
+    resposta = client.post("/chat", json={"mensagem": "oi", "perfil": "gourmet"})
+
+    assert resposta.status_code == 422
