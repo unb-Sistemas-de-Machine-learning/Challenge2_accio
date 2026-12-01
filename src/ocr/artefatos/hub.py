@@ -40,7 +40,7 @@ def resolver_usuario(usuario: str | None, api) -> str:
     except Exception as erro:
         raise ErroDeArtefato(
             f"Informe o usuário do Hugging Face com --usuario ou {VARIAVEL_DO_USUARIO}, "
-            "ou entre com `hf auth login`."
+            f"ou entre com `hf auth login`. Causa: {str(erro).splitlines()[0][:200]}"
         ) from erro
 
 

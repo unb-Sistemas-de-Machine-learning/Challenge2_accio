@@ -67,9 +67,19 @@ os.environ["HF_USUARIO"] = "<usuario>"
 
 - O acesso depende de uma conta pessoal. Quem precisar baixar usa um token de leitura do Ângelo ou é adicionado como colaborador nos dois repositórios.
 - O limite de armazenamento privado é do plano da conta; o dataset v1 (533 MB) e o adaptador (poucos MB) cabem folgadamente, mas datasets maiores merecem uma conferência.
+- **Limite de requisições do Hub:** o dataset v1 tem 2.510 arquivos, e a conta gratuita aceita 1.000 requisições a cada 5 minutos. Na primeira tentativa de download o Hub respondeu 429 (`Too Many Requests`); esperar cerca de 5 minutos e repetir o mesmo comando retoma de onde parou. Se isso incomodar nos treinos, o caminho é empacotar cada divisão num arquivo só numa versão futura (`v2`).
 - Os testes usam um Hub simulado. A publicação e o download reais são verificados à mão, e o resultado está registrado abaixo.
 - O carregamento do adaptador para servir o modelo na API é da S2-06; esta etapa só publica e baixa.
 
 ## Verificação real
 
-A preencher depois da primeira publicação (dataset `v1` e pesos `r3`).
+Em 01/12/2026, na conta `ang3lol` (repositórios privados):
+
+| Item | Comando | Resultado |
+|---|---|---|
+| Dataset `v1` | `publicar-dataset --pasta ../../data/ocr/v1 --versao v1` | Publicado em `ang3lol/despensa-notas-sinteticas` (2.510 arquivos, 533 MB) |
+| Pesos `r3` | `publicar-pesos --pasta ../../weights/ocr/r3 --versao r3` | Publicado em `ang3lol/despensa-ocr-donut` |
+| Download do dataset | `baixar-dataset --versao v1 --destino <pasta limpa>` | "baixado e verificado" (hash do manifesto, de cada imagem e ausência de vazamento) em 2 min 24 s, depois de esperar o limite de requisições liberar |
+| Download dos pesos | `baixar-pesos --versao r3 --destino <pasta limpa>` | `adapter_config.json` e `adapter_model.safetensors` presentes, em 3 s |
+
+Problemas encontrados na primeira execução, para quem repetir: uma variável `HF_TOKEN` com caracteres inválidos sobrepunha o login salvo (`unset HF_TOKEN` resolveu), e o token de tipo *fine-grained* precisa das permissões de escrita e de criar repositórios.
