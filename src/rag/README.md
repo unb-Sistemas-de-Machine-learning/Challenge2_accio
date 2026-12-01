@@ -72,3 +72,11 @@ A carga aplica o esquema, pode ser repetida sem duplicar e imprime um relatório
 Cada receita conta em um só motivo, o primeiro nesta ordem. De 7.198 lidas, 6.406 são carregadas. Nas receitas mantidas, itens vazios e `none none` são removidos de `ingredientes_texto` e `ner_texto`.
 
 Limitações: as regras são heurísticas; a conferência não foi exaustiva e ainda pode haver textos em outros idiomas ou preparos incompletos. A carga não apaga do banco uma receita que uma regra nova passe a descartar.
+
+### Gerar os embeddings
+Com as receitas carregadas e `DATABASE_URL` definida, dentro de `src/rag`:
+```bash
+pip install -r requirements-embeddings.txt   # PyTorch só para CPU
+python -m receitas.embeddings
+```
+Só gera o que falta: receitas sem vetor ou cujo título, nomes de ingredientes ou modelo mudaram. Na primeira execução, o modelo é baixado do Hugging Face. Depois de uma carga que insira ou altere receitas, rode o comando de novo.

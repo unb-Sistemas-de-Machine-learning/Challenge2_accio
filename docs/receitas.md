@@ -57,3 +57,21 @@ SELECT count(*) FROM receitas WHERE ner_texto ILIKE '%chicken%';
 - A carga não apaga do banco uma receita que uma regra nova passe a descartar; é preciso removê-la à parte.
 - Os ingredientes continuam como texto. A separação em quantidade, unidade e nome é a S2-09.
 - A tabela foi criada antes das migrações da S1-04 e precisa ser alinhada com elas.
+
+## Embeddings
+| Item | Escolha |
+|---|---|
+| Modelo | `sentence-transformers/all-MiniLM-L6-v2`, com a revisão fixada no código (licença Apache 2.0) |
+| Vetor | 384 dimensões, normalizado |
+| Texto | título + nomes dos ingredientes (`ner`), sem quantidades |
+| Onde fica | coluna `embedding` da tabela `receitas` ([`002_embeddings.sql`](../src/rag/sql/002_embeddings.sql)) |
+
+**Por que este modelo:** é pequeno, roda em CPU e trabalha com o inglês, idioma da base. Era a recomendação inicial; não foi comparado com outros nesta base.
+
+**Por que `ner` em vez do texto completo dos ingredientes:** o modelo lê no máximo 256 tokens. Com os nomes, 3 receitas passam do limite; com o texto completo, 27 (medido antes da lista de exclusão).
+
+Cada vetor guarda uma assinatura do modelo e do texto. Se um deles mudar, a próxima execução refaz só os vetores afetados.
+
+**Execução:** os 6.406 vetores foram gerados em cerca de 77 s em CPU (12 threads), incluindo o carregamento do modelo, com pico de cerca de 0,9 GB de memória. Uma segunda execução não gerou nenhum.
+
+**Limitação:** o modelo não atende bem consultas em português. Num teste rápido, "jantar rápido com frango" trouxe resultados em geral sem relação com o pedido, enquanto consultas em inglês trouxeram títulos coerentes. Isso confirma que o pedido precisa ser reescrito em inglês. A qualidade da busca ainda será medida (S2-13).
