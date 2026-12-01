@@ -53,3 +53,21 @@ O SQL pode ser reaplicado sem apagar dados. Ele **não altera** uma tabela `rece
 
 ### Testes
 `pytest` roda os testes sem banco e pula os de integração. Para rodá-los, defina `TEST_DATABASE_URL` apontando para um PostgreSQL de teste. Eles criam e apagam o esquema `teste_rag`.
+
+### Carregar as receitas
+Depois de baixar os dados, com o banco no ar, dentro de `src/rag`:
+```bash
+export DATABASE_URL=postgresql://USUARIO:SENHA@127.0.0.1:5432/BANCO   # valores do seu .env
+python -m receitas.carga
+```
+A carga aplica o esquema, pode ser repetida sem duplicar e imprime um relatório. Uma receita é identificada pelo hash do título com o texto original dos ingredientes.
+
+| Descarte | Regra | Receitas |
+|---|---|---|
+| `sem_ingredientes` | não sobra ingrediente depois de remover itens vazios e `none none` | 179 |
+| `sem_preparo` | há link ou aviso e menos de 150 caracteres de texto antes dele | 92 |
+| `em_holandes` | heurística por palavras comuns do holandês | 510 |
+
+Cada receita conta em um só motivo, o primeiro nesta ordem. De 7.198 lidas, 6.417 são carregadas. Nas receitas mantidas, itens vazios e `none none` são removidos de `ingredientes_texto` e `ner_texto`.
+
+Limitações: as regras são heurísticas; ficam ao menos um spam e textos em outros idiomas. A carga não apaga do banco uma receita que uma regra nova passe a descartar.
