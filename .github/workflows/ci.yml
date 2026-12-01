@@ -161,6 +161,33 @@ jobs:
           --entrypoint python airflow-scheduler
           /opt/airflow/scripts/verificar_dags.py
 
+  agentes:
+    name: Agentes (lint e testes)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/agents
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: src/agents/requirements-dev.txt
+
+      - name: Instala dependências
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Formatação
+        run: ruff format --check .
+
+      - name: Testes
+        run: pytest
+
   segredos:
     name: Varredura de segredos
     runs-on: ubuntu-latest

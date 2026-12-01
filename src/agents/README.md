@@ -15,6 +15,15 @@ Um **supervisor** com **dois especialistas independentes**:
 - Integração com o LangFuse.
 - Conjunto de avaliação dos agentes.
 
+## Configuração e teste da conexão
+Variáveis `LLM_*` e `LANGFUSE_*` no `.env` (modelo em `.env.example`). Detalhes e decisões em [`docs/agentes-llm.md`](../../docs/agentes-llm.md).
+
+```bash
+cd src/agents
+pip install -r requirements-dev.txt
+python -m agentes.teste_llm
+```
+
 ## Ferramentas
 - **LangGraph** para o grafo de agentes.
 - LLM via **API** (o modelo treinado pelo grupo é o OCR, não o LLM).
