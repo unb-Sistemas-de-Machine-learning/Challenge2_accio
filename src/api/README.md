@@ -10,6 +10,15 @@ Camada de **API** do projeto. O app e os agentes chamam **os mesmos serviços** 
 - **Endpoint de chat:** entrada para o supervisor de `src/agents`.
 - **Esquema do banco** e migrações (PostgreSQL).
 
+## Esquema e migrações
+Tabelas da despensa e das notas em `migrations/` (SQL numerado), descritas em [`docs/api-esquema.md`](../../docs/api-esquema.md). Aplicar:
+
+```bash
+DATABASE_URL=postgresql://... python -m app.migracoes
+```
+
+Os testes com banco usam `TEST_DATABASE_URL` (sem ela, são ignorados).
+
 ## Ferramentas
 - Python e **FastAPI** (gera a documentação OpenAPI automaticamente).
 - **Pydantic** para validar entradas e saídas.

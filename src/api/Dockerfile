@@ -10,6 +10,7 @@ COPY src/api/requirements.txt ./requirements.txt
 RUN pip install -r requirements.txt
 
 COPY src/api/app ./app
+COPY src/api/migrations ./migrations
 
 RUN useradd --create-home --uid 1000 appuser
 USER appuser
