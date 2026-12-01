@@ -1,0 +1,1857 @@
+{
+  "components": {
+    "schemas": {
+      "AtualizacaoDeItemDespensa": {
+        "examples": [
+          {
+            "quantidade": 1.5,
+            "validade": "2026-12-15"
+          }
+        ],
+        "properties": {
+          "nome": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome"
+          },
+          "quantidade": {
+            "anyOf": [
+              {
+                "description": "Maior que zero",
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantidade"
+          },
+          "unidade": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Unidade"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "validade": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validade"
+          }
+        },
+        "title": "AtualizacaoDeItemDespensa",
+        "type": "object"
+      },
+      "Body_enviar_nota_notas_post": {
+        "properties": {
+          "imagem": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Foto da nota (JPEG, PNG ou WebP)",
+            "title": "Imagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imagem"
+        ],
+        "title": "Body_enviar_nota_notas_post",
+        "type": "object"
+      },
+      "Body_ler_nota_ocr_post": {
+        "properties": {
+          "imagem": {
+            "contentMediaType": "application/octet-stream",
+            "description": "Foto da nota (JPEG, PNG ou WebP)",
+            "title": "Imagem",
+            "type": "string"
+          }
+        },
+        "required": [
+          "imagem"
+        ],
+        "title": "Body_ler_nota_ocr_post",
+        "type": "object"
+      },
+      "ConfirmacaoDeNota": {
+        "examples": [
+          {
+            "data": "2026-11-20",
+            "itens": [
+              {
+                "descricao": "LEITE INTEGRAL 1L",
+                "item_id": 31,
+                "quantidade": 2,
+                "unidade": "UN",
+                "validade": "2026-12-10"
+              }
+            ]
+          }
+        ],
+        "properties": {
+          "chave_acesso": {
+            "anyOf": [
+              {
+                "description": "44 dígitos, sem espaços",
+                "pattern": "^[0-9]{44}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chave Acesso"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Informe só se o usuário corrigiu",
+            "title": "Data"
+          },
+          "itens": {
+            "description": "Lista final. Itens do OCR que ficarem de fora contam como removidos",
+            "items": {
+              "$ref": "#/components/schemas/ItemConfirmado"
+            },
+            "title": "Itens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "itens"
+        ],
+        "title": "ConfirmacaoDeNota",
+        "type": "object"
+      },
+      "Erro": {
+        "examples": [
+          {
+            "codigo": "nota_nao_encontrada",
+            "detalhe": "Não existe nota com o id 42."
+          }
+        ],
+        "properties": {
+          "codigo": {
+            "title": "Codigo",
+            "type": "string"
+          },
+          "detalhe": {
+            "title": "Detalhe",
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "detalhe"
+        ],
+        "title": "Erro",
+        "type": "object"
+      },
+      "ItemConfirmado": {
+        "examples": [
+          {
+            "descricao": "LEITE INTEGRAL 1L",
+            "item_id": 31,
+            "quantidade": 2,
+            "unidade": "UN",
+            "validade": "2026-12-10"
+          }
+        ],
+        "properties": {
+          "descricao": {
+            "minLength": 1,
+            "title": "Descricao",
+            "type": "string"
+          },
+          "item_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vazio para item que o OCR não leu e o usuário adicionou",
+            "title": "Item Id"
+          },
+          "quantidade": {
+            "description": "Maior que zero",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade",
+            "type": "number"
+          },
+          "unidade": {
+            "$ref": "#/components/schemas/Unidade"
+          },
+          "validade": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validade"
+          }
+        },
+        "required": [
+          "descricao",
+          "quantidade",
+          "unidade"
+        ],
+        "title": "ItemConfirmado",
+        "type": "object"
+      },
+      "ItemDespensa": {
+        "examples": [
+          {
+            "atualizado_em": "2026-11-20T18:30:00Z",
+            "criado_em": "2026-11-20T18:30:00Z",
+            "id": 7,
+            "nome": "leite integral",
+            "nome_tbca": "Leite, de vaca, integral",
+            "origem": "nota",
+            "quantidade": 2,
+            "unidade": "UN",
+            "validade": "2026-12-10"
+          }
+        ],
+        "properties": {
+          "atualizado_em": {
+            "format": "date-time",
+            "title": "Atualizado Em",
+            "type": "string"
+          },
+          "criado_em": {
+            "format": "date-time",
+            "title": "Criado Em",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "nome_tbca": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chave para cruzar com as receitas; pode faltar",
+            "title": "Nome Tbca"
+          },
+          "origem": {
+            "enum": [
+              "nota",
+              "manual",
+              "chat"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "quantidade": {
+            "description": "Maior que zero",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade",
+            "type": "number"
+          },
+          "unidade": {
+            "$ref": "#/components/schemas/Unidade"
+          },
+          "validade": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validade"
+          }
+        },
+        "required": [
+          "id",
+          "nome",
+          "quantidade",
+          "unidade",
+          "origem",
+          "criado_em",
+          "atualizado_em"
+        ],
+        "title": "ItemDespensa",
+        "type": "object"
+      },
+      "ItemLido": {
+        "examples": [
+          {
+            "alimento": true,
+            "descricao": "LEITE INT PARM 1L",
+            "id": 31,
+            "ordem": 1,
+            "origem": "ocr",
+            "quantidade": 2,
+            "unidade": "UN"
+          }
+        ],
+        "properties": {
+          "alimento": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Decidido pelo porteiro; vazio se ainda não avaliado",
+            "title": "Alimento"
+          },
+          "descricao": {
+            "description": "Como impressa na nota",
+            "title": "Descricao",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "ordem": {
+            "minimum": 1.0,
+            "title": "Ordem",
+            "type": "integer"
+          },
+          "origem": {
+            "enum": [
+              "ocr",
+              "usuario"
+            ],
+            "title": "Origem",
+            "type": "string"
+          },
+          "quantidade": {
+            "description": "Maior que zero",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade",
+            "type": "number"
+          },
+          "unidade": {
+            "$ref": "#/components/schemas/Unidade"
+          }
+        },
+        "required": [
+          "id",
+          "ordem",
+          "descricao",
+          "quantidade",
+          "unidade",
+          "origem"
+        ],
+        "title": "ItemLido",
+        "type": "object"
+      },
+      "ItemOcr": {
+        "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
+          "quantidade": {
+            "description": "Maior que zero",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade",
+            "type": "number"
+          },
+          "unidade": {
+            "$ref": "#/components/schemas/Unidade"
+          }
+        },
+        "required": [
+          "descricao",
+          "quantidade",
+          "unidade"
+        ],
+        "title": "ItemOcr",
+        "type": "object"
+      },
+      "NotaConfirmada": {
+        "examples": [
+          {
+            "correcoes_registradas": 1,
+            "itens_na_despensa": [
+              {
+                "atualizado_em": "2026-11-20T18:30:00Z",
+                "criado_em": "2026-11-20T18:30:00Z",
+                "id": 7,
+                "nome": "leite integral",
+                "nome_tbca": "Leite, de vaca, integral",
+                "origem": "nota",
+                "quantidade": 2,
+                "unidade": "UN",
+                "validade": "2026-12-10"
+              }
+            ],
+            "nota_id": 12,
+            "status": "confirmada"
+          }
+        ],
+        "properties": {
+          "correcoes_registradas": {
+            "minimum": 0.0,
+            "title": "Correcoes Registradas",
+            "type": "integer"
+          },
+          "itens_na_despensa": {
+            "items": {
+              "$ref": "#/components/schemas/ItemDespensa"
+            },
+            "title": "Itens Na Despensa",
+            "type": "array"
+          },
+          "nota_id": {
+            "title": "Nota Id",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusDaNota"
+          }
+        },
+        "required": [
+          "nota_id",
+          "status",
+          "itens_na_despensa",
+          "correcoes_registradas"
+        ],
+        "title": "NotaConfirmada",
+        "type": "object"
+      },
+      "NotaDescartada": {
+        "examples": [
+          {
+            "nota_id": 12,
+            "status": "descartada"
+          }
+        ],
+        "properties": {
+          "nota_id": {
+            "title": "Nota Id",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusDaNota"
+          }
+        },
+        "required": [
+          "nota_id",
+          "status"
+        ],
+        "title": "NotaDescartada",
+        "type": "object"
+      },
+      "NotaLida": {
+        "examples": [
+          {
+            "chave_acesso": "35261112345678000190650010000123410001234512",
+            "data": "2026-11-20",
+            "itens": [
+              {
+                "descricao": "LEITE INT PARM 1L",
+                "quantidade": 2,
+                "unidade": "UN"
+              },
+              {
+                "descricao": "BANANA PRATA KG",
+                "quantidade": 0.512,
+                "unidade": "KG"
+              }
+            ]
+          }
+        ],
+        "properties": {
+          "chave_acesso": {
+            "anyOf": [
+              {
+                "description": "44 dígitos, sem espaços",
+                "pattern": "^[0-9]{44}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chave Acesso"
+          },
+          "data": {
+            "format": "date",
+            "title": "Data",
+            "type": "string"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemOcr"
+            },
+            "minItems": 1,
+            "title": "Itens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "data",
+          "itens"
+        ],
+        "title": "NotaLida",
+        "type": "object"
+      },
+      "NovoItemDespensa": {
+        "examples": [
+          {
+            "nome": "arroz",
+            "quantidade": 1,
+            "unidade": "KG",
+            "validade": "2027-03-01"
+          }
+        ],
+        "properties": {
+          "nome": {
+            "minLength": 1,
+            "title": "Nome",
+            "type": "string"
+          },
+          "quantidade": {
+            "description": "Maior que zero",
+            "exclusiveMinimum": 0.0,
+            "title": "Quantidade",
+            "type": "number"
+          },
+          "unidade": {
+            "$ref": "#/components/schemas/Unidade"
+          },
+          "validade": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validade"
+          }
+        },
+        "required": [
+          "nome",
+          "quantidade",
+          "unidade"
+        ],
+        "title": "NovoItemDespensa",
+        "type": "object"
+      },
+      "PedidoDeChat": {
+        "examples": [
+          {
+            "mensagem": "O que posso cozinhar hoje com o que tenho?",
+            "perfil": "pratico"
+          }
+        ],
+        "properties": {
+          "conversa_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vazio na primeira mensagem; a resposta devolve o id",
+            "title": "Conversa Id"
+          },
+          "mensagem": {
+            "minLength": 1,
+            "title": "Mensagem",
+            "type": "string"
+          },
+          "nota_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rascunho já criado em POST /notas para o agente revisar",
+            "title": "Nota Id"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil"
+          }
+        },
+        "required": [
+          "mensagem",
+          "perfil"
+        ],
+        "title": "PedidoDeChat",
+        "type": "object"
+      },
+      "Perfil": {
+        "enum": [
+          "pratico",
+          "nutricao"
+        ],
+        "title": "Perfil",
+        "type": "string"
+      },
+      "RascunhoDeNota": {
+        "examples": [
+          {
+            "chave_acesso": "35261112345678000190650010000123410001234512",
+            "data": "2026-11-20",
+            "itens": [
+              {
+                "alimento": true,
+                "descricao": "LEITE INT PARM 1L",
+                "id": 31,
+                "ordem": 1,
+                "origem": "ocr",
+                "quantidade": 2,
+                "unidade": "UN"
+              }
+            ],
+            "nota_id": 12,
+            "repetida": false,
+            "status": "rascunho"
+          }
+        ],
+        "properties": {
+          "chave_acesso": {
+            "anyOf": [
+              {
+                "description": "44 dígitos, sem espaços",
+                "pattern": "^[0-9]{44}$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Chave Acesso"
+          },
+          "data": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "itens": {
+            "items": {
+              "$ref": "#/components/schemas/ItemLido"
+            },
+            "title": "Itens",
+            "type": "array"
+          },
+          "nota_id": {
+            "title": "Nota Id",
+            "type": "integer"
+          },
+          "nota_repetida_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Id da nota existente quando `repetida` é verdadeira",
+            "title": "Nota Repetida Id"
+          },
+          "repetida": {
+            "description": "Verdadeiro se a nota já foi enviada; nesse caso nenhum rascunho novo é criado",
+            "title": "Repetida",
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/StatusDaNota"
+          }
+        },
+        "required": [
+          "nota_id",
+          "status",
+          "repetida",
+          "itens"
+        ],
+        "title": "RascunhoDeNota",
+        "type": "object"
+      },
+      "ReceitaCitada": {
+        "examples": [
+          {
+            "id": 1504,
+            "ingredientes_que_faltam": [
+              "soy sauce"
+            ],
+            "kcal": 520,
+            "link": "https://exemplo.com/receita/1504",
+            "nutricao_estimada": true,
+            "titulo": "Chicken fried rice"
+          }
+        ],
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "ingredientes_que_faltam": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Ingredientes Que Faltam",
+            "type": "array"
+          },
+          "kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Só no perfil nutrição",
+            "title": "Kcal"
+          },
+          "link": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link"
+          },
+          "nutricao_estimada": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Verdadeiro quando os valores são estimativa do LLM",
+            "title": "Nutricao Estimada"
+          },
+          "titulo": {
+            "title": "Titulo",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "titulo",
+          "ingredientes_que_faltam"
+        ],
+        "title": "ReceitaCitada",
+        "type": "object"
+      },
+      "RespostaDeChat": {
+        "examples": [
+          {
+            "conversa_id": "c-7f3a",
+            "receitas_citadas": [
+              {
+                "id": 1504,
+                "ingredientes_que_faltam": [
+                  "soy sauce"
+                ],
+                "kcal": 520,
+                "link": "https://exemplo.com/receita/1504",
+                "nutricao_estimada": true,
+                "titulo": "Chicken fried rice"
+              }
+            ],
+            "resposta": "Com arroz e ovos dá para fazer um arroz frito rápido. Falta só o shoyu."
+          }
+        ],
+        "properties": {
+          "conversa_id": {
+            "title": "Conversa Id",
+            "type": "string"
+          },
+          "rascunho_nota_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rascunho Nota Id"
+          },
+          "receitas_citadas": {
+            "items": {
+              "$ref": "#/components/schemas/ReceitaCitada"
+            },
+            "title": "Receitas Citadas",
+            "type": "array"
+          },
+          "resposta": {
+            "title": "Resposta",
+            "type": "string"
+          }
+        },
+        "required": [
+          "conversa_id",
+          "resposta",
+          "receitas_citadas"
+        ],
+        "title": "RespostaDeChat",
+        "type": "object"
+      },
+      "Saude": {
+        "examples": [
+          {
+            "banco": "ok",
+            "status": "ok"
+          }
+        ],
+        "properties": {
+          "banco": {
+            "enum": [
+              "ok",
+              "indisponivel"
+            ],
+            "title": "Banco",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "erro"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "banco"
+        ],
+        "title": "Saude",
+        "type": "object"
+      },
+      "StatusDaNota": {
+        "enum": [
+          "rascunho",
+          "confirmada",
+          "descartada"
+        ],
+        "title": "StatusDaNota",
+        "type": "string"
+      },
+      "Unidade": {
+        "enum": [
+          "UN",
+          "KG",
+          "G",
+          "L",
+          "ML",
+          "PCT",
+          "CX"
+        ],
+        "title": "Unidade",
+        "type": "string"
+      }
+    }
+  },
+  "info": {
+    "description": "Contrato da API do gestor de despensa. Com a variável `MOCK=1`, todas as rotas respondem com os exemplos deste contrato, para o app e os agentes avançarem antes do backend.",
+    "title": "Gestor de Despensa API",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/chat": {
+      "post": {
+        "description": "Uma mensagem do usuário ao supervisor. Resposta síncrona, sem streaming.",
+        "operationId": "conversar_chat_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PedidoDeChat"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RespostaDeChat"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Conversar",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/despensa": {
+      "get": {
+        "operationId": "listar_despensa_despensa_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemDespensa"
+                  },
+                  "title": "Response Listar Despensa Despensa Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Listar Despensa",
+        "tags": [
+          "despensa"
+        ]
+      }
+    },
+    "/despensa/itens": {
+      "post": {
+        "operationId": "adicionar_item_despensa_itens_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovoItemDespensa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDespensa"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Adicionar Item",
+        "tags": [
+          "despensa"
+        ]
+      }
+    },
+    "/despensa/itens/{item_id}": {
+      "delete": {
+        "operationId": "remover_item_despensa_itens__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Remover Item",
+        "tags": [
+          "despensa"
+        ]
+      },
+      "patch": {
+        "operationId": "atualizar_item_despensa_itens__item_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AtualizacaoDeItemDespensa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDespensa"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Atualizar Item",
+        "tags": [
+          "despensa"
+        ]
+      }
+    },
+    "/despensa/vencimentos": {
+      "get": {
+        "operationId": "listar_vencimentos_despensa_vencimentos_get",
+        "parameters": [
+          {
+            "description": "Janela, a partir de hoje",
+            "in": "query",
+            "name": "dias",
+            "required": false,
+            "schema": {
+              "default": 3,
+              "description": "Janela, a partir de hoje",
+              "maximum": 60,
+              "minimum": 0,
+              "title": "Dias",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemDespensa"
+                  },
+                  "title": "Response Listar Vencimentos Despensa Vencimentos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Listar Vencimentos",
+        "tags": [
+          "despensa"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saude"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "infra"
+        ]
+      }
+    },
+    "/notas": {
+      "post": {
+        "description": "Lê a nota com o OCR e cria um rascunho. Nada entra na despensa ainda.",
+        "operationId": "enviar_nota_notas_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_enviar_nota_notas_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RascunhoDeNota"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Enviar Nota",
+        "tags": [
+          "notas"
+        ]
+      }
+    },
+    "/notas/{nota_id}": {
+      "get": {
+        "operationId": "consultar_nota_notas__nota_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nota_id",
+            "required": true,
+            "schema": {
+              "title": "Nota Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RascunhoDeNota"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Consultar Nota",
+        "tags": [
+          "notas"
+        ]
+      }
+    },
+    "/notas/{nota_id}/confirmar": {
+      "post": {
+        "description": "Grava os itens finais na despensa e registra o que o usuário corrigiu.",
+        "operationId": "confirmar_nota_notas__nota_id__confirmar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nota_id",
+            "required": true,
+            "schema": {
+              "title": "Nota Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConfirmacaoDeNota"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaConfirmada"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Confirmar Nota",
+        "tags": [
+          "notas"
+        ]
+      }
+    },
+    "/notas/{nota_id}/descartar": {
+      "post": {
+        "operationId": "descartar_nota_notas__nota_id__descartar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "nota_id",
+            "required": true,
+            "schema": {
+              "title": "Nota Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaDescartada"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Descartar Nota",
+        "tags": [
+          "notas"
+        ]
+      }
+    },
+    "/ocr": {
+      "post": {
+        "description": "Só lê a imagem e devolve o JSON do OCR. Não grava nada; serve para testes.",
+        "operationId": "ler_nota_ocr_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_ler_nota_ocr_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotaLida"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Ler Nota",
+        "tags": [
+          "ocr"
+        ]
+      }
+    }
+  }
+}

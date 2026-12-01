@@ -10,6 +10,14 @@ Camada de **API** do projeto. O app e os agentes chamam **os mesmos serviços** 
 - **Endpoint de chat:** entrada para o supervisor de `src/agents`.
 - **Esquema do banco** e migrações (PostgreSQL).
 
+## Contrato e modo mock
+O contrato está em `openapi.json` (gerado do código) e descrito em [`docs/api-contrato.md`](../../docs/api-contrato.md). Com `MOCK=1`, a API responde com os exemplos do contrato:
+
+```bash
+MOCK=1 uvicorn app.main:app --port 8000   # documentação em http://localhost:8000/docs
+python -m app.exportar_openapi            # regenera o openapi.json depois de mudar o contrato
+```
+
 ## Esquema e migrações
 Tabelas da despensa e das notas em `migrations/` (SQL numerado), descritas em [`docs/api-esquema.md`](../../docs/api-esquema.md). Aplicar:
 
