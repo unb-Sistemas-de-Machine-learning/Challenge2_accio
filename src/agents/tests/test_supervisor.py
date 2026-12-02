@@ -4,7 +4,12 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from agentes.inventario import criar_agente_de_inventario
 from agentes.prompts import carregar_prompt
-from agentes.supervisor import Decisao, conversar, criar_supervisor
+from agentes.supervisor import (
+    RESPOSTA_DE_FALHA,
+    Decisao,
+    conversar,
+    criar_supervisor,
+)
 
 
 def montar(*decisoes):
@@ -82,7 +87,7 @@ def test_a_conversa_continua_na_mesma_thread_e_nao_vaza_para_outra():
     conversar(grafo, "e como faço?", "c1")
     conversar(grafo, "oi", "c2")
 
-    vistas = [[m.content for m in chamada[1:]] for chamada in modelo.recebido]
+    vistas = [[m.content for m in entrada[1:]] for entrada in modelo.recebido]
     assert vistas[1] == ["algo com ovos", "Sugiro um omelete.", "e como faço?"]
     assert vistas[2] == ["oi"]
 
@@ -112,3 +117,28 @@ def test_a_foto_anexada_chega_ao_supervisor_como_marca_no_texto():
     conversar(grafo, "lê essa nota pra mim", "c1", com_imagem=True)
 
     assert modelo.recebido[0][1].content == "[imagem anexada]\nlê essa nota pra mim"
+
+
+class AgenteQuebrado:
+    def invoke(self, entrada):
+        raise ConnectionError("banco fora do ar")
+
+
+def test_falha_de_infraestrutura_vira_mensagem_amigavel_e_nao_derruba_o_turno(caplog):
+    modelo = ModeloFalso(decisoes=[Decisao(etapas=["inventario"])])
+    grafo = criar_supervisor(modelo, AgenteQuebrado(), AgenteFalso("-"))
+
+    saida = conversar(grafo, "o que tenho?", "c1")
+
+    assert saida["resposta"] == RESPOSTA_DE_FALHA
+    assert saida["erro"] == "ConnectionError"
+    assert "c1" in caplog.text
+
+
+def test_falha_do_llm_no_supervisor_tambem_e_tratada():
+    modelo = ModeloFalso(decisoes=[])
+    grafo = criar_supervisor(modelo, AgenteFalso("-"), AgenteFalso("-"))
+
+    saida = conversar(grafo, "oi", "c1")
+
+    assert saida["resposta"] == RESPOSTA_DE_FALHA

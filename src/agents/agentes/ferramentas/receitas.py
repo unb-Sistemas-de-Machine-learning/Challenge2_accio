@@ -120,7 +120,7 @@ def criar_ferramentas_de_receitas(
         (ex.: "arroz" vira "rice", "ovos" vira "eggs"). Devolve `tem`, `falta`
         e `assumidos` (água e sal, que se presume haver) com os ingredientes
         em inglês, e a `cobertura` (fração dos ingredientes que o usuário já
-        tem). Use sempre antes de afirmar que o usuário consegue fazer uma
+        tem; nula se a receita não lista ingredientes que se possa comparar). Use sempre antes de afirmar que o usuário consegue fazer uma
         receita ou de listar o que ele precisa comprar."""
         termos = [termo.strip() for termo in itens_da_despensa if termo.strip()]
         with abrir_conexao() as conexao:
@@ -148,7 +148,7 @@ def criar_ferramentas_de_receitas(
             "tem": tem,
             "falta": falta,
             "assumidos": assumidos,
-            "cobertura": round(len(tem) / principais, 2) if principais else 1.0,
+            "cobertura": round(len(tem) / principais, 2) if principais else None,
         }
 
     return [buscar_receitas, ver_receita, cruzar_com_despensa]

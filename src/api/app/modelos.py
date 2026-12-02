@@ -2,7 +2,7 @@ from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 Quantidade = Annotated[float, Field(gt=0, description="Maior que zero")]
 ChaveDeAcesso = Annotated[
@@ -79,12 +79,15 @@ class ItemDespensa(BaseModel):
     atualizado_em: datetime
 
 
+NomeDeItem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
 class NovoItemDespensa(BaseModel):
     model_config = _exemplos(
         {"nome": "arroz", "quantidade": 1, "unidade": "KG", "validade": "2027-03-01"}
     )
 
-    nome: str = Field(min_length=1)
+    nome: NomeDeItem
     quantidade: Quantidade
     unidade: Unidade
     validade: date | None = None
@@ -93,7 +96,7 @@ class NovoItemDespensa(BaseModel):
 class AtualizacaoDeItemDespensa(BaseModel):
     model_config = _exemplos({"quantidade": 1.5, "validade": "2026-12-15"})
 
-    nome: str | None = Field(None, min_length=1)
+    nome: NomeDeItem | None = None
     quantidade: Quantidade | None = None
     unidade: Unidade | None = None
     validade: date | None = None

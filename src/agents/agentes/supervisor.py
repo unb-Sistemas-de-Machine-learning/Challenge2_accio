@@ -1,3 +1,4 @@
+import logging
 from typing import Literal
 
 from langchain_core.language_models import BaseChatModel
@@ -13,6 +14,9 @@ NOME = "supervisor"
 LIMITE_DE_PASSOS = 30
 MARCA_DE_IMAGEM = "[imagem anexada]"
 RESPOSTA_SEM_DECISAO = "Não entendi o pedido. Pode reformular?"
+RESPOSTA_DE_FALHA = "Não consegui atender agora. Tente de novo em instantes."
+
+logger = logging.getLogger(__name__)
 
 Especialista = Literal["inventario", "receitas"]
 
@@ -89,15 +93,29 @@ def conversar(
         "recursion_limit": LIMITE_DE_PASSOS,
         "callbacks": callbacks or [],
     }
-    estado = grafo.invoke({"messages": [HumanMessage(texto)]}, config)
+    try:
+        estado = grafo.invoke({"messages": [HumanMessage(texto)]}, config)
+    except Exception as erro:
+        logger.exception("falha no turno da conversa %s", conversa_id)
+        return {
+            "resposta": RESPOSTA_DE_FALHA,
+            "rota": [],
+            "estado": None,
+            "erro": type(erro).__name__,
+        }
     do_turno = []
     for mensagem in reversed(estado["messages"]):
         if isinstance(mensagem, HumanMessage):
             break
-        if isinstance(mensagem, AIMessage) and mensagem.content:
+        if (
+            isinstance(mensagem, AIMessage)
+            and isinstance(mensagem.content, str)
+            and mensagem.content
+        ):
             do_turno.append(mensagem.content)
     return {
         "resposta": "\n\n".join(reversed(do_turno)),
         "rota": estado["rota"],
         "estado": estado,
+        "erro": None,
     }

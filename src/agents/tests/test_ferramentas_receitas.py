@@ -142,3 +142,18 @@ def test_item_mais_especifico_da_despensa_cobre_o_ingrediente_generico(
     )
 
     assert resultado["falta"] == []
+
+
+def test_receita_sem_ingrediente_comparavel_nao_afirma_cobertura(ferramentas, receitas):
+    receitas.execute(
+        "UPDATE receitas SET ner_texto = 'water' WHERE titulo = 'pancakes'"
+    )
+
+    resultado = ferramentas["cruzar_com_despensa"].invoke(
+        {
+            "receita_id": id_da_receita(receitas, "pancakes"),
+            "itens_da_despensa": ["rice"],
+        }
+    )
+
+    assert resultado["cobertura"] is None

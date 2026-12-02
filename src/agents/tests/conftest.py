@@ -15,6 +15,10 @@ ESQUEMA_DE_TESTE = "teste_agentes"
 @pytest.fixture
 def conexao():
     url = os.getenv("TEST_DATABASE_URL")
+    if not url and os.getenv("CI"):
+        pytest.fail(
+            "na CI, TEST_DATABASE_URL é obrigatória: os testes com banco não podem ser pulados"
+        )
     if not url:
         pytest.skip("defina TEST_DATABASE_URL para os testes com Postgres")
     with psycopg.connect(url, autocommit=True) as conexao:
@@ -55,3 +59,11 @@ def id_da_receita(conexao, titulo):
     return conexao.execute(
         "SELECT id FROM receitas WHERE titulo = %s", (titulo,)
     ).fetchone()[0]
+
+
+@pytest.fixture
+def abrir_conexao_real(conexao):
+    """Conexão como em produção: uma por chamada, sem autocommit, confirmada ao sair."""
+    url = os.environ["TEST_DATABASE_URL"]
+    opcoes = f"-c search_path={ESQUEMA_DE_TESTE},public"
+    return lambda: psycopg.connect(url, options=opcoes)

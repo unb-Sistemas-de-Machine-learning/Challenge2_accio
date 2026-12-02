@@ -1,0 +1,95 @@
+# Agentes: supervisor e especialistas
+
+O chat do app é atendido por três agentes feitos em LangGraph: um **supervisor** e dois **especialistas independentes**, Inventário e Receitas. O usuário fala só com o supervisor. Esta página descreve o desenho, as decisões, o que foi medido e o que ainda não funciona. A conexão com o LLM e com o LangFuse está em [`agentes-llm.md`](agentes-llm.md).
+
+## Desenho
+
+```mermaid
+flowchart TD
+    U([mensagem do usuário]) --> S[supervisor<br/>decide o plano]
+    S -->|etapas vazias| F([resposta do supervisor])
+    S -->|inventario| I[Inventário<br/>5 tools da despensa]
+    S -->|receitas| R[Receitas<br/>busca, cruzamento, modo de preparo]
+    I -->|próxima etapa do plano| R
+    I -->|plano acabou| F2([fim])
+    R -->|plano acabou| F2
+```
+
+- **Supervisor.** Lê a conversa e devolve um plano com saída estruturada (`Decisao`): a lista ordenada de especialistas que devem atuar (`etapas`) ou, se nenhum se aplica, a própria resposta. Exemplos: "o que tenho?" vira `["inventario"]`; "comprei ovos, o que faço pro jantar?" vira `["inventario", "receitas"]`; "oi" vira `[]` com uma resposta curta.
+- **Especialistas.** Cada um é um agente ReAct (`create_agent`): o modelo decide qual tool chamar, lê o resultado e repete até responder sem chamar nada. Eles não conversam entre si. Para o estado da conversa, cada um devolve **só a resposta final**, sem as chamadas de tool.
+- **Memória.** `MemorySaver` do LangGraph, uma conversa por `thread_id`. O histórico some quando o processo reinicia; trocar por `PostgresSaver` é uma linha, se for preciso.
+- **Limite.** `recursion_limit` de 30 passos por turno, contra laços.
+
+### Por que um plano e não um laço
+
+O supervisor decide **uma vez por turno**, e as arestas executam o plano. A alternativa (voltar ao supervisor depois de cada especialista) custa uma chamada de LLM a mais por turno e deixa o roteamento mais difícil de testar. O conjunto de avaliação tem conversas mistas que exigem dois especialistas em ordem, e o plano ordenado cobre esse caso.
+
+## Tools
+
+Todas importam os **mesmos serviços** que a API usa (decisão D9), em processo, sem HTTP. O nome, os tipos e a docstring de cada tool são o que o modelo lê para decidir quando e como usá-la.
+
+| Agente | Tool | O que faz |
+|---|---|---|
+| Inventário | `consultar_despensa` | Lista os itens com id, quantidade, unidade e validade |
+| Inventário | `listar_vencimentos` | Itens vencidos ou que vencem em N dias |
+| Inventário | `adicionar_item` | Cria um item (origem `chat`) |
+| Inventário | `atualizar_item` | Muda a quantidade total e/ou a validade |
+| Inventário | `remover_item` | Remove um item |
+| Receitas | `consultar_despensa` | A mesma tool de leitura do Inventário |
+| Receitas | `buscar_receitas` | Busca híbrida (RRF) do RAG, 5 melhores, com filtros |
+| Receitas | `cruzar_com_despensa` | Diz o que a receita tem, o que falta e a cobertura |
+| Receitas | `ver_receita` | Ingredientes com quantidade e modo de preparo |
+
+Um dado inválido (unidade fora das sete aceitas, quantidade negativa, item inexistente) volta ao modelo como `{"erro": ...}`, para ele se corrigir ou perguntar ao usuário, e não como exceção.
+
+## Decisões
+
+- **D7, idioma.** O acervo de receitas está em inglês e o usuário fala português. O agente de Receitas reescreve o pedido em inglês, extrai os filtros pedidos e responde em português, traduzindo título e ingredientes e mantendo o título original entre parênteses.
+- **D8, vocabulário (provisória).** A despensa tem nomes em português ("arroz") e as receitas, em inglês ("rice"). O **modelo traduz** os nomes da despensa ao chamar `cruzar_com_despensa`; a comparação e a lista do que falta são determinísticas, com busca de texto em inglês do Postgres (ignora plural e caixa). Água e sal são presumidos e não entram em "falta". A solução definitiva, com o nome da TBCA como chave dos dois lados, depende da S2-10.
+- **D9, tools em processo.** Importar os serviços evita rede interna e duplicação de regra. A API e os agentes compartilham o código e os testes dele.
+- **Prompts versionados.** Ficam em `agentes/prompts/*.md`, com a versão na primeira linha (`supervisor-v2`, `inventario-v3`, `receitas-v3`). A versão fica disponível em `agente.versao_do_prompt`, para ir ao metadado do trace (S2-15).
+- **Anti-alucinação.** O agente de Receitas só sugere receitas que a busca devolveu, cita título e id, e só afirma o que a pessoa consegue fazer depois de `cruzar_com_despensa`. O modo de preparo é a tradução do texto de `ver_receita`, sem passos acrescentados.
+
+## Como testamos
+
+Há dois níveis, e os dois são necessários.
+
+1. **No CI, sem LLM** (60 testes). O modelo é um `ModeloFalso` que devolve uma sequência combinada de respostas e chamadas de tool. As tools rodam contra o Postgres do CI. Testa-se o laço de cada agente, o caminho completo de "o que posso cozinhar hoje?" (despensa semeada, busca e cruzamento), as arestas do supervisor, a memória por conversa, o isolamento entre conversas, a falha de infraestrutura e que só a resposta final entra no histórico. Um grupo de testes usa a **conexão de produção** (`psycopg.connect`, sem autocommit), para provar que a alteração é confirmada. Na CI (`CI=true`) a falta de `TEST_DATABASE_URL` **falha** o teste em vez de pulá-lo.
+2. **Manual, com o LLM real.** O modelo falso não revela falhas de prompt. Rodar o DeepSeek de verdade achou, entre outros: o agente anexando avisos de validade que ninguém pediu, o Inventário comentando a parte de receita de um pedido misto, e o Receitas acrescentando um passo que a receita não tinha. Cada um virou uma regra no prompt e, quando possível, um teste.
+
+### Acerto do roteamento (31 conversas do S1-09)
+
+| Versão do prompt | Acertos | Observação |
+|---|---|---|
+| `supervisor-v1` | 28 de 31 (90%) | Chamava o Inventário antes do Receitas sem necessidade (2 casos) e não sabia que havia uma foto (1 caso) |
+| `supervisor-v2` | 31 de 31 | **Ajustada olhando os erros do próprio conjunto**: não mede generalização |
+
+O número que vale como estimativa é o **90% da primeira versão**. A avaliação final (S3-12) deve usar conversas novas, escritas depois de o prompt estar fechado. A foto é sinalizada ao supervisor pela marca `[imagem anexada]` no texto; o endpoint de chat (S3-02) precisa incluí-la e **remover essa marca do texto digitado pelo usuário**, para ela não ser forjada.
+
+**O gabarito também foi mexido.** Ao rodar o agente real, o comportamento correto diferiu do que eu tinha escrito em `tools_esperadas` em quatro conversas: `a04` e `d05` (alterar quantidade exige consultar antes), `a05` (remover exige consultar antes) e `a07` (a mensagem trocou "tomate" por "queijo minas", porque o tomate já está na despensa-base e o caso deixava de testar "adicionar item novo"). As rotas esperadas não mudaram, só as tools. Mesmo assim, o resultado do roteamento é evidência manual, reproduzível apenas rodando o LLM real; o CI não o mede.
+
+## Limitações conhecidas
+
+- **Falha de infraestrutura.** Banco fora do ar, LLM sem resposta ou estouro do limite de passos não derrubam o turno: `conversar` registra o erro no log e devolve uma mensagem fixa ("Não consegui atender agora"), com o nome da exceção no campo `erro`. As tools tratam só erros de regra (item inexistente, dado inválido); o resto sobe até aí.
+- **Regra de "somar ao item existente" mora no prompt.** O agente de Inventário soma à quantidade quando já há item com o mesmo nome e unidade; o `POST /despensa/itens` da API não faz isso (cria outra linha). App e chat se comportam diferente, e a regra depende do modelo, sem normalização de nome ("Arroz" e "arroz"). A alternativa é uma função no serviço de despensa que as duas portas usem.
+- **Regra de cruzamento mora no pacote dos agentes.** O casamento de ingredientes, "água e sal presumidos" e o cálculo da cobertura estão em `ferramentas/receitas.py`. Ao trocar o vocabulário pela TBCA (S2-10), vale mover isso para `src/rag`.
+
+- **Filtros de tempo, categoria, culinária e calorias não filtram nada ainda.** As colunas existem, mas estão vazias até a S2-11 (classificação) e a S2-10 (TBCA). A busca com esses filtros devolve vazio, e o agente repete a busca sem eles e avisa qual não pôde aplicar.
+- **Cruzamento aproximado.** Casa por texto nos dois sentidos ("chicken breast" cobre "chicken"). Pode haver falso positivo ("sun dried tomatoes" cobre "tomate") e não reconhece sinônimos nem marcas.
+- **A tradução da despensa depende do modelo.** Se ele traduzir mal um item, a receita aparece com ingrediente faltando que o usuário tem.
+- **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; entram na estimativa de custo da S3-12.
+- **Sem re-rank.** As 5 receitas são as 5 primeiras do RRF; o cross-encoder entra na S2-13.
+- **Sem leitura de nota e sem perfis.** `ler_nota` e o porteiro são a S3-01; os perfis prático e nutrição e o endpoint de chat são a S3-02.
+- **Sem rastreio.** A integração com o LangFuse (custo e latência por conversa) é a S2-15.
+- **Memória em processo.** Reiniciar a API apaga as conversas.
+- **Um turno, um plano.** O supervisor não reavalia o plano no meio do turno: se um especialista falhar, o seguinte ainda roda.
+
+## Como rodar
+
+```bash
+cd src/agents
+pip install -r requirements-dev.txt
+TEST_DATABASE_URL=postgresql://postgres:senha@127.0.0.1:5432/postgres pytest -rs
+```
+
+Sem `TEST_DATABASE_URL` os testes com banco são pulados. Os agentes importam `src/api` e `src/rag` pelo `pythonpath`; quando o chat entrar na imagem da API (S3-02), a imagem precisa conter os dois e o `requirements-embeddings.txt`. Para usar o agente de Receitas de verdade é preciso o banco de receitas carregado (`src/rag`) e o modelo de embeddings (`src/rag/requirements-embeddings.txt`); o `codificar` carrega o MiniLM na primeira busca.

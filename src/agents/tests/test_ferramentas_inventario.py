@@ -100,3 +100,11 @@ def test_vencimentos_trazem_vencidos_e_proximos_mas_nao_os_distantes(ferramentas
     nomes = [i["nome"] for i in ferramentas["listar_vencimentos"].invoke({"dias": 3})]
 
     assert nomes == ["iogurte", "leite"]
+
+
+def test_nome_em_branco_volta_como_erro_para_o_modelo(ferramentas):
+    resultado = ferramentas["adicionar_item"].invoke(
+        {"nome": "   ", "quantidade": 1, "unidade": "KG"}
+    )
+
+    assert "erro" in resultado
