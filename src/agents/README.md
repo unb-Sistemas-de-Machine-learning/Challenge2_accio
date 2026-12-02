@@ -8,12 +8,15 @@ Um **supervisor** com **dois especialistas independentes**:
 - **Receitas:** busca e sugere receitas usando a busca híbrida de `src/rag`.
 - Os especialistas **não conversam entre si**. As **preferências de perfil** (prático ou nutrição) ficam no supervisor.
 
-## O que vai ficar aqui
-- Grafo do supervisor e dos especialistas.
-- Tools (chamam os serviços de `src/api`, não o banco direto).
-- Prompts, versionados e separados da lógica.
-- Integração com o LangFuse.
-- Conjunto de avaliação dos agentes.
+## O que há aqui
+- `agentes/supervisor.py`: grafo do supervisor (plano ordenado, memória por conversa) e a função `conversar`.
+- `agentes/inventario.py` e `agentes/receitas.py`: os dois especialistas.
+- `agentes/ferramentas/`: tools, que chamam os serviços de `src/api` e a busca de `src/rag`, sem passar por HTTP.
+- `agentes/prompts/`: prompts versionados, separados da lógica.
+- `avaliacao/conversas.json`: as 31 conversas do S1-09.
+- Ainda não: leitura de nota (S3-01), perfis e endpoint de chat (S3-02), LangFuse nos agentes (S2-15).
+
+Desenho, decisões, medições e limitações em [`docs/agentes.md`](../../docs/agentes.md).
 
 ## Configuração e teste da conexão
 Variáveis `LLM_*` e `LANGFUSE_*` no `.env` (modelo em `.env.example`). Detalhes e decisões em [`docs/agentes-llm.md`](../../docs/agentes-llm.md).

@@ -1,0 +1,121 @@
+import logging
+from typing import Literal
+
+from langchain_core.language_models import BaseChatModel
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.memory import MemorySaver
+from langgraph.graph import END, START, MessagesState, StateGraph
+from pydantic import BaseModel, Field
+
+from agentes.prompts import carregar_prompt
+
+NOME = "supervisor"
+LIMITE_DE_PASSOS = 30
+MARCA_DE_IMAGEM = "[imagem anexada]"
+RESPOSTA_SEM_DECISAO = "Não entendi o pedido. Pode reformular?"
+RESPOSTA_DE_FALHA = "Não consegui atender agora. Tente de novo em instantes."
+
+logger = logging.getLogger(__name__)
+
+Especialista = Literal["inventario", "receitas"]
+
+
+class Decisao(BaseModel):
+    """O plano do supervisor para o último pedido do usuário."""
+
+    etapas: list[Especialista] = Field(
+        default_factory=list,
+        description="Especialistas que devem atuar, em ordem. Vazia se nenhum se aplica.",
+    )
+    resposta: str | None = Field(
+        default=None,
+        description="Mensagem final ao usuário, só quando `etapas` está vazia.",
+    )
+
+
+class Estado(MessagesState):
+    rota: list[str]
+    etapas: list[str]
+
+
+def criar_supervisor(
+    modelo: BaseChatModel,
+    inventario,
+    receitas,
+    memoria: BaseCheckpointSaver | None = None,
+):
+    prompt, versao = carregar_prompt(NOME)
+    roteador = modelo.with_structured_output(Decisao, method="function_calling")
+
+    def supervisor(estado: Estado) -> dict:
+        decisao = roteador.invoke([SystemMessage(prompt), *estado["messages"]])
+        if decisao.etapas:
+            return {"rota": decisao.etapas, "etapas": decisao.etapas}
+        texto = decisao.resposta or RESPOSTA_SEM_DECISAO
+        return {"rota": [], "etapas": [], "messages": [AIMessage(texto)]}
+
+    def como_no(agente):
+        def no(estado: Estado) -> dict:
+            resultado = agente.invoke({"messages": estado["messages"]})
+            return {
+                "messages": [resultado["messages"][-1]],
+                "etapas": estado["etapas"][1:],
+            }
+
+        return no
+
+    def proxima_etapa(estado: Estado) -> str:
+        return estado["etapas"][0] if estado["etapas"] else END
+
+    grafo = StateGraph(Estado)
+    grafo.add_node("supervisor", supervisor)
+    grafo.add_node("inventario", como_no(inventario))
+    grafo.add_node("receitas", como_no(receitas))
+    grafo.add_edge(START, "supervisor")
+    destinos = {"inventario": "inventario", "receitas": "receitas", END: END}
+    for origem in ("supervisor", "inventario", "receitas"):
+        grafo.add_conditional_edges(origem, proxima_etapa, destinos)
+
+    compilado = grafo.compile(checkpointer=memoria or MemorySaver())
+    compilado.versao_do_prompt = versao
+    return compilado
+
+
+def conversar(
+    grafo, texto: str, conversa_id: str, com_imagem: bool = False, callbacks=None
+) -> dict:
+    """Um turno da conversa: devolve a resposta, a rota seguida e o estado."""
+    if com_imagem:
+        texto = f"{MARCA_DE_IMAGEM}\n{texto}"
+    config = {
+        "configurable": {"thread_id": conversa_id},
+        "recursion_limit": LIMITE_DE_PASSOS,
+        "callbacks": callbacks or [],
+    }
+    try:
+        estado = grafo.invoke({"messages": [HumanMessage(texto)]}, config)
+    except Exception as erro:
+        logger.exception("falha no turno da conversa %s", conversa_id)
+        return {
+            "resposta": RESPOSTA_DE_FALHA,
+            "rota": [],
+            "estado": None,
+            "erro": type(erro).__name__,
+        }
+    do_turno = []
+    for mensagem in reversed(estado["messages"]):
+        if isinstance(mensagem, HumanMessage):
+            break
+        if (
+            isinstance(mensagem, AIMessage)
+            and isinstance(mensagem.content, str)
+            and mensagem.content
+        ):
+            do_turno.append(mensagem.content)
+    return {
+        "resposta": "\n\n".join(reversed(do_turno)),
+        "rota": estado["rota"],
+        "estado": estado,
+        "erro": None,
+    }

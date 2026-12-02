@@ -69,3 +69,15 @@ def test_vencimentos_filtra_pela_janela(cliente):
     nomes = [i["nome"] for i in cliente.get("/despensa/vencimentos?dias=3").json()]
 
     assert nomes == ["leite"]
+
+
+def test_nome_so_com_espacos_responde_422_e_o_nome_e_aparado(cliente):
+    em_branco = cliente.post(
+        "/despensa/itens", json={"nome": "   ", "quantidade": 1, "unidade": "KG"}
+    )
+    aparado = cliente.post(
+        "/despensa/itens", json={"nome": "  arroz ", "quantidade": 1, "unidade": "KG"}
+    )
+
+    assert em_branco.status_code == 422
+    assert aparado.json()["nome"] == "arroz"

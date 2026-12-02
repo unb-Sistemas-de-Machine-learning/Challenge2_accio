@@ -131,8 +131,10 @@
         "inventario"
       ],
       "tools_esperadas": [
-        "adicionar_item"
-      ]
+        "consultar_despensa",
+        "atualizar_item"
+      ],
+      "observacao": "a despensa já tem arroz em kg: soma à quantidade"
     },
     {
       "id": "a05",
@@ -144,6 +146,7 @@
         "inventario"
       ],
       "tools_esperadas": [
+        "consultar_despensa",
         "remover_item"
       ]
     },
@@ -163,13 +166,14 @@
     {
       "id": "a07",
       "categoria": "despensa",
-      "mensagem": "adiciona 500 g de tomate com validade dia 10/12",
+      "mensagem": "adiciona 300 g de queijo minas com validade dia 10/12",
       "perfil": "pratico",
       "imagem": false,
       "rotas_esperadas": [
         "inventario"
       ],
       "tools_esperadas": [
+        "consultar_despensa",
         "adicionar_item"
       ]
     },
@@ -440,7 +444,8 @@
         "inventario"
       ],
       "tools_esperadas": [
-        "remover_item"
+        "consultar_despensa",
+        "atualizar_item"
       ]
     },
     {
