@@ -26,7 +26,7 @@ def _erro(erro: Exception) -> dict:
     return {"erro": "dados inválidos: " + "; ".join(e["msg"] for e in erro.errors())}
 
 
-def criar_ferramentas_de_inventario(abrir_conexao: AbrirConexao) -> list[BaseTool]:
+def criar_consulta_da_despensa(abrir_conexao: AbrirConexao) -> BaseTool:
     @tool
     def consultar_despensa() -> list[dict]:
         """Lista tudo o que há na despensa do usuário, com id, nome, quantidade,
@@ -34,6 +34,12 @@ def criar_ferramentas_de_inventario(abrir_conexao: AbrirConexao) -> list[BaseToo
         tem em casa e para achar o id de um item antes de alterá-lo ou removê-lo."""
         with abrir_conexao() as conexao:
             return [_para_dict(item) for item in despensa.listar(conexao)]
+
+    return consultar_despensa
+
+
+def criar_ferramentas_de_inventario(abrir_conexao: AbrirConexao) -> list[BaseTool]:
+    consultar_despensa = criar_consulta_da_despensa(abrir_conexao)
 
     @tool
     def listar_vencimentos(dias: int = 3) -> list[dict]:

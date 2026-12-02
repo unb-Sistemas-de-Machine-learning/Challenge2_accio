@@ -4,6 +4,10 @@ from contextlib import nullcontext
 import psycopg
 import pytest
 from app.migracoes import aplicar_migracoes
+from falsos import RECEITAS_DE_TESTE, codificar_falso
+from receitas.carga import carregar
+from receitas.embeddings import gerar_embeddings
+from receitas.esquema import aplicar_esquema
 
 ESQUEMA_DE_TESTE = "teste_agentes"
 
@@ -25,3 +29,29 @@ def conexao():
 @pytest.fixture
 def abrir_conexao(conexao):
     return lambda: nullcontext(conexao)
+
+
+@pytest.fixture
+def receitas(conexao):
+    aplicar_esquema(conexao)
+    linhas = [
+        {
+            "uid": titulo,
+            "name": titulo,
+            "description": "",
+            "link": f"https://exemplo.test/{titulo.replace(' ', '-')}",
+            "ner": ner,
+            "ingredients": ner,
+            "steps": "cook it .",
+        }
+        for titulo, ner in RECEITAS_DE_TESTE.items()
+    ]
+    carregar(conexao, linhas)
+    gerar_embeddings(conexao, codificar_falso)
+    return conexao
+
+
+def id_da_receita(conexao, titulo):
+    return conexao.execute(
+        "SELECT id FROM receitas WHERE titulo = %s", (titulo,)
+    ).fetchone()[0]
