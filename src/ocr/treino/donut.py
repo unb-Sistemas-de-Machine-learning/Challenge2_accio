@@ -56,12 +56,7 @@ def _desamarrar_saida_da_entrada(decoder: torch.nn.Module) -> None:
     decoder.config.tie_word_embeddings = False
 
 
-def carregar(
-    checkpoint: str = CHECKPOINT_CORD_V2,
-    lora: ConfigLora = ConfigLora(),
-    dispositivo: torch.device | None = None,
-) -> Donut:
-    dispositivo = dispositivo or escolher_dispositivo()
+def preparar_base(checkpoint: str = CHECKPOINT_CORD_V2) -> tuple:
     processador = DonutProcessor.from_pretrained(checkpoint)
     tokenizador = processador.tokenizer
     novos = [t for t in tokens_especiais() if t not in tokenizador.get_vocab()]
@@ -69,7 +64,16 @@ def carregar(
     modelo = VisionEncoderDecoderModel.from_pretrained(checkpoint)
     modelo.decoder.resize_token_embeddings(len(tokenizador))
     _desamarrar_saida_da_entrada(modelo.decoder)
-    ids_novos = tokenizador.convert_tokens_to_ids(novos)
+    return modelo, processador, tokenizador.convert_tokens_to_ids(novos)
+
+
+def carregar(
+    checkpoint: str = CHECKPOINT_CORD_V2,
+    lora: ConfigLora = ConfigLora(),
+    dispositivo: torch.device | None = None,
+) -> Donut:
+    dispositivo = dispositivo or escolher_dispositivo()
+    modelo, processador, ids_novos = preparar_base(checkpoint)
     configuracao = LoraConfig(
         r=lora.posto,
         lora_alpha=lora.alfa,
@@ -95,6 +99,13 @@ def medir_tokens(donut: Donut, amostras: list[Amostra]) -> list[int]:
     return [len(_ids_do_alvo(donut, a, 10_000)) for a in amostras]
 
 
+def preparar_imagem(donut: Donut, imagem: Image.Image) -> torch.Tensor:
+    pixels = donut.processador.image_processor(
+        imagem.convert("RGB"), return_tensors="pt"
+    )
+    return pixels.pixel_values[0]
+
+
 class ConjuntoDeNotas(Dataset):
     def __init__(self, donut: Donut, amostras: list[Amostra]):
         self.donut = donut
@@ -105,10 +116,8 @@ class ConjuntoDeNotas(Dataset):
 
     def __getitem__(self, indice: int) -> dict:
         amostra = self.amostras[indice]
-        imagem = Image.open(amostra.imagem).convert("RGB")
-        pixels = self.donut.processador.image_processor(imagem, return_tensors="pt")
         return {
-            "pixel_values": pixels.pixel_values[0],
+            "pixel_values": preparar_imagem(self.donut, Image.open(amostra.imagem)),
             "ids": _ids_do_alvo(self.donut, amostra, LIMITE_DE_POSICOES_DO_DECODER),
         }
 
@@ -158,6 +167,7 @@ def treinar(
     perdas: list[float] = []
     for epoca in range(epocas):
         donut.modelo.train()
+        primeiro_passo = len(perdas)
         for lote in carregador:
             lote = {nome: t.to(donut.dispositivo) for nome, t in lote.items()}
             with torch.autocast(
@@ -172,7 +182,9 @@ def treinar(
             perdas.append(perda.item())
             if passos_maximos and len(perdas) >= passos_maximos:
                 return perdas
-        print(f"época {epoca + 1}/{epocas}  perda {perdas[-1]:.4f}")
+        perdas_da_epoca = perdas[primeiro_passo:]
+        media = sum(perdas_da_epoca) / len(perdas_da_epoca)
+        print(f"época {epoca + 1}/{epocas}  perda média {media:.4f}")
         if depois_da_epoca:
             depois_da_epoca(epoca + 1)
     return perdas
@@ -189,35 +201,36 @@ def _limpar_saida(donut: Donut, texto: str) -> str:
 
 
 @torch.inference_mode()
+def gerar_de_pixels(
+    donut: Donut,
+    pixels: torch.Tensor,
+    max_tokens: int = LIMITE_DE_POSICOES_DO_DECODER - 1,
+) -> list[str]:
+    donut.modelo.eval()
+    prompt = torch.full((len(pixels), 1), donut.id_da_tarefa, device=donut.dispositivo)
+    saida = donut.modelo.generate(
+        pixel_values=pixels.to(donut.dispositivo),
+        decoder_input_ids=prompt,
+        max_new_tokens=max_tokens,
+        eos_token_id=donut.tokenizador.eos_token_id,
+        pad_token_id=donut.tokenizador.pad_token_id,
+        num_beams=1,
+        do_sample=False,
+    )
+    decodificados = donut.tokenizador.batch_decode(saida, skip_special_tokens=False)
+    return [_limpar_saida(donut, texto) for texto in decodificados]
+
+
 def gerar_textos(
     donut: Donut,
     amostras: list[Amostra],
     tamanho_do_lote: int = 4,
     max_tokens: int = LIMITE_DE_POSICOES_DO_DECODER - 1,
 ) -> list[str]:
-    donut.modelo.eval()
     conjunto = ConjuntoDeNotas(donut, amostras)
     textos: list[str] = []
     for inicio in range(0, len(amostras), tamanho_do_lote):
-        itens = [
-            conjunto[i]
-            for i in range(inicio, min(inicio + tamanho_do_lote, len(amostras)))
-        ]
-        pixels = torch.stack([item["pixel_values"] for item in itens]).to(
-            donut.dispositivo
-        )
-        prompt = torch.full(
-            (len(itens), 1), donut.id_da_tarefa, device=donut.dispositivo
-        )
-        saida = donut.modelo.generate(
-            pixel_values=pixels,
-            decoder_input_ids=prompt,
-            max_new_tokens=max_tokens,
-            eos_token_id=donut.tokenizador.eos_token_id,
-            pad_token_id=donut.tokenizador.pad_token_id,
-            num_beams=1,
-            do_sample=False,
-        )
-        decodificados = donut.tokenizador.batch_decode(saida, skip_special_tokens=False)
-        textos.extend(_limpar_saida(donut, texto) for texto in decodificados)
+        fim = min(inicio + tamanho_do_lote, len(amostras))
+        pixels = torch.stack([conjunto[i]["pixel_values"] for i in range(inicio, fim)])
+        textos.extend(gerar_de_pixels(donut, pixels, max_tokens))
     return textos
