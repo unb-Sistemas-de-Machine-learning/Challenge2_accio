@@ -8,6 +8,7 @@ ROTAS = {"inventario", "receitas", "responder"}
 TOOLS = {
     "consultar_despensa",
     "adicionar_item",
+    "atualizar_item",
     "remover_item",
     "listar_vencimentos",
     "ler_nota",
