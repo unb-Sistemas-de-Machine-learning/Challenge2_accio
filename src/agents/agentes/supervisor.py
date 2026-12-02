@@ -19,6 +19,7 @@ RESPOSTA_DE_FALHA = "Não consegui atender agora. Tente de novo em instantes."
 logger = logging.getLogger(__name__)
 
 Especialista = Literal["inventario", "receitas"]
+Ambiente = Literal["teste", "demo"]
 
 
 class Decisao(BaseModel):
@@ -79,19 +80,39 @@ def criar_supervisor(
 
     compilado = grafo.compile(checkpointer=memoria or MemorySaver())
     compilado.versao_do_prompt = versao
+    compilado.versoes_dos_prompts = {
+        "supervisor": versao,
+        "inventario": getattr(inventario, "versao_do_prompt", None),
+        "receitas": getattr(receitas, "versao_do_prompt", None),
+    }
     return compilado
 
 
 def conversar(
-    grafo, texto: str, conversa_id: str, com_imagem: bool = False, callbacks=None
+    grafo,
+    texto: str,
+    conversa_id: str,
+    com_imagem: bool = False,
+    rastreador=None,
+    ambiente: Ambiente = "teste",
+    tags: tuple[str, ...] = (),
 ) -> dict:
-    """Um turno da conversa: devolve a resposta, a rota seguida e o estado."""
+    """Um turno da conversa: devolve a resposta, a rota seguida e o estado.
+
+    Com `rastreador` (CallbackHandler do LangFuse), o turno vira um traço na
+    sessão `conversa_id`, com a tag do `ambiente` ("teste" ou "demo")."""
     if com_imagem:
         texto = f"{MARCA_DE_IMAGEM}\n{texto}"
     config = {
         "configurable": {"thread_id": conversa_id},
         "recursion_limit": LIMITE_DE_PASSOS,
-        "callbacks": callbacks or [],
+        "run_name": "turno",
+        "callbacks": [rastreador] if rastreador else [],
+        "metadata": {
+            "langfuse_session_id": conversa_id,
+            "langfuse_tags": [ambiente, *tags],
+            "versoes_dos_prompts": getattr(grafo, "versoes_dos_prompts", {}),
+        },
     }
     try:
         estado = grafo.invoke({"messages": [HumanMessage(texto)]}, config)

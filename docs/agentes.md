@@ -50,11 +50,24 @@ Um dado inválido (unidade fora das sete aceitas, quantidade negativa, item inex
 - **Prompts versionados.** Ficam em `agentes/prompts/*.md`, com a versão na primeira linha (`supervisor-v2`, `inventario-v3`, `receitas-v3`). A versão fica disponível em `agente.versao_do_prompt`, para ir ao metadado do trace (S2-15).
 - **Anti-alucinação.** O agente de Receitas só sugere receitas que a busca devolveu, cita título e id, e só afirma o que a pessoa consegue fazer depois de `cruzar_com_despensa`. O modo de preparo é a tradução do texto de `ver_receita`, sem passos acrescentados.
 
+## Rastreio no LangFuse (S2-15)
+
+`conversar(grafo, texto, conversa_id, rastreador=..., ambiente="teste" | "demo", tags=(...))` liga o turno ao LangFuse pelo `CallbackHandler` do LangChain. Sem instrumentar nada à mão, cada turno vira um traço chamado `turno`, com os nós `supervisor`, `inventario` e `receitas`, e dentro deles as chamadas ao modelo e cada tool com entrada e saída.
+
+- **Sessão = conversa.** O `conversa_id` vira `langfuse_session_id`: os turnos de uma conversa aparecem juntos, e o painel soma custo e tempo por sessão.
+- **Tags.** Todo turno leva `teste` ou `demo` (padrão `teste`, para uma conversa de demonstração nunca ser marcada por engano) mais tags livres, como `s3-12`.
+- **Versão dos prompts.** Vai no metadado do turno (`versoes_dos_prompts`: supervisor, inventario, receitas), para comparar resultados entre versões do prompt.
+- **Um rastreador por turno.** Crie com `criar_rastreador(config)`; em scripts curtos, chame `langfuse.flush()` antes de sair.
+
+**Verificado em 02/12/2026** com o DeepSeek real, em dois turnos de uma conversa (sessão `s2-15-4ca477`): o painel mostra o turno com 20 e 26 observações, as tools chamadas (`consultar_despensa`, `remover_item`; `buscar_receitas`, `cruzar_com_despensa`), o tempo de cada turno (4,3 s e 11,6 s) e as tags `teste` e `s2-15` ligadas à sessão. Tokens de entrada, saída e cache aparecem por chamada.
+
+**Pendente: custo em dólar.** O modelo se chama `deepseek-flash` e o LangFuse não tem preço cadastrado para ele, então o custo aparece como zero. É preciso cadastrar o modelo em *Settings > Models* do projeto, com o preço por milhão de tokens (entrada, entrada em cache e saída) da [página de preços da DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/), que tem tarifa de pico e de fora do pico. Os tokens já são registrados, então o custo da S3-12 também pode ser calculado por eles.
+
 ## Como testamos
 
 Há dois níveis, e os dois são necessários.
 
-1. **No CI, sem LLM** (60 testes). O modelo é um `ModeloFalso` que devolve uma sequência combinada de respostas e chamadas de tool. As tools rodam contra o Postgres do CI. Testa-se o laço de cada agente, o caminho completo de "o que posso cozinhar hoje?" (despensa semeada, busca e cruzamento), as arestas do supervisor, a memória por conversa, o isolamento entre conversas, a falha de infraestrutura e que só a resposta final entra no histórico. Um grupo de testes usa a **conexão de produção** (`psycopg.connect`, sem autocommit), para provar que a alteração é confirmada. Na CI (`CI=true`) a falta de `TEST_DATABASE_URL` **falha** o teste em vez de pulá-lo.
+1. **No CI, sem LLM** (62 testes). O modelo é um `ModeloFalso` que devolve uma sequência combinada de respostas e chamadas de tool. As tools rodam contra o Postgres do CI. Testa-se o laço de cada agente, o caminho completo de "o que posso cozinhar hoje?" (despensa semeada, busca e cruzamento), as arestas do supervisor, a memória por conversa, o isolamento entre conversas, a falha de infraestrutura e que só a resposta final entra no histórico. Um grupo de testes usa a **conexão de produção** (`psycopg.connect`, sem autocommit), para provar que a alteração é confirmada. Na CI (`CI=true`) a falta de `TEST_DATABASE_URL` **falha** o teste em vez de pulá-lo.
 2. **Manual, com o LLM real.** O modelo falso não revela falhas de prompt. Rodar o DeepSeek de verdade achou, entre outros: o agente anexando avisos de validade que ninguém pediu, o Inventário comentando a parte de receita de um pedido misto, e o Receitas acrescentando um passo que a receita não tinha. Cada um virou uma regra no prompt e, quando possível, um teste.
 
 ### Acerto do roteamento (31 conversas do S1-09)
@@ -80,7 +93,6 @@ O número que vale como estimativa é o **90% da primeira versão**. A avaliaç�
 - **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; entram na estimativa de custo da S3-12.
 - **Sem re-rank.** As 5 receitas são as 5 primeiras do RRF; o cross-encoder entra na S2-13.
 - **Sem leitura de nota e sem perfis.** `ler_nota` e o porteiro são a S3-01; os perfis prático e nutrição e o endpoint de chat são a S3-02.
-- **Sem rastreio.** A integração com o LangFuse (custo e latência por conversa) é a S2-15.
 - **Memória em processo.** Reiniciar a API apaga as conversas.
 - **Um turno, um plano.** O supervisor não reavalia o plano no meio do turno: se um especialista falhar, o seguinte ainda roda.
 
