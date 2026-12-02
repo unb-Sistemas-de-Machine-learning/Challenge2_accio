@@ -11,6 +11,7 @@ Modelo que lê a foto da notinha e devolve os itens em **JSON** (imagem para JSO
 - **Inferência** (`inferencia/`): `python -m inferencia --adaptador ... --imagens ...` lê fotos com o adaptador treinado e mede o tempo ([doc](../../docs/ocr-inferencia.md)).
 - **Treino do Donut com LoRA** (`treino/`), avaliador e os notebooks do Colab (S1-11) e do Kaggle (curva da S2-03) ([doc](../../docs/ocr-treino.md)). Decisão da S1-11: seguir com o Donut.
 - **Dataset e pesos fora do Git**: `python -m artefatos` publica e baixa no Hugging Face Hub privado, com versão por tag e verificação de hash ([doc](../../docs/ocr-artefatos.md)).
+- **Notas reais de teste** (`conjunto_real/`): `python -m conjunto_real validar` confere as anotações das ~20 notas reais contra o esquema, lendo `NOTAS_REAIS_DIR` ([doc](../../docs/ocr-notas-reais.md)).
 - **Registro dos experimentos**: cada rodada de treino, o que mudou e o resultado, em [`docs/ocr-experimentos.md`](../../docs/ocr-experimentos.md).
 
 ## Como rodar
@@ -40,7 +41,7 @@ python -m gerador.lote --saida ../../data/ocr/v0 --quantidade 50
 - Teste rápido inicial (S1-11): o Donut aprende o formato com 50 notas?
 
 ## Dados que NÃO entram no Git
-- **Notas reais** (cerca de 20, borradas): só teste, resultado indicativo, **nunca** em treino. Ficam fora do repositório.
+- **Notas reais** (cerca de 20, borradas): só teste, resultado indicativo, **nunca** em treino. Ficam fora do repositório, na pasta de `NOTAS_REAIS_DIR`.
 - **Dataset sintético e pesos**: fora do Git, versionados (issue S2-02). Já cobertos pelo `.gitignore`.
 - O que **entra** no Git: o catálogo (CSV pequeno) e as fontes livres do renderizador, com as licenças.
 
