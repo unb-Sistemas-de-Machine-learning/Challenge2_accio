@@ -167,11 +167,65 @@ Feita a partir dos textos gerados (`textos.json`) contra os rótulos; os número
 - **Quantidade e unidade** seguem como na R5 (quantidade certa em 86% dos itens com descrição exata, unidade em 100%). **Chave:** 41,8 de 44 dígitos certos em média, então a chave aproximada serve para detectar nota repetida.
 - **Nota:** esta causa é uma inferência (a imagem e os números apontam para ela), ainda sem teste direto. O teste é treinar com resolução maior e comparar por tamanho de nota.
 
-## Próxima rodada, proposta (R7)
+## R7: resolução de entrada maior (1792 × 1344)
 
-- **Resolução de entrada maior** (de 1280 × 960 para 1792 × 1344), com o resto igual à R6. Preparada no código (parâmetro `entrada` da rodada, gravado no `run.json` e em `entrada.json`) e no notebook (`RODADA = "R7"`). Verificada em CPU: o encoder gera 2.352 vetores (56 × 42) contra 1.200 (40 × 30) na entrada antiga, os pesos do checkpoint carregam sem ajuste, a perda é finita e um passo de treino leva 2,1 vezes o tempo. O Donut original usa 2560 × 1920. A T4 tem folga de memória (4,6 de 15 GB), mas cada passo custa cerca de duas vezes mais: umas 3 horas para 2.000 notas em 5 épocas.
-- **Custo no deploy:** a inferência em CPU também fica mais lenta e usa mais memória; é preciso medir (S2-06 e S3-11) antes de adotar.
-- **Critério:** se os itens lidos em notas de 16 itens ou mais saírem de 4% para 30% ou mais, a causa se confirma.
+- **Código:** commit `c8b5a2c`, mesmo notebook (`RODADA = "R7"`), T4. O tamanho de entrada é um parâmetro da rodada, gravado no `run.json` e em `entrada.json` ao lado do adaptador, e a inferência o lê de lá ([`ocr-treino.md`](ocr-treino.md)).
+- **O que mudou em relação à R6:** só a resolução de entrada, de 1280 × 960 para 1792 × 1344 (altura × largura). Mesmas 2.000 notas, 5 épocas, lote 2, semente e validação (250 notas). O encoder passa a gerar 2.352 vetores (56 × 42) em vez de 1.200 (40 × 30).
+- **Resultado:** 185,9 min de treino (R6: 93,8) e 6,9 min de avaliação; 8,6 GB de memória na T4 (R6: 4,6). Perda de 12,61 para 0,072.
+
+| Métrica (250 notas de validação) | R6 (1280 × 960) | R7 (1792 × 1344) |
+|---|---|---|
+| JSON válido | 97% | 98% |
+| JSON estrito | 60% | 85% |
+| Itens lidos | 56% | **72%** |
+| Itens próximos | 69% | 82% |
+| Quantidade certa (itens com descrição exata) | 85% | 94% |
+| Data | 79% | 92% |
+| Chave de acesso exata | 37% | 70% |
+| Notas com todos os itens e a data certos | 36% (90) | 59% (148) |
+
+### Análise por grupo (itens lidos, R6 para R7)
+
+| Grupo | R6 | R7 | Notas |
+|---|---|---|---|
+| 1 a 5 itens | 82% | 91% | 96 |
+| 6 a 10 itens | 67% | 81% | 91 |
+| 11 a 15 itens | 57% | 74% | 45 |
+| 16 a 20 itens | 37% | 64% | 7 |
+| 21 itens ou mais | 4% | 23% | 11 |
+| **16 itens ou mais** | **14%** | **35%** | 18 (420 itens) |
+| Degradação leve | 79% | 90% | 57 |
+| Degradação média | 70% | 90% | 116 |
+| Degradação forte | 27% | 40% | 77 |
+| Layout A / B / C | 62% / 47% / 58% | 74% / 63% / 76% | 95 / 75 / 80 |
+
+Por posição na nota, a leitura passou de 66% para 79% (itens 1 a 5), 54% para 72% (6 a 10), 35% para 60% (11 a 15), 5% para 30% (16 a 20) e 0% para 16% (21 em diante).
+
+### A causa se confirmou?
+
+- **Em boa parte, sim.** O critério era levar os itens lidos nas notas de 16 itens ou mais a 30% ou mais, sem piorar as curtas. Nesse grupo a leitura foi de 14% para **35%**, e as curtas melhoraram em vez de piorar. O "4%" citado no plano da R7 era o do grupo de **21 itens ou mais**; nele a R7 chegou a **23%**, abaixo dos 30%. O critério passa para 16 ou mais e não passa para 21 ou mais.
+- **O ganho não ficou só nas notas longas.** Todos os grupos subiram (curtas +9 pontos, médias +14, 16 a 20 itens +27), e a data e a chave também. Mais pixels por letra ajudam o modelo em geral; as notas longas, que tinham o texto menor, ganham mais em termos relativos. A resolução, portanto, explica boa parte da perda nas notas longas, mas não toda: nas de 21 itens ou mais, 77% dos itens continuam errados, e a degradação forte segue em 40%.
+- **Notas com ganho:** por nota, 120 melhoraram, 6 pioraram e 124 ficaram iguais, o que torna o ganho global (+15,5 pontos em itens lidos) bem acima do acaso. O resultado por grupo de notas longas, em compensação, tem só 18 notas e vale como indicação.
+- **Chave de acesso:** a chave exata foi de 93 para 176 notas; as sem chave (leitura de tamanho errado, descartada) caíram de 93 para 33. Entre as 35 com 44 dígitos e algum errado, 24 (69%) estão a até 4 dígitos da certa (R6: 58%), então a tolerância de 4 da nota repetida (S2-07) continua adequada.
+- **Saídas inválidas:** 6 de 250 (R6: 7), a maioria por estrutura incompleta.
+- **Limites:** uma rodada por configuração, com uma só semente; sem repetir, não dá para separar o efeito da resolução da variação do treino. A R7 ainda não foi medida em fotos reais (S2-04 e S2-05).
+
+### Custo no deploy (CPU do Mac M4, 6 notas da validação)
+
+| | R6 | R7 |
+|---|---|---|
+| Tempo por nota (3 notas curtas) | 1,7 a 2,0 s | 2,7 a 3,6 s |
+| Tempo por nota (3 notas de 16 a 22 itens) | 3,6 a 4,5 s | 4,7 a 5,9 s |
+| Média das 6 | 3,0 s | 4,2 s |
+| Memória com o modelo carregado | 1,8 GB | 1,8 GB |
+| Memória depois de ler notas | 3,2 GB | 4,0 a 4,2 GB |
+
+- **A R7 custa cerca de 40% mais tempo e 1 GB a mais de memória** (os pesos são do mesmo tamanho; o que cresce são as ativações do encoder). Limitar a 2 threads não mudou o tempo no Mac (4,4 s).
+- **Consequência para a D11:** uma EC2 de 4 GB não comporta a R7 (4,2 GB só do OCR) e já não comportaria a R6 (3,2 GB mais API, Postgres e cross-encoder). O tempo em uma CPU de 2 vCPU x86 será maior que o do Mac; isso é uma estimativa e será medido na S3-11.
+
+### Decisão proposta
+
+Adotar a **R7 como modelo final do OCR** e usar uma **EC2 de 8 GB** (por exemplo `t3.large`) nos testes e na demonstração, desligada no resto do tempo. Alternativa que não recomendo: manter a R6 e a EC2 de 4 GB, o que não resolve a memória e perde 16 pontos de itens lidos. Decisão de arquitetura, a registrar no Docs depois da confirmação do grupo.
 
 ## Plano da curva de aprendizado: R4, R5 e R6 (S2-03)
 
