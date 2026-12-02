@@ -134,6 +134,45 @@ Feita a partir dos textos gerados (`textos.json`) contra os rótulos; os número
 - **Chave de acesso:** das notas em que o modelo gerou uma chave com 44 dígitos, ele acertou em média 41,8 (R4) e 42,3 (R5) dígitos. A chave "exata" acerta só 30% a 33%, mas **quase todas erram por um ou dois dígitos**. Isso permite a detecção de nota repetida por chave aproximada (tolerância de poucos dígitos) na S2-07.
 - **Saídas inválidas** (R4: 15 de 250; R5: 10 de 250): na maioria, estrutura incompleta (o texto termina antes de fechar as tags) ou data impossível.
 
+## R6: terceiro ponto da curva (2.000 notas, 5 épocas)
+
+- **Código:** commit `4d96222`, mesmo notebook, T4.
+- **O que mudou em relação à R5:** o dobro de notas (as 2.000 de `train`) e metade das épocas, com os mesmos 5.000 passos. Validação igual (250 notas).
+- **Resultado:** 93,8 min de treino e 5,5 min de avaliação, 4,6 GB de memória. Perda de 13,15 para 0,379. JSON válido 97% (estrito 60%), **itens lidos 56%**, itens próximos 69%, data 79%, chave de acesso 37%.
+
+### Curva de aprendizado (mesmos 5.000 passos e mesma validação)
+
+| Notas de treino | JSON válido | Itens lidos | Itens próximos | Data | Chave |
+|---|---|---|---|---|---|
+| 500 (R4) | 94% | 49% | 62% | 77% | 30% |
+| 1.000 (R5) | 96% | 54% | 67% | 52% | 33% |
+| 2.000 (R6) | 97% | 56% | 69% | 79% | 37% |
+
+- **Mais dados ajudam cada vez menos:** +5 pontos de 500 para 1.000 notas e +2 de 1.000 para 2.000 (a margem de erro com 250 notas é de uns 3 pontos). Dobrar de novo não deve passar de 58% a 60%. O ganho que falta não está na quantidade de notas.
+- **A data voltou a 79%** (o problema do dia da R5 sumiu), e só 5 notas saíram inválidas (R5: 10).
+
+## Análise de erros da R6 e a causa das notas longas
+
+| Grupo | R5 | R6 |
+|---|---|---|
+| 1 a 5 itens | 80% | 82% |
+| 6 a 10 itens | 64% | 67% |
+| 11 a 20 itens | 50% | 53% |
+| 21 itens ou mais | 4% | 4% |
+| Degradação leve / média / forte | 77% / 66% / 27% | 79% / 70% / 27% |
+
+- **A hipótese "faltam exemplos longos" caiu.** A R6 viu 60 notas de 21 itens ou mais (o dobro da R5) e a leitura dessas notas continuou em 4%.
+- **Causa provável: o tamanho do texto na foto.** O gerador encaixa o cupom inteiro na foto de 900 × 1600. Um cupom de 3 itens ocupa cerca de 80% da largura da foto; um de 22 itens, cerca de 50%, então o texto fica uns 40% menor. Na entrada do modelo (1280 × 960) esse texto fica com poucos pixels por letra. É coerente com os números por tamanho, sem a degradação forte (itens lidos): até 10 itens, 92% (leve) e 80% (média); 11 a 15 itens, 84% e 74%; 16 itens ou mais, 23% e 30%. Nas notas longas o primeiro item já sai errado, então não é um problema de "cansar" no fim da sequência.
+- **A degradação forte continua em 27%** em qualquer tamanho (3% nas notas longas). A conta é a mesma: o texto pequeno e borrado perde a legibilidade.
+- **Quantidade e unidade** seguem como na R5 (quantidade certa em 86% dos itens com descrição exata, unidade em 100%). **Chave:** 41,8 de 44 dígitos certos em média, então a chave aproximada serve para detectar nota repetida.
+- **Nota:** esta causa é uma inferência (a imagem e os números apontam para ela), ainda sem teste direto. O teste é treinar com resolução maior e comparar por tamanho de nota.
+
+## Próxima rodada, proposta (R7)
+
+- **Resolução de entrada maior** (de 1280 × 960 para 1792 × 1344), com o resto igual à R6. O Donut original usa 2560 × 1920. A T4 tem folga de memória (4,6 de 15 GB), mas cada passo custa cerca de duas vezes mais: umas 3 horas para 2.000 notas em 5 épocas.
+- **Custo no deploy:** a inferência em CPU também fica mais lenta e usa mais memória; é preciso medir (S2-06 e S3-11) antes de adotar.
+- **Critério:** se os itens lidos em notas de 16 itens ou mais saírem de 4% para 30% ou mais, a causa se confirma.
+
 ## Plano da curva de aprendizado: R4, R5 e R6 (S2-03)
 
 - **O que muda:** o treino passa para o dataset v1 da S2-01 ([`ocr-dataset.md`](ocr-dataset.md)): fotos em 9:16 (900 × 1600), perfis de degradação (leve, médio e forte) e divisão com 250 notas de validação e 250 de teste, sem sobreposição. A validação passa de 20 para 250 notas, o que reduz a incerteza dos números.
