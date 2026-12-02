@@ -44,16 +44,27 @@ def listar_vencimentos(conexao: psycopg.Connection, dias: int) -> list[ItemDespe
 
 
 def adicionar(
-    conexao: psycopg.Connection, item: NovoItemDespensa, origem: str = "manual"
+    conexao: psycopg.Connection,
+    item: NovoItemDespensa,
+    origem: str = "manual",
+    item_nota_id: int | None = None,
 ) -> ItemDespensa:
     with conexao.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
             f"""
-            INSERT INTO itens_despensa (nome, quantidade, unidade, validade, origem)
-            VALUES (%s, %s, %s, %s, %s)
+            INSERT INTO itens_despensa
+                (nome, quantidade, unidade, validade, origem, item_nota_id)
+            VALUES (%s, %s, %s, %s, %s, %s)
             RETURNING {COLUNAS}
             """,
-            (item.nome.strip(), item.quantidade, item.unidade, item.validade, origem),
+            (
+                item.nome.strip(),
+                item.quantidade,
+                item.unidade,
+                item.validade,
+                origem,
+                item_nota_id,
+            ),
         )
         return _item(cursor.fetchone())
 

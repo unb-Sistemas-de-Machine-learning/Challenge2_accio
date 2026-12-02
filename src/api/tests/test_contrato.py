@@ -98,7 +98,7 @@ def test_sem_mock_as_rotas_ainda_nao_implementadas_respondem_501_no_formato_de_e
 ):
     monkeypatch.delenv("MOCK", raising=False)
 
-    resposta = client.get("/notas/1")
+    resposta = client.post("/chat", json={"mensagem": "oi", "perfil": "pratico"})
 
     assert resposta.status_code == 501
     assert resposta.json()["codigo"] == "nao_implementado"
