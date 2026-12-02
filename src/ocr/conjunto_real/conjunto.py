@@ -1,11 +1,12 @@
 import json
 import os
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Literal
 
 from PIL import Image, UnidentifiedImageError
-from pydantic import ConfigDict, ValidationError
+from pydantic import ConfigDict, ValidationError, model_validator
 
 from gerador.esquema import Nota
 from treino.dados import Amostra
@@ -23,14 +24,23 @@ class ErroDeConfiguracao(Exception):
 class Anotacao(Nota):
     model_config = ConfigDict(extra="forbid")
 
+    data: date | None = None
+    enquadramento: Literal["inteira", "so_itens"] = "inteira"
     anotado_por: str
     conferido_por: str
     dados_pessoais_borrados: Literal[True]
 
+    @model_validator(mode="after")
+    def exigir_data_na_nota_inteira(self) -> "Anotacao":
+        if self.enquadramento == "inteira" and self.data is None:
+            raise ValueError("data é obrigatória quando a foto mostra a nota inteira")
+        return self
+
     def rotulo(self) -> dict:
         rotulo = self.model_dump(mode="json", include={"data", "itens", "chave_acesso"})
-        if rotulo["chave_acesso"] is None:
-            del rotulo["chave_acesso"]
+        for campo in ("data", "chave_acesso"):
+            if rotulo[campo] is None:
+                del rotulo[campo]
         return rotulo
 
 
@@ -45,6 +55,7 @@ class Resultado:
     amostras: list[Amostra]
     problemas: list[Problema]
     itens: int
+    enquadramentos: list[str]
 
     @property
     def valido(self) -> bool:
@@ -114,6 +125,7 @@ def validar_pasta(pasta: Path) -> Resultado:
     anotacoes = {arquivo.stem: arquivo for arquivo in sorted(pasta.glob("*.json"))}
     problemas: list[Problema] = []
     amostras: list[Amostra] = []
+    enquadramentos: list[str] = []
     chaves: dict[str, str] = {}
     itens = 0
 
@@ -133,15 +145,16 @@ def validar_pasta(pasta: Path) -> Resultado:
         problemas += [Problema(anotacoes[nome].name, texto) for texto in achados]
         if anotacao and not achados:
             amostras.append(Amostra(imagens[nome], anotacao.rotulo()))
+            enquadramentos.append(anotacao.enquadramento)
             itens += len(anotacao.itens)
-    return Resultado(amostras, problemas, itens)
+    return Resultado(amostras, problemas, itens, enquadramentos)
 
 
-def carregar_conjunto_real(pasta: Path) -> list[Amostra]:
+def carregar_conjunto_real(pasta: Path) -> Resultado:
     resultado = validar_pasta(pasta)
     if not resultado.valido:
         raise ErroDeConfiguracao(
             f"o conjunto real tem {len(resultado.problemas)} problema(s); "
             "rode `python -m conjunto_real validar`"
         )
-    return resultado.amostras
+    return resultado

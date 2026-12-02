@@ -24,7 +24,7 @@ Formatos de foto aceitos: JPEG, PNG e WebP.
 
 ## O JSON de cada nota
 
-Os três primeiros campos são o esquema do OCR ([`ocr-esquema.md`](ocr-esquema.md)); os três últimos são de controle e todos obrigatórios. Exemplo com dados inventados:
+Os três primeiros campos são o esquema do OCR ([`ocr-esquema.md`](ocr-esquema.md)); `anotado_por`, `conferido_por` e `dados_pessoais_borrados` são de controle e obrigatórios; `enquadramento` é opcional. Exemplo com dados inventados:
 
 ```json
 {
@@ -45,7 +45,8 @@ Como anotar:
 - `descricao`: **exatamente como impressa** na nota, com as abreviações do mercado (D2). Não normalize nem corrija.
 - `quantidade` e `unidade`: as da linha do item. Unidades aceitas: `UN`, `KG`, `G`, `L`, `ML`, `PCT`, `CX`. Item pesado usa decimal com ponto (`0.512`).
 - `chave_acesso`: os 44 dígitos, com ou sem espaços. Se a chave não aparecer ou estiver ilegível na foto, use `null`.
-- `data`: a data de emissão, em `AAAA-MM-DD`.
+- `data`: a data de emissão, em `AAAA-MM-DD`. Só pode faltar quando `enquadramento` for `so_itens`.
+- `enquadramento`: `"inteira"` (padrão, a foto mostra a nota toda, com a data) ou `"so_itens"` (foto que pega só o trecho dos itens). Serve para medir à parte o que o app vai receber de usuários que fotografam só os itens; vale incluir três ou quatro notas assim, de propósito.
 - Preço, total, mercado e CNPJ **não** entram (D18).
 - `conferido_por` precisa ser **outra pessoa** que `anotado_por`: quem confere compara o JSON com a foto, item por item.
 - `dados_pessoais_borrados`: só `true`, e só depois de olhar a foto. É uma declaração de quem confere, não uma verificação automática.
@@ -68,7 +69,7 @@ nota_07.jpg: falta o JSON com o mesmo nome
 
 ## Para a avaliação (S2-05)
 
-`carregar_conjunto_real(pasta)` (em `conjunto_real/conjunto.py`) devolve a lista de amostras no mesmo formato do treino (`Amostra`: imagem e rótulo), e falha se houver qualquer problema. Assim a avaliação do conjunto real usa o mesmo avaliador do sintético, e os dois resultados são reportados **separados**.
+`carregar_conjunto_real(pasta)` (em `conjunto_real/conjunto.py`) devolve as amostras no mesmo formato do treino (`Amostra`: imagem e rótulo) e o enquadramento de cada uma, e falha se houver qualquer problema. A medição é feita por `python -m medicao` ([`ocr-avaliacao.md`](ocr-avaliacao.md)). Assim a avaliação do conjunto real usa o mesmo avaliador do sintético, e os dois resultados são reportados **separados**.
 
 ## Limitações
 

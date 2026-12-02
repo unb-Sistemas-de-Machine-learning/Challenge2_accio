@@ -197,3 +197,28 @@ def test_comando_devolve_o_codigo_de_saida_e_nao_imprime_o_conteudo(
 
     monkeypatch.delenv(VARIAVEL_DA_PASTA)
     assert main(["validar"]) == 2
+
+
+def test_foto_so_de_itens_pode_ficar_sem_data_e_vira_rotulo_sem_data(tmp_path):
+    sem_data = _anotacao(enquadramento="so_itens", chave_acesso=None)
+    del sem_data["data"]
+    _criar(tmp_path, "recorte", sem_data)
+    _criar(tmp_path, "inteira", _anotacao(chave_acesso=None))
+
+    resultado = carregar_conjunto_real(tmp_path)
+
+    rotulos = {a.imagem.stem: a.rotulo for a in resultado.amostras}
+    assert "data" not in rotulos["recorte"]
+    assert rotulos["inteira"]["data"] == "2026-11-20"
+    assert dict(zip(rotulos, resultado.enquadramentos)) == {
+        "inteira": "inteira",
+        "recorte": "so_itens",
+    }
+
+
+def test_nota_inteira_sem_data_e_recusada(tmp_path):
+    sem_data = _anotacao()
+    del sem_data["data"]
+    _criar(tmp_path, anotacao=sem_data)
+
+    assert "data é obrigatória" in _mensagens(tmp_path)[0]
