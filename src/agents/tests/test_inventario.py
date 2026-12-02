@@ -12,7 +12,7 @@ def _ferramentas_usadas(resultado) -> list[str]:
 def test_o_prompt_declara_a_versao_e_tem_a_data_de_hoje():
     texto, versao = carregar_prompt("inventario")
 
-    assert versao == "inventario-v2"
+    assert versao == "inventario-v3"
     assert "{hoje}" in texto
 
 

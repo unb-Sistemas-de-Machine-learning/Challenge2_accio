@@ -21,7 +21,7 @@ def criar(receitas, abrir_conexao):
 def test_o_prompt_declara_a_versao_e_pede_a_busca_em_ingles():
     texto, versao = carregar_prompt("receitas")
 
-    assert versao == "receitas-v2"
+    assert versao == "receitas-v3"
     assert "inglês" in texto
     assert "{hoje}" in texto
 

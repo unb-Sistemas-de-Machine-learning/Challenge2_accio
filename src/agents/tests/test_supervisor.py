@@ -1,0 +1,114 @@
+import pytest
+from falsos import AgenteFalso, ModeloFalso, chamada
+from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+
+from agentes.inventario import criar_agente_de_inventario
+from agentes.prompts import carregar_prompt
+from agentes.supervisor import Decisao, conversar, criar_supervisor
+
+
+def montar(*decisoes):
+    modelo = ModeloFalso(decisoes=list(decisoes))
+    inventario = AgenteFalso("Anotei na despensa.")
+    receitas = AgenteFalso("Sugiro um omelete.")
+    return criar_supervisor(modelo, inventario, receitas), modelo, inventario, receitas
+
+
+def test_o_prompt_declara_a_versao():
+    texto, versao = carregar_prompt("supervisor")
+
+    assert versao == "supervisor-v2"
+    assert "etapas" in texto
+
+
+@pytest.mark.parametrize(
+    ("decisao", "rota", "resposta"),
+    [
+        (Decisao(etapas=["inventario"]), ["inventario"], "Anotei na despensa."),
+        (Decisao(etapas=["receitas"]), ["receitas"], "Sugiro um omelete."),
+        (
+            Decisao(etapas=["inventario", "receitas"]),
+            ["inventario", "receitas"],
+            "Anotei na despensa.\n\nSugiro um omelete.",
+        ),
+    ],
+)
+def test_o_plano_do_supervisor_define_quem_atua_e_em_que_ordem(decisao, rota, resposta):
+    grafo, *_ = montar(decisao)
+
+    saida = conversar(grafo, "qualquer pedido", "c1")
+
+    assert saida["rota"] == rota
+    assert saida["resposta"] == resposta
+
+
+def test_sem_especialista_o_supervisor_responde_sozinho():
+    grafo, _, inventario, receitas = montar(
+        Decisao(etapas=[], resposta="Cuido só de despensa e receitas.")
+    )
+
+    saida = conversar(grafo, "qual a capital da França?", "c1")
+
+    assert saida["resposta"] == "Cuido só de despensa e receitas."
+    assert saida["rota"] == []
+    assert inventario.recebido == [] and receitas.recebido == []
+
+
+def test_decisao_vazia_cai_numa_pergunta_em_vez_de_quebrar():
+    grafo, *_ = montar(Decisao())
+
+    saida = conversar(grafo, "hmm", "c1")
+
+    assert "reformular" in saida["resposta"]
+
+
+def test_o_segundo_especialista_ve_o_que_o_primeiro_respondeu():
+    grafo, _, _, receitas = montar(Decisao(etapas=["inventario", "receitas"]))
+
+    conversar(grafo, "comprei ovos, o que faço?", "c1")
+
+    textos = [m.content for m in receitas.recebido[0]]
+    assert textos == ["comprei ovos, o que faço?", "Anotei na despensa."]
+
+
+def test_a_conversa_continua_na_mesma_thread_e_nao_vaza_para_outra():
+    grafo, modelo, *_ = montar(
+        Decisao(etapas=["receitas"]),
+        Decisao(etapas=["receitas"]),
+        Decisao(etapas=["receitas"]),
+    )
+
+    conversar(grafo, "algo com ovos", "c1")
+    conversar(grafo, "e como faço?", "c1")
+    conversar(grafo, "oi", "c2")
+
+    vistas = [[m.content for m in chamada[1:]] for chamada in modelo.recebido]
+    assert vistas[1] == ["algo com ovos", "Sugiro um omelete.", "e como faço?"]
+    assert vistas[2] == ["oi"]
+
+
+def test_so_a_resposta_final_do_especialista_entra_no_historico(abrir_conexao):
+    especialista = ModeloFalso(
+        respostas=[
+            chamada("consultar_despensa"),
+            AIMessage(content="Você não tem nada."),
+        ]
+    )
+    inventario = criar_agente_de_inventario(especialista, abrir_conexao)
+    modelo = ModeloFalso(decisoes=[Decisao(etapas=["inventario"])])
+    grafo = criar_supervisor(modelo, inventario, AgenteFalso("-"))
+
+    saida = conversar(grafo, "o que tenho?", "c1")
+
+    mensagens = saida["estado"]["messages"]
+    assert not any(isinstance(m, ToolMessage) for m in mensagens)
+    assert [type(m) for m in mensagens] == [HumanMessage, AIMessage]
+    assert saida["resposta"] == "Você não tem nada."
+
+
+def test_a_foto_anexada_chega_ao_supervisor_como_marca_no_texto():
+    grafo, modelo, *_ = montar(Decisao(etapas=["inventario"]))
+
+    conversar(grafo, "lê essa nota pra mim", "c1", com_imagem=True)
+
+    assert modelo.recebido[0][1].content == "[imagem anexada]\nlê essa nota pra mim"
