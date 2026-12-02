@@ -1,10 +1,14 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Response, status
 from fastapi.exceptions import RequestValidationError
 
 from app.database import banco_disponivel
 from app.erros import ErroDeApi, tratar_dados_invalidos, tratar_erro_de_api
+from app.mock import modo_mock
 from app.modelos import Saude
 from app.routers import chat, despensa, notas, ocr
+from app.servicos.ocr import carregar_servico_de_ocr
 
 DESCRICAO = (
     "Contrato da API do gestor de despensa. Com a variável `MOCK=1`, todas as "
@@ -12,7 +16,19 @@ DESCRICAO = (
     "avançarem antes do backend."
 )
 
-app = FastAPI(title="Gestor de Despensa API", version="0.1.0", description=DESCRICAO)
+
+@asynccontextmanager
+async def ciclo_de_vida(aplicacao: FastAPI):
+    aplicacao.state.ocr = None if modo_mock() else carregar_servico_de_ocr()
+    yield
+
+
+app = FastAPI(
+    title="Gestor de Despensa API",
+    version="0.1.0",
+    description=DESCRICAO,
+    lifespan=ciclo_de_vida,
+)
 app.add_exception_handler(ErroDeApi, tratar_erro_de_api)
 app.add_exception_handler(RequestValidationError, tratar_dados_invalidos)
 for roteador in (despensa.router, notas.router, ocr.router, chat.router):

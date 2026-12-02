@@ -10,6 +10,7 @@ from artefatos.hub import (
     ARQUIVOS_DO_ADAPTADOR,
     CHECKPOINT_BASE,
     ErroDeArtefato,
+    _baixar_com_novas_tentativas,
     baixar_dataset,
     baixar_pesos,
     cartao_do_dataset,
@@ -323,3 +324,44 @@ def test_linha_de_comando_mostra_erro_curto_em_vez_de_traceback(dataset_pequeno)
         )
 
     assert "ERRO: a pasta é do dataset t1" in str(saida.value)
+
+
+def _erro_http(status: int) -> Exception:
+    erro = RuntimeError(f"HTTP {status}")
+    erro.response = SimpleNamespace(status_code=status)
+    return erro
+
+
+def test_download_espera_e_retoma_quando_o_hub_limita_as_requisicoes():
+    chamadas, esperas = [], []
+
+    def baixar(**pedido):
+        chamadas.append(pedido)
+        if len(chamadas) < 3:
+            raise _erro_http(429)
+
+    _baixar_com_novas_tentativas(baixar, esperas.append, repo_id="x")
+
+    assert len(chamadas) == 3
+    assert len(esperas) == 2
+
+
+def test_download_nao_repete_erro_que_nao_e_de_limite():
+    def baixar(**pedido):
+        raise _erro_http(404)
+
+    with pytest.raises(RuntimeError, match="404"):
+        _baixar_com_novas_tentativas(baixar, lambda segundos: None, repo_id="x")
+
+
+def test_download_desiste_depois_das_tentativas():
+    chamadas = []
+
+    def baixar(**pedido):
+        chamadas.append(1)
+        raise _erro_http(429)
+
+    with pytest.raises(RuntimeError, match="429"):
+        _baixar_com_novas_tentativas(baixar, lambda segundos: None, repo_id="x")
+
+    assert len(chamadas) == 4

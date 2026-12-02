@@ -30,7 +30,7 @@ Quem faz o app usa essas respostas desde já; as respostas do mock são fixas (a
 | `GET /notas/{id}` | Consulta um rascunho | `200` |
 | `POST /notas/{id}/confirmar` | Grava os itens finais na despensa e registra as correções | `200` `NotaConfirmada` |
 | `POST /notas/{id}/descartar` | Descarta o rascunho | `200` |
-| `POST /ocr` | Só lê a imagem, sem gravar (testes e uso direto) | `200` `NotaLida` |
+| `POST /ocr` | Só lê a imagem, sem gravar (testes e uso direto). Com `OCR_REVISAO` usa o modelo real ([`ocr-inferencia.md`](ocr-inferencia.md)) | `200` `NotaLida` |
 | `POST /chat` | Mensagem ao supervisor, resposta síncrona | `200` `RespostaDeChat` |
 
 ## Fluxo da nota
@@ -49,7 +49,7 @@ Todo erro tem o mesmo formato: `{"codigo": "...", "detalhe": "..."}`.
 | `404` | Item ou nota não existe | `nota_nao_encontrada`, `item_nao_encontrado` |
 | `409` | Estado incompatível (confirmar nota já confirmada ou descartada) | `estado_invalido` |
 | `415` | Arquivo que não é JPEG, PNG nem WebP | `tipo_nao_aceito` |
-| `422` | Dados inválidos (campo faltando, quantidade zero, unidade fora da lista) ou nota ilegível | `dados_invalidos`, `nota_ilegivel` |
+| `422` | Dados inválidos (campo faltando, quantidade zero, unidade fora da lista), imagem corrompida ou nota ilegível | `dados_invalidos`, `imagem_invalida`, `nota_ilegivel` |
 | `501` | Rota ainda sem implementação (fora do modo mock) | `nao_implementado` |
 
 ## Decisões
