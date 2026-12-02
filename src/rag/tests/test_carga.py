@@ -52,3 +52,28 @@ def test_carregar_atualiza_receita_que_mudou(conexao):
     assert (relatorio.inseridas, relatorio.atualizadas) == (0, 1)
     instrucoes = conexao.execute("SELECT instrucoes FROM receitas").fetchall()
     assert instrucoes == [("fry the egg .",)]
+
+
+def test_carregar_grava_ingredientes_padronizados(conexao):
+    aplicar_esquema(conexao)
+
+    carregar(conexao, [linha(ingredients="2 cups milk, 1.0 egg", ner="milk, egg")])
+
+    (ingredientes,) = conexao.execute("SELECT ingredientes FROM receitas").fetchone()
+    assert [(i["quantidade"], i["unidade"], i["nome"]) for i in ingredientes] == [
+        (2.0, "cup", "milk"),
+        (1.0, None, "egg"),
+    ]
+
+
+def test_receita_alterada_volta_a_ficar_pendente_de_enriquecimento(conexao):
+    aplicar_esquema(conexao)
+    carregar(conexao, [linha("a"), linha("b")])
+    conexao.execute("UPDATE receitas SET enriquecido_em = now()")
+
+    carregar(conexao, [linha("a", steps="fry the egg ."), linha("b")])
+
+    pendentes = conexao.execute(
+        "SELECT titulo FROM receitas WHERE enriquecido_em IS NULL"
+    ).fetchall()
+    assert pendentes == [("a",)]
