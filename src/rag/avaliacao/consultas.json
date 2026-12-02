@@ -1,0 +1,3938 @@
+{
+  "versao": 1,
+  "descricao": "Consultas de teste da busca de receitas (S1-09). Cada consulta traz o pedido em português como o usuário escreveria, a versão em inglês que o agente deve gerar, o critério usado para julgar e as receitas relevantes.",
+  "base": {
+    "fonte": "RecipeNLG Lite",
+    "receitas_carregadas": 6405,
+    "identificador_da_receita": "hash (SHA-256 de título e ingredientes, coluna `hash`)"
+  },
+  "como_foi_montado": {
+    "candidatos": "para cada consulta em inglês, os 15 primeiros da busca vetorial, da busca por palavra e da busca híbrida (RRF com título parecido), unidos",
+    "julgamento": "feito por uma IA (Claude), lendo título e ingredientes de cada candidato contra o critério da consulta, em 02/12/2026; sem revisão humana ainda",
+    "relevancia": "binária (relevante ou não); só candidatos do conjunto foram julgados, então uma receita relevante que nenhum método trouxe não aparece"
+  },
+  "consultas": [
+    {
+      "id": "r01",
+      "tema": "ingrediente",
+      "pt": "jantar rápido com frango",
+      "en": "quick chicken dinner",
+      "criterio": "Prato principal em que o frango é o ingrediente principal. Fora: sobremesa, bebida, caldo e receita de cozimento longo no título (slow cooker, assado inteiro).",
+      "candidatos_julgados": 28,
+      "relevantes": [
+        {
+          "hash": "652a405ce1f14fd030402d95d20a3e121761a5b6059688d620b198ee844d299f",
+          "titulo": "fast and fabulous chicken salad"
+        },
+        {
+          "hash": "0e87adf8df333feb41bca6524e51a7cc487c50cd47ef903e7737683eedc8e3ad",
+          "titulo": "easy chicken and bow ties dinner"
+        },
+        {
+          "hash": "3857eedc11e5e669a81ccb7ff6f383e698b2e70c54dc7e94e4fff304093a5dd1",
+          "titulo": "grilled summer chicken and vegetables"
+        },
+        {
+          "hash": "a6433f1957e5ff45bbba755644ae8c49be5ea4cdd56140c8c6b941101b301ba3",
+          "titulo": "roasted chicken with lemon and herbs"
+        },
+        {
+          "hash": "b583d620ac49d6209d14efc28c3655f140d9d3731ebd8adf89e52636ed976f3c",
+          "titulo": "quick risotto style rice and chicken"
+        },
+        {
+          "hash": "14220adadd2276dfc041a97d7c351f772eb5d149da3b228dcf989ce6f76d4a9c",
+          "titulo": "buffalo chicken and rice dinner"
+        },
+        {
+          "hash": "f29364b1c6b4b6eb13212bb62aadabe47c1fb724cdb9390d83738e34490075a8",
+          "titulo": "quick dinner chicken and vegetable stir fry with rice noodles recipe"
+        },
+        {
+          "hash": "19b6e1105cda5b41c9c54379456693d40a4257c3519b612e03e75b01dc14e8e6",
+          "titulo": "citrus rubbed chicken dinner salad"
+        },
+        {
+          "hash": "949b9b85d86a503039c2742d39ed7a7ba5d9c46b762b9d9a6ce24db9060d66dc",
+          "titulo": "quick stir fried ginger chicken"
+        },
+        {
+          "hash": "3374111c49f1b91a767553ad89feff8dedd134c8fe1919b00538e97f907f49d2",
+          "titulo": "chicken and broccoli fettuccini dinner"
+        },
+        {
+          "hash": "eef4e44eccbd2d4516ae58f75913b25c980209825ff16904df8d0ef78dab9d6a",
+          "titulo": "quick chicken tikka masala"
+        },
+        {
+          "hash": "c6552e17953ece80c782522aa7c4ee9e71da68980d6d096a7b00a0bfb2a46966",
+          "titulo": "\"no chopping\" sheet pan chicken dinner"
+        },
+        {
+          "hash": "feaec03cbc655e9ffd7ec47cdddb464a4c276bd13665095923e6a8b3535d20df",
+          "titulo": "quick and easy barbecue chicken naan pizzas"
+        },
+        {
+          "hash": "2971f23d05e8f07070c06437692822abe6e06d8169cc71efd164f9db88befba6",
+          "titulo": "cast iron skillet chicken and vegetables dinner"
+        },
+        {
+          "hash": "d5dec2473bd2b218b2b70b005a502879a350e14393eab1aec785001aa52a40fa",
+          "titulo": "sheet pan chicken parmesan dinner"
+        },
+        {
+          "hash": "b7794b4bd20470f9c3e302c88cd995a99cfd5f1f3387eda14694843a17fc107d",
+          "titulo": "quick chicken and broccoli stir fry"
+        },
+        {
+          "hash": "21e85891082f0e5719295b81ff038d1bd4126587cf05824a4dff20d02b204da1",
+          "titulo": "sheet pan italian chicken dinner"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "05b712cfc28a33b2aa98e91d0b525354a9e0453d95bee7f7a9a0d1efb626f32a",
+          "titulo": "quick chicken soup"
+        },
+        {
+          "hash": "c942e698547c17c72d94c0b3596632bcccee1faa058b605759709ecead655c4c",
+          "titulo": "slow cooker nice'n'easy chinese chicken"
+        },
+        {
+          "hash": "8d25072078d08dd154f695b9d75c7867f6f86139a3928e20d0d0ae9e2bb233b9",
+          "titulo": "sesame chicken slow cooker 5.00 dinner"
+        },
+        {
+          "hash": "06526e23d74328aab98c181ae11c0df2a8541dadf271a2d4995b07cbdb656a9d",
+          "titulo": "slow cooker chicken and dumplings"
+        },
+        {
+          "hash": "92498b04ecf1018c87aa3006a6ccefca6151e34357c95097f89275fa8ba97394",
+          "titulo": "roast chicken"
+        },
+        {
+          "hash": "827091c1d03e69be3ab2d6a63361dcbb480823941631dafceedd7ff7c527e354",
+          "titulo": "easy crock pot chicken food prep pre made chicken"
+        },
+        {
+          "hash": "1a1feedeead69ad58c53f23246e55a13f55c272e9c82b30be42f970ccc9572ce",
+          "titulo": "one pot slow cooked chicken dinner one pot chef"
+        },
+        {
+          "hash": "c386063187758b0feeaea8fe6f6f353c348904805f89297a252bfd3d2fc15889",
+          "titulo": "slow cooker italian chicken sandwiches"
+        },
+        {
+          "hash": "e8714457e85e9be4889c2df8f323df9fb80eaf3500bfb8b25bba7ddd3cee237b",
+          "titulo": "slow cooker cheesy chicken and potatoes"
+        },
+        {
+          "hash": "028ab74707232f4542ac60bcf64ad0e146cfa680afba08e232372c0e7adbdcf1",
+          "titulo": "slow cooker chicken, broccoli and rice"
+        },
+        {
+          "hash": "5ee796ef264607aacf16d4a149a1dd4c7eddbf1c0fa793aa539395efb49ecf92",
+          "titulo": "yummy slow cooker chicken and dumplings"
+        }
+      ]
+    },
+    {
+      "id": "r02",
+      "tema": "ingrediente",
+      "pt": "receita com atum",
+      "en": "tuna recipe",
+      "criterio": "O atum (tuna) é o ingrediente principal do prato.",
+      "candidatos_julgados": 28,
+      "relevantes": [
+        {
+          "hash": "970c59a01b80265b576e6f4c83cde9a92638d484243a9b9a0dd38f96d3c0cb26",
+          "titulo": "seared tuna salad with wasabi butter sauce"
+        },
+        {
+          "hash": "ad827fcefc8beec28ccd67535a8a7c44f76e45a33362a64ab53aada15a25c000",
+          "titulo": "healthy tuna salad"
+        },
+        {
+          "hash": "809bc40b8ca6610e3764a41df5959ff2bde677995588686d7cc940098cc9bbde",
+          "titulo": "tuna lettuce wrap with avocado yogurt dressing"
+        },
+        {
+          "hash": "d18183836b8a6958313558aeec3cbf64d65e274fd2d1553dc8465f66906a61d7",
+          "titulo": "delicious homemade tuna noodle casserole"
+        },
+        {
+          "hash": "be46324fd8ad3b72bb1b56b8a06f55931fef4b3424ad1f6726833356a9cc6a00",
+          "titulo": "canned tuna ceviche"
+        },
+        {
+          "hash": "ec771c64fbcf3f2eb3a062120156c31249e125c6941e5667144d5844bcc2520f",
+          "titulo": "tuna salad caprese"
+        },
+        {
+          "hash": "4e6bc2c8d7d8214115b307cc9582541e1ee1b448f8d8be9c745e6fd8b93747a7",
+          "titulo": "open faced tuna melt sandwich"
+        },
+        {
+          "hash": "d23ccd0ca61ce46b343c0485e4ed6c9b7e7d837af9c1d4446c2e4318231f1cfe",
+          "titulo": "mediterranean tuna trencher"
+        },
+        {
+          "hash": "1484205add14ab3355b45e822e918ffaa78a246a137afc0311e9bb0297a2c6cf",
+          "titulo": "grilled tuna over arugula with lemon vinaigrette"
+        },
+        {
+          "hash": "f9b76e9a4f50052f299a62545ad7a33b4a3c4529e6a05eb3927b3d52a441803e",
+          "titulo": "tomato tuna melts"
+        },
+        {
+          "hash": "15b9c436ca1fd779ebd30c254557480e7080d81b7bcc3e5df29b9773cb71d627",
+          "titulo": "open faced tuna sandwich with avocado"
+        },
+        {
+          "hash": "bc7eb8eaf379ca54b304bf8eb1c426b54dafc7b902cec808b16a3f1782064db2",
+          "titulo": "avocados stuffed with tuna salad"
+        },
+        {
+          "hash": "3a8951bfeea112797818d23ff32f0ce3e13cda1486aa7335692c5e07e0f35c90",
+          "titulo": "mediterranean tuna hummus crostini"
+        },
+        {
+          "hash": "e5bda949557c0a2f0c5e53c4a8c65cac3d8d1d3925c7b855fc2b271103ccd343",
+          "titulo": "mediterranean tuna"
+        },
+        {
+          "hash": "7133c2fbed390a47d1d1ff33d2ef4baad1ef764a0e816341721b509d88fdee2a",
+          "titulo": "tex mex spiced tuna tartare with jalapeno aioli"
+        },
+        {
+          "hash": "88341bb96ce5b6ced55ab666f8d71b4c69961f7d3829d58b8277a1e402c49252",
+          "titulo": "tic tac tuna"
+        },
+        {
+          "hash": "41b02683addd2d96696534fa23d1fc9c43aeb27f818d81aa6a7d438db731a78f",
+          "titulo": "tuna balls and sweet potato"
+        },
+        {
+          "hash": "5cdc119fadbbc9dc6dfef5868cd20761fb5244d970ede557338be1a9bf548127",
+          "titulo": "sesame crusted ahi tuna"
+        },
+        {
+          "hash": "4067d3b8a05d17d5aa457fa3a1ef67e11ce4ca2fbba41b8a8cb7868c12fc05bc",
+          "titulo": "old bay grilled lime tuna steak"
+        },
+        {
+          "hash": "801f6393253e5385183a7f35d8e0bae55d68d6354e83d346d7683bed78a770e3",
+          "titulo": "tuna and bow tie salad"
+        },
+        {
+          "hash": "744f07fef2999dbc5571d0cfd8e393b617a5ed1f7bb5700eaf3e64369a883b13",
+          "titulo": "artichoke and jicama tuna salad"
+        },
+        {
+          "hash": "dc1e2b50b91db416ebc45e5765f65b10012d7cae05657f658c969ec55af016fa",
+          "titulo": "tuna noodle casserole"
+        },
+        {
+          "hash": "91e35a60f30b27de66199655e07a51a76df05a9dd6cb27c64fcfd7e024ef3be7",
+          "titulo": "italian pasta salad with tuna"
+        },
+        {
+          "hash": "58b9ffb49d5fa01b9f9b2b08b535d3bc19e0399076f3f67a8e22f5f1fe97711a",
+          "titulo": "tuna souffle"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "82c705ab3ef08f7ec331be2caf3b53f5bb03f1281319f6e2869e9d2c4221c646",
+          "titulo": "beef carpaccio with tuna sauce"
+        },
+        {
+          "hash": "a33b27465e3ee8bdfff5c657feee18924090ed3d46c6380bc9e742c609b0e415",
+          "titulo": "how to make sukhdi recipe in 15 minutes gud papdi recipe"
+        },
+        {
+          "hash": "a540d5dc8a7500cc110ea109113aff498b0c6766826cb103b8c89855a345c3d0",
+          "titulo": "butterscotch flavor powder recipe . i like the flavor of butterscotch a lot, and after some experimenting i figured out how to make a butterscotch flavor powder that i could add to other things, such as oatmeal, cakes, or yogurt . the following recipe is"
+        },
+        {
+          "hash": "848b772e07a60fc81cc5373d703695e275e5df6e585dd5e3cadfd95a54d962ff",
+          "titulo": "yummly recipe basics how to make thai style peanut sauce"
+        }
+      ]
+    },
+    {
+      "id": "r03",
+      "tema": "ingrediente",
+      "pt": "o que fazer com batata",
+      "en": "potato recipes",
+      "criterio": "A batata comum é o ingrediente principal; batata-doce não conta, nem a batata como acompanhamento menor.",
+      "candidatos_julgados": 35,
+      "relevantes": [
+        {
+          "hash": "894a98b1237f39607b5ebe06b760d61462b2ab74968f7aaa3a9ed64335cc47b3",
+          "titulo": "classic potato latkes"
+        },
+        {
+          "hash": "1674d6d7c9164926f6ac0e7a42adfa5f97183f81a19b0ba55aab6447e4ae0655",
+          "titulo": "passover potato latkes"
+        },
+        {
+          "hash": "d390917be2a05b8608f809e4ed7b902353a03355dfe800d7117bfc4a616b062c",
+          "titulo": "mashed potato"
+        },
+        {
+          "hash": "16944e6f354423d4e080c358b1a509b0c0cfd28be10a31cdbe23b1cbc06b44c0",
+          "titulo": "bay leaf mashed potatoes"
+        },
+        {
+          "hash": "2925c0be69ae8efd29e425d07bd3ef68fa2c69d58b4e8583118c14adf4d1b0e3",
+          "titulo": "classic baked potatoes"
+        },
+        {
+          "hash": "fcb292d0b47d7322c80643e79fca378c94c8526c83fc18129d72c516e915b5be",
+          "titulo": "potato latkes"
+        },
+        {
+          "hash": "1b210efa604192325835ab3cde8bd1e03df304fdca62f221796cc6725568b7e2",
+          "titulo": "easy mashed potatoes"
+        },
+        {
+          "hash": "753ede4ba0798129d01d936e0df255f3fbe83d1b6e57a0febde8416b7e7052b8",
+          "titulo": "crispy herb roasted potatoes"
+        },
+        {
+          "hash": "7b4ff44c021ecc419975ed8dd8c8cf56fb23fd6abb9b86b2ccbe906beab11b9f",
+          "titulo": "potato crusted roasted vegetable pot pie"
+        },
+        {
+          "hash": "1941641f946480cc7bb5435d25ae5f96cda7d791f3e6c5c26099dd01caa047ee",
+          "titulo": "twice baked potatoes with broccoli and cheese"
+        },
+        {
+          "hash": "1d3a747f897841af9c2d9f6a74d942e19ab83323f753e9c7471d4d3273548ea6",
+          "titulo": "fried potato slices prepared in the microwave"
+        },
+        {
+          "hash": "77bff1686956e519625b8b95e4130f4bfd3df7755504fb6c727b06d3ba038e11",
+          "titulo": "crock pot \"baked\" potatoes"
+        },
+        {
+          "hash": "97f13cc503835f16c7d349b6cf61ea6d7cb7eda7e69975d8e8ac4ccc03b4edad",
+          "titulo": "rosemary roasted potato wedges"
+        },
+        {
+          "hash": "cf6380f143654d83e6cd788245112038419bde42be79b7629236b381097e258d",
+          "titulo": "spicy mashed potato donuts a leftover mashed potato recipe"
+        },
+        {
+          "hash": "2a1d3475268e73ad9354268e87be556cd85affa165030de78040420416277446",
+          "titulo": "arabic mashed potato mudammas potato"
+        },
+        {
+          "hash": "2f919bc1f4e4ad0e25b971b2e32b1db7df40c3fa32b7bb57b3d1af8e37568484",
+          "titulo": "scalloped potato gratin recipe"
+        },
+        {
+          "hash": "532795d012435a9b73b8471e579f4cb4812dfdf8b03eed0e5382a30036bbb520",
+          "titulo": "two potato gratin"
+        },
+        {
+          "hash": "00e5da26f40e979485eb726ed850dc090f312f62ee9b5a8c2e6daf245d497730",
+          "titulo": "roasted potato and okra salad"
+        },
+        {
+          "hash": "ec6dc4906cf23c0408c7959a6293324734d216b2b3f2ac726be4260b4182bf3b",
+          "titulo": "two layered potatoes"
+        },
+        {
+          "hash": "3dc863878f6119185d6690bbcc3c073090793f3fd3ba01f1517484c839ef5678",
+          "titulo": "passover potato kugel"
+        },
+        {
+          "hash": "28ff2c8826dda05f90513db801811da65a7c7bbbdaa792635c01063472ce5e6d",
+          "titulo": "potato and broccoli cakes"
+        },
+        {
+          "hash": "371edf2c6c946e35dd52b3e1419c10093040ac964f06023311dcb8f4adb04a6e",
+          "titulo": "grilled new potato salad with bacon and scallions"
+        },
+        {
+          "hash": "7a6c27ec574bca870cd6a61ec06d67c9739a095c526c184c99553c072d038232",
+          "titulo": "the big potato"
+        },
+        {
+          "hash": "73ac27617947fcdf9855e5f41ca05e6a7c3a7e874d5887a9ad84a3305bb8ab0f",
+          "titulo": "extra creamy scalloped potatoes"
+        },
+        {
+          "hash": "c7491bc6d67f736d585bd5c5eefeef63c5cb4b6c1faa056e18402262ace7e3c8",
+          "titulo": "potato red pepper hash"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "255c42ea19a5026e159bcbd905eba7ed8f0ffe481cb3a6044be354d3098f9671",
+          "titulo": "spiralized sweet potato latkes"
+        },
+        {
+          "hash": "41dd09cdae09d7ea0c313c589a2d92df2c8dfd9403792ac33c5906aa7f0692d5",
+          "titulo": "baked sweet potatoes"
+        },
+        {
+          "hash": "e2c3496fc07030b321a80c8b6a65dac523c49510bd33538a5564d93958b16da8",
+          "titulo": "potato chip zucchini sticks with lemon mayo sauce"
+        },
+        {
+          "hash": "a33b27465e3ee8bdfff5c657feee18924090ed3d46c6380bc9e742c609b0e415",
+          "titulo": "how to make sukhdi recipe in 15 minutes gud papdi recipe"
+        },
+        {
+          "hash": "a540d5dc8a7500cc110ea109113aff498b0c6766826cb103b8c89855a345c3d0",
+          "titulo": "butterscotch flavor powder recipe . i like the flavor of butterscotch a lot, and after some experimenting i figured out how to make a butterscotch flavor powder that i could add to other things, such as oatmeal, cakes, or yogurt . the following recipe is"
+        },
+        {
+          "hash": "2a6167fa7593935468149be6afa86011c3934a11097d9f756f60245110e19327",
+          "titulo": "sweet potato gnocchi"
+        },
+        {
+          "hash": "53ad9e6736599bdf479bc2511e2c15274965714d11dfebc7af096e20f1479ff6",
+          "titulo": "sweet potato ginger soup"
+        },
+        {
+          "hash": "826d05dd56e27a1e55a602939925b481f0c881a7d9a1a2a23554e759b9083854",
+          "titulo": "slow cooker pot roast with sweet potatoes"
+        },
+        {
+          "hash": "b5085b45c7a70e93337a2794249d286361f8505f349eec72f23839110e183a77",
+          "titulo": "sweet potato coconut chremslach"
+        },
+        {
+          "hash": "1dfb786ae757e7fe6b38787c66397072deaab04849bcfe41c46a6d8722133b57",
+          "titulo": "sweet potato puree baby food"
+        }
+      ]
+    },
+    {
+      "id": "r04",
+      "tema": "ingrediente",
+      "pt": "sopa de abóbora",
+      "en": "pumpkin soup",
+      "criterio": "Sopa ou creme em que abóbora (pumpkin ou squash) é o ingrediente principal.",
+      "candidatos_julgados": 29,
+      "relevantes": [
+        {
+          "hash": "5d3ae60865780820b99677eb6711ab85d37b30a8c546698877b58c5cd0e93908",
+          "titulo": "creamy pumpkin ginger soup"
+        },
+        {
+          "hash": "fdd11f495dbaae976880189fc2ebd055acb15f4e82a01be2903bdf3402eca711",
+          "titulo": "pumpkin soup"
+        },
+        {
+          "hash": "8907a7f5351708247aecdd47b6b6901734da357eb6a06eb3b8c88ae7f85459f3",
+          "titulo": "caribbean pumpkin ginger soup"
+        },
+        {
+          "hash": "44c5925a9d14ae69bef8a80413bdfb589672bd4e8bab59731431d1db2f37cce3",
+          "titulo": "winter squash and leek soup"
+        },
+        {
+          "hash": "a589b78c8b855054599838137edc58c0543343dadb771cad0d750aff0297842e",
+          "titulo": "butternut squash and tomato soup"
+        },
+        {
+          "hash": "702a65e18dc03b37da7ef173f9a0e8aca0be7dd2235b90eb026bab40e3cac75e",
+          "titulo": "roasted butternut squash soup"
+        },
+        {
+          "hash": "549bae6b4b7ca9cf5c8a1f60d27fc08f78cf06df9e73a291602c7f42e094d79a",
+          "titulo": "tuscan bean and pumpkin soup with parsley pesto"
+        },
+        {
+          "hash": "9453ee8fd6a4509c965a12d1ebfb93ad5a8145df1af402984932568c2d96dbd7",
+          "titulo": "butternut squash soup with chickpeas"
+        },
+        {
+          "hash": "9f3f84118088b3cf98426bb50acb5e02260821771dd8ad76a5e09655a70a6f65",
+          "titulo": "roasted pumpkin sage soup"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "aed0ecdde9893656bd68b57ea556d64d1a56ea59a78649cbb1c09aab7e7d670d",
+          "titulo": "autumn sweet potato soup"
+        },
+        {
+          "hash": "68cf319c2985a6fbbd2f4e00e7a40856739c8195de83f232fbf2277533da1020",
+          "titulo": "coconut dessert soup with sweet potatoes bo bo cha cha"
+        },
+        {
+          "hash": "7e68eb0d83e5a3a312bd9b2cf5035e15944d985f2bc435bab407897866a0e621",
+          "titulo": "five vegetable soup"
+        },
+        {
+          "hash": "767f425dc737e3c382a7853a5b3a22892646b881613bc9f5f13c2b9566a68af4",
+          "titulo": "creamy roasted vegetable soup"
+        },
+        {
+          "hash": "e384b5559ed37953d29cebf2d03886e8ac3a7aea50b1b557f04fab4924c66a7e",
+          "titulo": "roasted carrot soup"
+        },
+        {
+          "hash": "e3a5d89a760d1405d00baa64a11c04fb94e943b04246133f6d04ab7ebc3de2ca",
+          "titulo": "vegetable soup"
+        },
+        {
+          "hash": "32d90a48ee71d414e79a0a054fe33ac113f8400f8517fbea947e80d9a73e6fff",
+          "titulo": "carrot ginger soup"
+        },
+        {
+          "hash": "6cd7c0ce4625192e76b20c038fe8e63410b2715a0b6102cd8d53af715839848f",
+          "titulo": "pumpkin cupcakes with pumpkin spiced cream cheese frosting"
+        },
+        {
+          "hash": "c994957158bafd8702f98e0b3326c381b578fe773185b8ca8f6cd2800ab49d4e",
+          "titulo": "pumpkin spice pancakes with pumpkin butter"
+        },
+        {
+          "hash": "de8f298ba7198171ced714a9c54e68b37fa3739ba24e7856264f59c38d5f1fc4",
+          "titulo": "pumpkin spiced crepes with pumpkin butter"
+        },
+        {
+          "hash": "d6cdb798cbb14737e08a014061a660b9bfd9020dac509f885f695073358f056b",
+          "titulo": "big sis kim's pumpkin dip"
+        },
+        {
+          "hash": "9c0b405a879b655daa6f886fc983976a638592fc39ebf2e2bc813865ae5e51fd",
+          "titulo": "pumpkin coffee cake"
+        },
+        {
+          "hash": "8d371386d3146ff885a350d69edfdbc9b5f11471e1291e4eb8aeca7c3f994f7b",
+          "titulo": "pumpkin spiced oatmeal"
+        },
+        {
+          "hash": "46d9bb324bd2bc30a6799af24167627400b0eb9ba1bd95ee364895677ca05ed1",
+          "titulo": "skinny pumpkin spice latte"
+        },
+        {
+          "hash": "4c94f74a88cb952597aba3b844d497688a2e60d8933e6fbc8ebc91fa7de652e0",
+          "titulo": "skinny pumpkin overnight oats in a jar"
+        },
+        {
+          "hash": "e5a03cc7b83af08e138b2821b0f936788e51191a25bfa449951e204ebdcd8466",
+          "titulo": "escarole soup with turkey meatballs italian wedding soup"
+        },
+        {
+          "hash": "85c4350e47392c785b0975df288a9b3e8f802a53c966a985c68cc3b676dbfe05",
+          "titulo": "pumpkin and peanut butter dip"
+        },
+        {
+          "hash": "132ae23d3b3acec4284478ca1b80e53c2d366e34d61383046dc9c7134df9fdae",
+          "titulo": "pumpkin spice latte smoothie"
+        },
+        {
+          "hash": "6d7e6336c80a4de0fbec1a6c2cbbe4690ad767d6cdcca61b0565bae4ff6f9d3c",
+          "titulo": "pumpkin spice caramel corn"
+        },
+        {
+          "hash": "462f7788c307cee1728bd210ee31266f3329f2d08b8974422cb09223110f677e",
+          "titulo": "pumpkin spice quinoa breakfast cookies"
+        }
+      ]
+    },
+    {
+      "id": "r05",
+      "tema": "ingrediente",
+      "pt": "pratos com camarão",
+      "en": "shrimp dishes",
+      "criterio": "O camarão (shrimp ou prawns) é o ingrediente principal.",
+      "candidatos_julgados": 36,
+      "relevantes": [
+        {
+          "hash": "fef4ef58e22afba48bb64df7a552a4051305879c4cdc8e880e63ae024fff064d",
+          "titulo": "shrimp zoodles parmesan for two"
+        },
+        {
+          "hash": "4314f4c22d9f5a862d55b06c169c6f70df7d4ec3d91888388724f7e59a7673f7",
+          "titulo": "far east shrimp kabobs"
+        },
+        {
+          "hash": "1d46db76afb21e5bac74c4c5f35f05a36ad46f3dfa7bc63434390fd82a339930",
+          "titulo": "healthy breaded shrimp"
+        },
+        {
+          "hash": "d1ef102219e29c415f51d6be94fb0a8397e82e2fb38233b31a5212fda22a59b0",
+          "titulo": "shrimp parmigiana hero, lightened up"
+        },
+        {
+          "hash": "44e38c80951f4c063705f13454e28daceab5f82e6ed68994a542ceea26ca578c",
+          "titulo": "old bay shrimp scampi"
+        },
+        {
+          "hash": "ffcbbce18a3b418a8c5368eacc676de575bc4e0ba46013a4fc69c78fdcbf5240",
+          "titulo": "honey garlic baked shrimp"
+        },
+        {
+          "hash": "4df0cfc4f50683cd34767710cc8d44dd9eff427108909ceb594d72027611ef8e",
+          "titulo": "bangin good shrimp"
+        },
+        {
+          "hash": "c8a0bdb15ee143caf9d7569b794e307e5bd0423d35eab70e8b70a8451e001b53",
+          "titulo": "sheet pan shrimp with broccolini and tomatoes"
+        },
+        {
+          "hash": "6ccd5d1a3af72d8665c202071879f7c2410fce72913b928adf6c63f559fd43a2",
+          "titulo": "sheet pan popcorn shrimp"
+        },
+        {
+          "hash": "6664def26e7e9d8ef7afba3b7275c3ce744c3dd954a8fbf44d579992aa51c803",
+          "titulo": "shrimp scampi with broccoli orzo"
+        },
+        {
+          "hash": "92f1b74cd097a72dec549212752cc40556ccd0e40bfcfd996bbdc1fb9ab706fe",
+          "titulo": "garlic shrimp"
+        },
+        {
+          "hash": "972949c1df248beb8610cc0a49dd8881baa7afbfbbc4c613481504939fb94c06",
+          "titulo": "pan seared shrimp"
+        },
+        {
+          "hash": "8957c9aa5403a336b3827e901f7b64f25a584dd335a62d117441e268c3a39c15",
+          "titulo": "shrimp cakes"
+        },
+        {
+          "hash": "d72f4d4826559052be19ad72281db5860c9e92f14a03b5bca2cb887d0b6fc6d8",
+          "titulo": "baked garlic butter shrimp scampi"
+        },
+        {
+          "hash": "27ffd19405610cfd39777fe82a760ba4c662a859cae05b166cc3634cf5a6bb27",
+          "titulo": "harissa shrimp and chickpeas"
+        },
+        {
+          "hash": "e4ebb807d6d50292bdb5386d79b1684eb6fd5ec069d3c150f91e0ed85277ae8c",
+          "titulo": "spanish style shrimp and rice stir fry"
+        },
+        {
+          "hash": "0741e60d6f73b82f6a987d1c9182c524dd305edc435918118b129247db7f0893",
+          "titulo": "pork and shrimp siu mai"
+        },
+        {
+          "hash": "aae5165c5c0722c128767feed243b8a9f73d365520bae11c7099f877cbc79618",
+          "titulo": "shrimp pozole"
+        },
+        {
+          "hash": "f02a7109173f95c2663e76a851050a8ebf58d9350798051ecdbe43e3eb051690",
+          "titulo": "shrimp and avocado spinach salad"
+        },
+        {
+          "hash": "3f6a7e26d91b07adfb09bb0656a00279076062e2d40506824ac8af3d97157c13",
+          "titulo": "mandarin shrimp and vegetable stir fry"
+        },
+        {
+          "hash": "e7fc457d5e00d4bc9ab623ca31d995151bc8567051db395b32b3617e2f27ffda",
+          "titulo": "shrimp and cauli grits"
+        },
+        {
+          "hash": "356ada2959852604da78a338762cbc95514540980a232cf69237fd9afd6bc342",
+          "titulo": "santa fe grilled shrimp salad"
+        },
+        {
+          "hash": "e8808cff334118b61c4a1069794b75b921cd3d02c939fb3206a21d7040a5b0dd",
+          "titulo": "old bay spiced shrimp cocktail"
+        },
+        {
+          "hash": "2de9e431a04e00bb09f7db3cb386d33eaa1a2dd6dd55b5dea4b9b1f43fdc7a48",
+          "titulo": "spicy shrimp wok"
+        },
+        {
+          "hash": "afe7647b75270e9417a95fdab53cdbdfad62d496c2886724524ee9218d61c6a9",
+          "titulo": "coconut shrimp"
+        },
+        {
+          "hash": "d829a49e374d649f21896e8a5115ba9b4c31600db7c6710b0bcf4e7576549091",
+          "titulo": "bow tie pasta with shrimp and spinach"
+        },
+        {
+          "hash": "46b6d4c95269f76cd549bfb4cfcb64c946ca5020788d1466ed814c0e3ad2a9a0",
+          "titulo": "sheet pan coconut shrimp"
+        },
+        {
+          "hash": "15aeb9f89754aa4c6eb524332d2842323d87a64dfaca664d54c0a19aee344b3c",
+          "titulo": "melon, mesclun and grilled shrimp"
+        },
+        {
+          "hash": "fa7a80646a65abf673d8e1b4e742163def7b2db21e4d2f6db92a9eaced0d78db",
+          "titulo": "creamy asian shrimp ceviche"
+        },
+        {
+          "hash": "7fc54dbe4d1c253dfc0bd92fb871b9b19bc470b7b0bc29a274559f24720b8efc",
+          "titulo": "puerto rican shrimp with creole sauce camarones a la criolla"
+        },
+        {
+          "hash": "74907d086487c82e62589496623358673c3aec4f066894d1af2cfa6f6d4697c3",
+          "titulo": "savory shrimp risotto"
+        },
+        {
+          "hash": "32d194925d48e60f96cb3ab4521cfc7991d1a1275e3885952ef66883455a9058",
+          "titulo": "hot and sweet shrimp splash"
+        },
+        {
+          "hash": "c55e2805cfb1150a06410a86c06f8cc1c2d5f3a849d5b8326b49a7ee52d92220",
+          "titulo": "creamy shrimp risotto"
+        },
+        {
+          "hash": "1cdccf24b31554be7f972499d419ffc573bee56afa8adb4026c18d227e98bcb9",
+          "titulo": "shrimp stir fry with peanut sauce"
+        },
+        {
+          "hash": "1f6c36bce06b3c90de2e0fe83b2f6d91d411f28026dd0c57bb100ae4f3ada393",
+          "titulo": "barbecue bacon wrapped shrimp with basil stuffing"
+        },
+        {
+          "hash": "ae8fcfa955082920658d1e5924b05c47ab982a64f913f61d652335969b7b601d",
+          "titulo": "crab and shrimp etouffee"
+        }
+      ],
+      "julgados_nao_relevantes": []
+    },
+    {
+      "id": "r06",
+      "tema": "ingrediente",
+      "pt": "receitas com berinjela",
+      "en": "eggplant recipes",
+      "criterio": "A berinjela (eggplant ou aubergine) é o ingrediente principal.",
+      "candidatos_julgados": 24,
+      "relevantes": [
+        {
+          "hash": "2894eb7d6fd0aa2cf2ac6f8a29ce35932c5c17d5d8a9a5401e69ce4e918d8ae8",
+          "titulo": "sweet and sour eggplant"
+        },
+        {
+          "hash": "7aac7532a61f462be289a82f9785037155211e8d444b4d619143860422aa1ab8",
+          "titulo": "baked eggplant sandwiches"
+        },
+        {
+          "hash": "58d2d4da361b95ac37d5ccfc6b845cc30340a1929c93ce9b79047d1bad764e7e",
+          "titulo": "roasted eggplant matbucha"
+        },
+        {
+          "hash": "b73afa3a9bf57941164c0d125746c6f7b5db441853231f21600ca2fda8faa6e7",
+          "titulo": "lighter eggplant parmesan"
+        },
+        {
+          "hash": "cafb198889b98183bb8ff35050b05ecb94ff3d8ae067acba3cf7603c2b2fa482",
+          "titulo": "mooshi's eggplant salad"
+        },
+        {
+          "hash": "7d289137f7791cdff9dc9ff591e6446ef5606b96de165527ce8394da5f843e1c",
+          "titulo": "best skinny eggplant rollatini with spinach"
+        },
+        {
+          "hash": "f616f1e734f0d72f6cd1f2b35dd845e98be3bd3ff178faad1f88263618ffbacb",
+          "titulo": "how to roast eggplant"
+        },
+        {
+          "hash": "47fbe00bfd228a1ca13a934e659080845fdad9b997b256bd5e5071ac77aff31b",
+          "titulo": "baked eggplant sticks"
+        },
+        {
+          "hash": "c06ebabf1fbe12fa6640716740ff8cd8ef2d6c12a9f64d1b8578884052c47418",
+          "titulo": "how to roast eggplant cubes"
+        },
+        {
+          "hash": "4214daec7e9588c109f0be08615f3dfe120f8497ed551e202b00a67e50c926cc",
+          "titulo": "wok eggplants with orange and red bell peppers"
+        },
+        {
+          "hash": "045dd116582ccf72d7b7ae6a6fd319b3b4b6c55b8728be2c79106888c0b79e6e",
+          "titulo": "vegetarian stuffed eggplant sheik mahshi"
+        },
+        {
+          "hash": "dc54cb3b2c73d1d566d8af1eb462da06915c79dbf87d01de8b72d0b5b65a28f6",
+          "titulo": "roasted eggplant yogurt dip moutabal"
+        },
+        {
+          "hash": "fa605389bf7548eb48f5190603bc5bc6227aaa25a16a1858fcf7dbb3a3b39b7f",
+          "titulo": "roasted eggplant salad"
+        },
+        {
+          "hash": "6a64dcd246527f2cae137248d87821f2b046a0c39210bdb6b6cf382854d50849",
+          "titulo": "eggplant panini with pesto"
+        },
+        {
+          "hash": "56cf592a22bda1623e420974f4e0a5635b7553a62b9348eef067a89b62a422bd",
+          "titulo": "quick and easy eggplant naan pizzas"
+        },
+        {
+          "hash": "fa9bea7cb438cdd7a822fd6fffebf9e7565205336d78090f904cd99bac74a942",
+          "titulo": "eggplant mapo tofu"
+        },
+        {
+          "hash": "f08acbd029912566882e814242398fed7d9a27f9acc2e62fa119fe08041bcf8d",
+          "titulo": "grilled eggplant, bacon and tomato sandwiches with basil mayonnaise"
+        },
+        {
+          "hash": "d69f4472abea2ebaa30d356cbb10bff2fa5c1961e48e5b5f73080fa2ee370380",
+          "titulo": "mapo eggplant mabo nasu"
+        },
+        {
+          "hash": "f7c283ac61a012a0cdebe0aea91b04d1a14741998704e425347281defb2d3692",
+          "titulo": "sheet pan eggplant parmesan"
+        },
+        {
+          "hash": "1b1eb53e2bb8f44dc30eafbcd9cc8fa3f7d5667c46b789465a4befd8d8f5fc94",
+          "titulo": "kashk e bademjan / persian eggplant dip"
+        },
+        {
+          "hash": "a31a6590db10fda9f2e5798f9342b3c6a2a12e72b74bc7aef815d15c59792b45",
+          "titulo": "eggplant and cheese timbale"
+        },
+        {
+          "hash": "5257f65cc29648bd1e17e4d9ad9e58ce363672825df972f10412dfda3e9aa4e4",
+          "titulo": "arabic eggplant dip mutabal"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "a33b27465e3ee8bdfff5c657feee18924090ed3d46c6380bc9e742c609b0e415",
+          "titulo": "how to make sukhdi recipe in 15 minutes gud papdi recipe"
+        },
+        {
+          "hash": "a540d5dc8a7500cc110ea109113aff498b0c6766826cb103b8c89855a345c3d0",
+          "titulo": "butterscotch flavor powder recipe . i like the flavor of butterscotch a lot, and after some experimenting i figured out how to make a butterscotch flavor powder that i could add to other things, such as oatmeal, cakes, or yogurt . the following recipe is"
+        }
+      ]
+    },
+    {
+      "id": "r07",
+      "tema": "ingrediente",
+      "pt": "algo com abacate",
+      "en": "avocado recipes",
+      "criterio": "O abacate é ingrediente principal ou componente que aparece no título do prato; não conta quando é só molho, salsa, bruschetta ou guarnição.",
+      "candidatos_julgados": 36,
+      "relevantes": [
+        {
+          "hash": "f4f17594448bd669b218fa1b42a701ba7e582d0cfd4010d3693cadc5723edb46",
+          "titulo": "avocado egg rolls with sweet and spicy dipping sauce"
+        },
+        {
+          "hash": "9f4006a0f0f2f3662ce08140a7bbe7ec462ce1964e6b54d72c42b3a194a3e478",
+          "titulo": "avocado toast with sunny side egg"
+        },
+        {
+          "hash": "7a4f9143250a25094865c84e213ca4fa9adafcc58a2ccda79998760e26e5164a",
+          "titulo": "avocado toast with lemon and kale"
+        },
+        {
+          "hash": "a962d7ca8a43b1c871b26d95dd96fb1d5fce14886b759c89a275d82718708d67",
+          "titulo": "avocado toast egg in a hole"
+        },
+        {
+          "hash": "83c521bf40e4700792e03775dbebc8515f7c0494b4ea2de537a831d409119b96",
+          "titulo": "eggs baked in avocado"
+        },
+        {
+          "hash": "b7d1e14be62fb04a5518399b054ba5f20e4b72948671268c26861c1ca7400146",
+          "titulo": "how to slice an avocado"
+        },
+        {
+          "hash": "1c1ce24b35acc7c19f391f85bedcd238bfbd6a0a4dae23e775f29cf496c72dda",
+          "titulo": "chickpea avocado salad"
+        },
+        {
+          "hash": "9799f0ad5d9ac32670a76a7f195813feb2bab5ce3637f23eecfeea5a98d9250c",
+          "titulo": "avocado fries with lime dipping sauce"
+        },
+        {
+          "hash": "f6ba8e6afcedd12a00671a942d22e4da2e6c133cba1f4df7be390343bb03ad6b",
+          "titulo": "healthy avocado egg salad and salmon sandwich"
+        },
+        {
+          "hash": "cd3a69f1f6b75e867f91ed96bb1b5ba1333b4a92a847e2387b8907425f8a0014",
+          "titulo": "creamy avocado sauce for pasta"
+        },
+        {
+          "hash": "c24e8f7f64ca916fe9d99c4301a86d7b4f225c320b9c883219b96d5adea1804b",
+          "titulo": "best guacamole recipe"
+        },
+        {
+          "hash": "2f9978fe584e23dcc9822c17938f81687df03f2a35b4e2e3110b2c5b1d31a4a4",
+          "titulo": "open faced omelet with avocado and pico de gallo"
+        },
+        {
+          "hash": "29096b405a6ab1d855525bbef3d861a9cdbbb3325390290d026082643f745ce4",
+          "titulo": "avocados and shrimp are a tasty tasty combo"
+        },
+        {
+          "hash": "17c5a964ad5552441279bfa7d9786b0dd52f27c6da0842bccecf48f67865c202",
+          "titulo": "lentil bowls with avocado, eggs and cholula"
+        },
+        {
+          "hash": "ba94823de2659ed7c6589437439b91e40a70412c88b9aa2d26ca46c61509310b",
+          "titulo": "grilled shrimp avocado fennel and orange salad"
+        },
+        {
+          "hash": "9ca639aa9213c1c6f9824d75c6293dfcfb7b97086f61e5ff93616789e5ef11b8",
+          "titulo": "avocado soup with chipotle cream"
+        },
+        {
+          "hash": "f02a7109173f95c2663e76a851050a8ebf58d9350798051ecdbe43e3eb051690",
+          "titulo": "shrimp and avocado spinach salad"
+        },
+        {
+          "hash": "f06c0ffc69495251a3dd9a8cf86be4b821b011664ee0824373224f63bafee9ff",
+          "titulo": "pea soup recipe"
+        },
+        {
+          "hash": "3d1125b5ef9dc7014686d01f95aec6b818b572c443306ddc34a7bec7439986ce",
+          "titulo": "avocado key lime mini tarts"
+        },
+        {
+          "hash": "bc7eb8eaf379ca54b304bf8eb1c426b54dafc7b902cec808b16a3f1782064db2",
+          "titulo": "avocados stuffed with tuna salad"
+        },
+        {
+          "hash": "b0906863d7acdcf7e4715770b531c1b450133df8f58e19302c63da97575ea6af",
+          "titulo": "roasted potato and avocado salad"
+        },
+        {
+          "hash": "33e1791aca920936783656edf11f7e5a199abde3457ab4f24d4cd5aad607af0f",
+          "titulo": "shrimp and avocado in savory broth"
+        },
+        {
+          "hash": "d0d258c6364f976c59adb895e593a10f1db43d1793c4f2133d01f338983daed3",
+          "titulo": "lentil carrot avocado salad"
+        },
+        {
+          "hash": "a09ebda08d7abe0e8a1049c0e754c7f2e0a7b6a980068c6012c74a33fdd6f12e",
+          "titulo": "warm roasted potato and avocado salad"
+        },
+        {
+          "hash": "6548a4d0050e6fbb557f86c033305e8ad42fc4b5932e67d0ee377c9716cbb274",
+          "titulo": "avocado toast"
+        },
+        {
+          "hash": "b6a91022fd42b3b18c32ea72e2d0ac52e28311e9df66351a34f6199315c02008",
+          "titulo": "roasted asparagus, avocado and arugula salad"
+        },
+        {
+          "hash": "99abc8c362e741e6e4979625f61d2337db33867d4b3e20658e93726c2565cec0",
+          "titulo": "crunchy veggie wrap with hummus and avocado"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "a33b27465e3ee8bdfff5c657feee18924090ed3d46c6380bc9e742c609b0e415",
+          "titulo": "how to make sukhdi recipe in 15 minutes gud papdi recipe"
+        },
+        {
+          "hash": "a540d5dc8a7500cc110ea109113aff498b0c6766826cb103b8c89855a345c3d0",
+          "titulo": "butterscotch flavor powder recipe . i like the flavor of butterscotch a lot, and after some experimenting i figured out how to make a butterscotch flavor powder that i could add to other things, such as oatmeal, cakes, or yogurt . the following recipe is"
+        },
+        {
+          "hash": "ee1485195d23f5dd842f5a8e95d7a064485f7d975d98a732942b3e779e5c336d",
+          "titulo": "seared ahi tuna salad with citrus avocado dressing"
+        },
+        {
+          "hash": "8e96d426cc0c88e60e379bf2aa736a2add0fe4c17361b2fc96d4ea6ce976733c",
+          "titulo": "grilled salmon with avocado bruschetta"
+        },
+        {
+          "hash": "809bc40b8ca6610e3764a41df5959ff2bde677995588686d7cc940098cc9bbde",
+          "titulo": "tuna lettuce wrap with avocado yogurt dressing"
+        },
+        {
+          "hash": "12142423082655a94adb884b3eed01615b8b8c2361aa952f621973107ffff4e6",
+          "titulo": "fish tacos with avocado mango salsa"
+        },
+        {
+          "hash": "ec79d9de6725546c489ac26938d3d21a22ac6c358f514923e8437fc979f0d487",
+          "titulo": "slow cooked turkey pozole with avocado and lime"
+        },
+        {
+          "hash": "ba956d73964a7bdd0c90af47d1fc1cb2d4614646d4a8b667393b77bda37664f8",
+          "titulo": "roasted turkey tostadas with avocado spinach sauce"
+        },
+        {
+          "hash": "5eb2750b9e4b83f4a5cc5250b870b47e929446b927114b2f087e16d6fcae8922",
+          "titulo": "salmon burgers with mango avocado salsa"
+        }
+      ]
+    },
+    {
+      "id": "r08",
+      "tema": "ingrediente",
+      "pt": "café da manhã com ovos e espinafre",
+      "en": "breakfast with eggs and spinach",
+      "criterio": "Prato de café da manhã ou brunch (omelete, frittata, quiche, ovos mexidos) que leva ovo e espinafre.",
+      "candidatos_julgados": 24,
+      "relevantes": [
+        {
+          "hash": "50bc3cfec1a8fd4c41b39d7429e230af3c4cedc714cbf6a7653f27bbcd18ad06",
+          "titulo": "breakfast egg white spinach enchilada omelets"
+        },
+        {
+          "hash": "2cc016c8b4e451731502bb6d8fc58ad25e40b22d627df26dfeae92937e7e2ad3",
+          "titulo": "spinach and mushroom egg muffins"
+        },
+        {
+          "hash": "7bb7222479aa33e7fb51ee28bf53032548cf2ae3576aa9a5f84ab660010096a6",
+          "titulo": "forget me not breakfast sandwich"
+        },
+        {
+          "hash": "0c22f2db85d4507826bb57cea9a7a6da3b77583f948767ceb5d49f9f7a119266",
+          "titulo": "spinach, feta, and artichoke breakfast bake"
+        },
+        {
+          "hash": "84145074dc5ff3ddf6db16af527734216524ea2f4b9104929b79181b9a5ec1fd",
+          "titulo": "breakfast casserole with spinach and feta"
+        },
+        {
+          "hash": "55e9ae132811a9b85b48f84765aba583b99ff68c178eae4456490039964e3ae9",
+          "titulo": "baked eggs with wilted baby spinach"
+        },
+        {
+          "hash": "d4cdc0e318dd057b4506f7c4bdafc1ce18cc576c46a818407af83983eed5c85c",
+          "titulo": "spinach feta frittata"
+        },
+        {
+          "hash": "7f1b578525448368ebe36e5aa2bc083ee87b1a4f63807ee9cfa0ffd552eb5565",
+          "titulo": "spinach and artichoke egg casserole"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "bb99278fb4d35e997bb2a45b375e10aa666c8dd1bcd33f0e6fff234bbcfd518f",
+          "titulo": "tomato and onion breakfast scramble"
+        },
+        {
+          "hash": "bf81abf3765a2a56f2f4adaca75899eb6a304a3c79046adea7f333474dea512e",
+          "titulo": "eggs and tomato breakfast melts"
+        },
+        {
+          "hash": "604a7b09ff8af6e63699038e6cc19e5452c0d9a4f9cfc2b32f82811283193f57",
+          "titulo": "classic spinach salad"
+        },
+        {
+          "hash": "24338f4f5d02aeae6a467af468a785d88a66c91e0f1eb09cb31e41047d848a25",
+          "titulo": "perfect spinach salad ree drummond"
+        },
+        {
+          "hash": "540ac0bfa8804b10c6e623e181d3c64e342e7983e432fa1800481684584914e7",
+          "titulo": "creamed spinach lightened up"
+        },
+        {
+          "hash": "cf229c5ea3cab7c95e3b8e88b395bc97b941725c927693e6934a039363dc158c",
+          "titulo": "breakfast blt and eggs"
+        },
+        {
+          "hash": "07be72c4a4ab9e678f8c2481493b4a2163483cc63bea5a438d0c09807038de33",
+          "titulo": "spinach, blue cheese, and bacon salad"
+        },
+        {
+          "hash": "890430f3d9f7c365873daaaff6a81cb93ae0dcf30d3b6f477ef4f3538224ed4d",
+          "titulo": "spinach stracciatella soup with orzo"
+        },
+        {
+          "hash": "a855888d46d25d84f7a17eea8a450cf58f3ac8098d6b857db9fd082f484deffc",
+          "titulo": "breakfast egg rolls"
+        },
+        {
+          "hash": "751db425e79aae5fe19d3661cea6b23b1239619db635e75aa9854fa1ce4c6021",
+          "titulo": "chorizo and egg white breakfast burrito"
+        },
+        {
+          "hash": "4c9491c395606db326953f8c394e4d040261c1b76d0e0e19ed8eaf69c0805dc2",
+          "titulo": "baked mini spinach and sausage arancini"
+        },
+        {
+          "hash": "cd45e8e59670126a5d53d50579f6504dd35f84e6300c5402373add032731bfe5",
+          "titulo": "healthy egg white breakfast muffins"
+        },
+        {
+          "hash": "407d57288c14798a6aa75e4aab271e2242648d212d7a18603a3f3f25a0374350",
+          "titulo": "black bean, egg, and vegetable breakfast enchiladas verdes"
+        },
+        {
+          "hash": "9ec0f200cb28da27e9af90c8d42dbc8b19df033d7b9f523729a8af588e23a707",
+          "titulo": "l'arpege egg the sluttiest egg you'll ever eat"
+        },
+        {
+          "hash": "cfd91517beb3d7bb1c8a97c9bc6524a440f33bd739956899b639dce7e722eb88",
+          "titulo": "bacon egg and avocado bagel breakfast sandwich"
+        },
+        {
+          "hash": "cf07bcf08b2078c5673ad088ee5e6be5bb20c2d3f8f0f37284f27f497b867f5d",
+          "titulo": "spicy breakfast fajitas with eggs and guacamole"
+        }
+      ]
+    },
+    {
+      "id": "r09",
+      "tema": "culinaria",
+      "pt": "comida mexicana com feijão",
+      "en": "mexican food with beans",
+      "criterio": "Prato mexicano ou tex-mex (tacos, burritos, enchiladas, chili, quesadilla) que leva feijão.",
+      "candidatos_julgados": 32,
+      "relevantes": [
+        {
+          "hash": "f6c3993d00591aed70060c6c1fa79eb277d9a8b9dacf5d1fa85f4093967e3fea",
+          "titulo": "mexican pinto beans"
+        },
+        {
+          "hash": "061b74a7bec4d3df2ca9825132cfe52f0cca6f01102022e362d677a604fc999b",
+          "titulo": "healthy mexican veggie tacos with spicy kidney beans"
+        },
+        {
+          "hash": "7fb7bced2861ea186cccf3ce52a281fc65fae2e70d755b16c366b816a214ef41",
+          "titulo": "red mexican casserole"
+        },
+        {
+          "hash": "932e919a2af134a9a22b23a67db0c53351903197e0831d53c406dd4e0b6c2336",
+          "titulo": "southwest bean dip"
+        },
+        {
+          "hash": "135a86afd03f5622fe01834eab99362a50ebc950d19fc589e4c960ffeba1b446",
+          "titulo": "mexican casserole"
+        },
+        {
+          "hash": "95525a0da041dd2a2207d7d17ac291bde32ed3ab2b147a924c35cc69c5c14b12",
+          "titulo": "turkey and black bean enchiladas"
+        },
+        {
+          "hash": "94eac08b5ec7a825f5e4eb97af45d6aa97535249349a137b661ff408aad77b6e",
+          "titulo": "mexican chicken casserole"
+        },
+        {
+          "hash": "61e69ff9500a677e356c575c2e0404e3ca4a89238e0eefce6e935ced9db50248",
+          "titulo": "taco bento box"
+        },
+        {
+          "hash": "7fd1f31b54c1c7e23a46fcc2aa7355637808cda999a20b7decae178cb0422136",
+          "titulo": "mexican style pasta salad"
+        },
+        {
+          "hash": "c5f92b8d46b751be483164bc9fce9f4b2a64c0f961a6023fdeddd1cd3aa34f6b",
+          "titulo": "mexican black bean and cheese stuffed peppers"
+        },
+        {
+          "hash": "aad64de114b3d8b33e2ce628fa03edfd75ed698cc416c21f4f264f68ef861314",
+          "titulo": "mexican pork and bean soup"
+        },
+        {
+          "hash": "a87377ba95be7722e2e62cea4bb6f31c82b8e0ddfb68673a4de9dadb9e258680",
+          "titulo": "vegetarian bean and cheese taco casserole"
+        },
+        {
+          "hash": "e7ac4b6a1005facc774b3e9b9b32642b840c3a71d55f1b5b9dc9f7d2ec8adf86",
+          "titulo": "mexican lasagna"
+        },
+        {
+          "hash": "c350eb4dce6558fbce29c10658328692e14af0a770de820f33a1c3cca8753d84",
+          "titulo": "sheet pan black bean and vegetable breakfast burritos"
+        },
+        {
+          "hash": "7252bedad0b8ca088f3ff5bf2466ffe93e2ecff0c3798423826643c1e4f55b96",
+          "titulo": "mexican chorizo huevos rancheros"
+        },
+        {
+          "hash": "407d57288c14798a6aa75e4aab271e2242648d212d7a18603a3f3f25a0374350",
+          "titulo": "black bean, egg, and vegetable breakfast enchiladas verdes"
+        },
+        {
+          "hash": "3fea92b51fdf6e8467173e3611f341dd0c977aeaf4b567a0aef9ba91b844d822",
+          "titulo": "skinny loaded nachos with turkey, beans and cheese"
+        },
+        {
+          "hash": "6fbd6777e9072fd258b9ae937a2bf1e05d07e1dfe8c9c408cc92f58327b28951",
+          "titulo": "chicken and white bean enchiladas with creamy salsa verde"
+        },
+        {
+          "hash": "3f1f47cc69acf6d2cf9b8c4f8441f30287e636adb421bddfc4ac0f9531ea08bc",
+          "titulo": "mexican shrimp cobb salad"
+        },
+        {
+          "hash": "61708ee5e9f6fd0f4b4e159c06b6e219de06d0910a2d3f8076df631fdf9aed3b",
+          "titulo": "buffalo chicken and bean chili"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "5b033e016d7b6bd500a19db6ad014687dee8efbe9df560a42572f3e4fc784778",
+          "titulo": "mexican burgers"
+        },
+        {
+          "hash": "b696fa52a3a743a269cf4dc90aff706889967ce9f7c85ac63f5ac5f9e718cbde",
+          "titulo": "puerto rican style beans"
+        },
+        {
+          "hash": "516add464f94d9a759705d4d74cef7d65b15dd279113d87c23666f91679ba3cf",
+          "titulo": "spanish style chicken and rice"
+        },
+        {
+          "hash": "aa40b3a134d3520f339d3202bef1237cde4abd11ff7ccf145e212b5ac177066d",
+          "titulo": "mexican rice and beef tacos"
+        },
+        {
+          "hash": "d36993dba856dd98eb2d1ec5427127901cf00032385a9d891b8a283d46be30a9",
+          "titulo": "slow cooker mexican breakfast casserole"
+        },
+        {
+          "hash": "ab51dfc1d8fea172e3ef424b4022216ad6a8b21a914a1d2cd40c5f6786a32278",
+          "titulo": "beans feijocas with shrimp"
+        },
+        {
+          "hash": "72f948a5ce6822d1b3b6b0ab71dd24a6a77ae858e7e4b76b5d4d4b7a8e25d9f6",
+          "titulo": "stand off baked beans"
+        },
+        {
+          "hash": "543f564a2675e4d0e7102e7465f98cab743422baf978bd694dd1d1fc37cc29c4",
+          "titulo": "green bean and pea puree baby food"
+        },
+        {
+          "hash": "5311e567970003d73dc4b34e81895794a0c3d40d4aed3a2daf7c841e7174c986",
+          "titulo": "instant pot brown sugar baked beans"
+        },
+        {
+          "hash": "96307420395514be793518663fcaf0d242b472998cce0f8b72a3942b58ac40c8",
+          "titulo": "easy mexican corn and rice casserole"
+        },
+        {
+          "hash": "7e05b25ebb54a3244a9f8fb00b536e2ddd82abcb28b8ce348673dccb7fb8bbb0",
+          "titulo": "mexican style lasagna"
+        },
+        {
+          "hash": "66c8d54e5b361e5a7bdbcec8c7403d6f0e95d430f6c6eea7327c0c9ca8f63804",
+          "titulo": "easy mexican chicken and rice casserole"
+        }
+      ]
+    },
+    {
+      "id": "r10",
+      "tema": "culinaria",
+      "pt": "massa italiana com molho de tomate",
+      "en": "italian pasta with tomato sauce",
+      "criterio": "Prato de massa com molho de tomate como base.",
+      "candidatos_julgados": 33,
+      "relevantes": [
+        {
+          "hash": "7c05a5f3154b218a43b1e19aa1326ca33b89eb829bf467d3ad00c76e5dbde24f",
+          "titulo": "easy, not so easy spaghetti with tomato sauce"
+        },
+        {
+          "hash": "277dbf9bab183742d3fed5a2fefb4ffffa0780752c1c47f7c7fef20c8f89b456",
+          "titulo": "easy one pot pasta"
+        },
+        {
+          "hash": "5b9895e50a5c005c7d3d045fffcc99d99ca588681e9e9a40aca934fd001b5d57",
+          "titulo": "turkey sausage and tomato sauce over pasta"
+        },
+        {
+          "hash": "3bf4638418ba35f9540fbb2115dfbd74af2a72db3db40987d6bb400acbd115fa",
+          "titulo": "baked pasta with sausage and spinach"
+        },
+        {
+          "hash": "7967d62c7e2a5407fe4cb1a00199dbebfcf1802b4d01a54a5aa4ea26d43da86f",
+          "titulo": "quick string cheese spaghetti and meatballs"
+        },
+        {
+          "hash": "e821442c25d9d8acd32cf94c0c570bab02fa26cf25c08efb22552b056aa1b9fb",
+          "titulo": "spaghetti with italian chicken"
+        },
+        {
+          "hash": "23be750ef17a71976ff5eceade3b6eb2766cc360e84645c878b1646839c95544",
+          "titulo": "pasta with fresh tomatoes and basil"
+        },
+        {
+          "hash": "23f505d967e98b725cadff0677e566e2586984f6eba174f27301c303600eb942",
+          "titulo": "instant pot one pot spaghetti with meat sauce"
+        },
+        {
+          "hash": "04fe385081948683c5dd5ea1429ade0449e8d2ba48552ab56c87fb2dea82a4ef",
+          "titulo": "penne with caramelized onion and tomato sauce"
+        },
+        {
+          "hash": "e09a3877fa6a7ed82fdaa6635388f8c17e5db3f75f932c3b9cb99ffcbfe18b36",
+          "titulo": "bow tie pasta with savory lentil sauce"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "2088e048b2514d19f1d2f7c19a1c5573e78e16480cbd7d54b5af763bdad391c3",
+          "titulo": "basic tomato sauce for pizzas, pasta etc"
+        },
+        {
+          "hash": "9d0b1c20dfb1e3c9ba369812991c3c55e325487d8f6fa38c356e033d17bf8376",
+          "titulo": "crock pot pasta sauce with sausage"
+        },
+        {
+          "hash": "e24f08dd3900274533ffaf4b9ef3200e2630e35376ff2616bc9dd17400c5debf",
+          "titulo": "pasta with italian chicken sausage, escarole and beans"
+        },
+        {
+          "hash": "b08bb88fef427cac0be1bf44126af0eaf6949322cb49138e28f0132048313bce",
+          "titulo": "classic italian pasta salad"
+        },
+        {
+          "hash": "8330249d3a5ca5053a036f0998f8b4be02aa35870bcbf1b934c7ce0e02986990",
+          "titulo": "pasta with cauliflower"
+        },
+        {
+          "hash": "43cb8c329b1e7ebd2837427f0afc88ead16acc2338eec25fd69051ccd3f53957",
+          "titulo": "bow tie pasta with sausage, peppers and mushrooms"
+        },
+        {
+          "hash": "bcd063fb02c97157f593b0690ee6e3964f488493f035e9f1a805f4d80b62f257",
+          "titulo": "pasta with italian chicken sausage, peppers and escarole"
+        },
+        {
+          "hash": "ed1542b083e02a4238ae11fd25f9429432e8e17a4335407dbff0b6e7d72b197c",
+          "titulo": "championship pork butt with blackberry jalapeno barbecue sauce, eastern carolina pig pickin' sauce and western carolina pig dip"
+        },
+        {
+          "hash": "61fe94e196964c5b3f06ed7967b962b08604501497ead9657f95b6daad3e366c",
+          "titulo": "pasta fagioli pasta and beans"
+        },
+        {
+          "hash": "8a8c6c34700733852353f972ef7a4bdf587c36405c83ee2dc0df08b5fddfe5ba",
+          "titulo": "bow tie pasta with tomato basil alfredo sauce"
+        },
+        {
+          "hash": "fd15ce97d2e17b212805aad9feacd98d86c5a8919b52beba7b76fedeb45a8da5",
+          "titulo": "ratatouille with sausage and tomato cream sauce"
+        },
+        {
+          "hash": "ced9a5df2059ac388539660edea103662acace8513008ee75dba9cae448b0a28",
+          "titulo": "bow tie pasta with italian turkey sausage"
+        },
+        {
+          "hash": "b9e4805c7bfd2cbf42a0c7455b862e08a9d742d0c21ada79139207b4566fad2f",
+          "titulo": "homemade southern turkey chili and cornbread"
+        },
+        {
+          "hash": "e9df5f364393f842df18800b041426345c5924f94ffe0e77f5c1693a9deb8a52",
+          "titulo": "italian chicken and pasta"
+        },
+        {
+          "hash": "921f360af82e2b931821093fd3a68efa6d2d1744e29c48e2f730ae0cd30e5c1c",
+          "titulo": "italian meatballs in sauce"
+        },
+        {
+          "hash": "7ba9b2d6874bbb582cd0a6c6ab974a78afc1baad1ee0bf5558efa274055dd0ac",
+          "titulo": "house italian pasta salad"
+        },
+        {
+          "hash": "948b4be4c7e87dbc1eadcbf01e2dd5652707d5d804eba48f638b94d73a51ab38",
+          "titulo": "peanut hoisin sauce, chili lime sauce for spring roll"
+        },
+        {
+          "hash": "91d2cceeece826b84e32ea08a5b3313481a7450b8763b27fbc48f260a997748e",
+          "titulo": "lemon pasta salad with roasted tomatoes, chickpeas and feta"
+        },
+        {
+          "hash": "192cd6214466761d57f7c56aae5a4f976316cdcb513c1192a1a6d5f9fdc76587",
+          "titulo": "italian pasta salad with chicken"
+        },
+        {
+          "hash": "c58ef36b86c435b3b315c9f7050baf7754008b344727fab256861bbfea3ef80d",
+          "titulo": "italian pasta salad with grilled chicken"
+        },
+        {
+          "hash": "d3d45fc3058615afba9cc7b2713a4998378854f764704ce1d35b4c1fd3f5a0b7",
+          "titulo": "italian pasta salad"
+        },
+        {
+          "hash": "27ff39cd7cae84646f74df94cc52321668265f34e64693ca774f99c670be69b3",
+          "titulo": "steak and grape tomato italian salad"
+        },
+        {
+          "hash": "91e35a60f30b27de66199655e07a51a76df05a9dd6cb27c64fcfd7e024ef3be7",
+          "titulo": "italian pasta salad with tuna"
+        }
+      ]
+    },
+    {
+      "id": "r11",
+      "tema": "culinaria",
+      "pt": "curry indiano com grão de bico",
+      "en": "indian chickpea curry",
+      "criterio": "Curry ou prato de estilo indiano ou do sul da Ásia em que o grão de bico (chickpeas, garbanzo) é ingrediente principal; petisco de grão de bico assado não conta.",
+      "candidatos_julgados": 32,
+      "relevantes": [
+        {
+          "hash": "430218ea7e35a611ec78394cab8c9b62b1d70742d8091876d9ef6de3028fc89a",
+          "titulo": "slow cooker sri lankan inspired sweet potato and chickpea curry"
+        },
+        {
+          "hash": "a4e414c0a382c80a8938b4aefc28b2a063b3833544f221dd2395bd0403c29bf2",
+          "titulo": "sweet potato curry"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "715518988d4120078b36659512fbf15b62278ada648803d3e597664b6bdabff0",
+          "titulo": "fat free roasted chickpeas"
+        },
+        {
+          "hash": "899d03ec67e45113dc6e6dd9b686dd7a7eb56b3cfd15ff1ecde658b707c92a63",
+          "titulo": "green curry chicken with vegetables"
+        },
+        {
+          "hash": "22072b1dfa9d09c96af7ae15cd39a894f1cadabaa4b865482ed4669c9dbd1b12",
+          "titulo": "chicken dal curry"
+        },
+        {
+          "hash": "caf3bf6a631fb4c89a244635a00a4d4822424ca1db7caf0bef78a80cc5df90b2",
+          "titulo": "roasted chickpeas"
+        },
+        {
+          "hash": "42b5dbddee0c45c4c9254db373ab7c0f0ec2641054cf33860b722d864878fddd",
+          "titulo": "roasted chickpea snack"
+        },
+        {
+          "hash": "eb6b60bdf8eed1424e44b082528b993d8c6bc9676a12267f4b953d6209a1c299",
+          "titulo": "indian vegetable stew"
+        },
+        {
+          "hash": "fd67ebfa2587a96d48d146cb34260768aa3cb4d7001d554df2f09f4888824580",
+          "titulo": "chicken chickpea stew"
+        },
+        {
+          "hash": "3a816ed0fbb5880d0629a313bd5207c7ce245237de138940e12909835b4179b2",
+          "titulo": "honey roasted chickpeas"
+        },
+        {
+          "hash": "f670d3a2dafe9eed2d28d19843008974fc61782dd3767674218f0d476fac709e",
+          "titulo": "spicy panko chickpea patties"
+        },
+        {
+          "hash": "e1a1199693fcb002b78ae3e6c93bdc2941ea2471fa4a863b15dea18ab9f14eea",
+          "titulo": "shawarma chicken pita"
+        },
+        {
+          "hash": "fbc4679778da344a946b8f0877948b6d55e4e8b7b07ef3cf530dff22f120998a",
+          "titulo": "pumpkin spice roasted chickpeas"
+        },
+        {
+          "hash": "264be3deb6349322a324ffef9d0a55c88f60dc0c17bf1a63ccbc87570e25d815",
+          "titulo": "dal pakwan/ wheat crispies with lentil curry"
+        },
+        {
+          "hash": "daf3a6c735af9e4b74def837af008c17fbf097417f50822fe1142bdae357ae91",
+          "titulo": "chicken curry filipino style"
+        },
+        {
+          "hash": "92498b04ecf1018c87aa3006a6ccefca6151e34357c95097f89275fa8ba97394",
+          "titulo": "roast chicken"
+        },
+        {
+          "hash": "cb9f20a01850227edca5459c513a7826cefde0f74f2f004be97cfb70cf876f38",
+          "titulo": "salmon coconut curry with spinach and chickpeas"
+        },
+        {
+          "hash": "c24b61a07f59c468b8e5f774172fc287cb43de5edf1332d2773562cbe7697363",
+          "titulo": "indian shrimp curry"
+        },
+        {
+          "hash": "2a8391bd8f26c5d2b7e01a647d176e4bd1a985866c5083ad9394fb227f449437",
+          "titulo": "indian ginger cardamom tea recipe, how to make indian ginger cardamom tea"
+        },
+        {
+          "hash": "b602372bd7559c17fbdc207be243259fa1f51dad00508846ec2b40ef0c5ab740",
+          "titulo": "sri lankan potato curry"
+        },
+        {
+          "hash": "3ef9d10d640431cbc03e3a0e6565acd77e5dd54fb5906dca0706c02feab57a78",
+          "titulo": "indian lentil meatballs vegan"
+        },
+        {
+          "hash": "835749bfeb4be75a3a0326f1e2861ad55a81c252908b90275e3b4e265127a99e",
+          "titulo": "sri lankan dal curry"
+        },
+        {
+          "hash": "51d459d46bab8a2a9f2c99d11ef59075aeb8bdef9c474034395d58905c70ba26",
+          "titulo": "asparagus and shrimp coconut curry"
+        },
+        {
+          "hash": "6882bb722afa744391f07e84a6530eb1bc9606f97ca7eba39f6f5429c5507218",
+          "titulo": "sri lankan garlic curry"
+        },
+        {
+          "hash": "75e60db77541069f9db8f39a7ce5f09ffb8735b952dc6feb11d41a3faa7b8ef6",
+          "titulo": "abundance bowl with curried cashew sauce"
+        },
+        {
+          "hash": "967a249f329a14b12c39bff67c3aa2fd3af6f96f5810650190404f02dcb116d5",
+          "titulo": "coconut curry carrot and sweet potato soup"
+        },
+        {
+          "hash": "9c7cc0afb330205bae6f7441aa8688b13ad2907605d5b5a2e9e5d4c0d180f193",
+          "titulo": "vegetable curry quinoa bowl"
+        },
+        {
+          "hash": "60911ebc64105f30ab7dc8e0a50ff2c0e96d4e31d972cee6a61a8edecc6707ff",
+          "titulo": "vegan butternut squash and chickpea soup"
+        },
+        {
+          "hash": "662d3f46beb5a308617ccbfd0cc603f1c7194e58060f7e16db586a0574791df5",
+          "titulo": "curried vegetable stew"
+        },
+        {
+          "hash": "849688b9260856ead8fb57b7c15d27d3ee7f1cdf628a0d09e29569078fd3dcd0",
+          "titulo": "instant pot indian chicken and rice pulao"
+        },
+        {
+          "hash": "3fa18f8fe7b2b31d6782f79b421ca6e20a94b139e14593b9a864df1563c876de",
+          "titulo": "curry and thyme chicken wok"
+        },
+        {
+          "hash": "0ada57bd5e85d5262b431865adb3f43cbd4e68d741171bda49aa4a8cbe344219",
+          "titulo": "broiled tilapia with thai coconut curry sauce"
+        }
+      ]
+    },
+    {
+      "id": "r12",
+      "tema": "culinaria",
+      "pt": "prato asiático com tofu",
+      "en": "asian tofu dish",
+      "criterio": "Prato de estilo asiático (refogado, curry, sopa) em que o tofu é ingrediente principal.",
+      "candidatos_julgados": 31,
+      "relevantes": [
+        {
+          "hash": "5436c37a58236c6890b0122f629ce7f8efecda61db018f8638bcad50b83719c3",
+          "titulo": "too easy tofu"
+        },
+        {
+          "hash": "d55f861f8f859d60843f91deeb1c51c123885a2a6d5cf38464eb93ea4c445fcf",
+          "titulo": "vegetable fried rice with tofu"
+        },
+        {
+          "hash": "7b33c6f3f8f973eb7e454d9b45532310ceba1285434eda2c578c444bd675bf70",
+          "titulo": "tofu tahini dan dan noodles"
+        },
+        {
+          "hash": "fff2d303ddfb7c63054b87111dfb36e264703090aad5928a56047655621cabd4",
+          "titulo": "spiralized sesame carrot tofu stir fry"
+        },
+        {
+          "hash": "a06ec64f4636eb9c0a5bed25f024e83a4c38406642b8f42b2b3b4b652fd27eb6",
+          "titulo": "tofu stir fry"
+        },
+        {
+          "hash": "e4182474e512b06ad5d9e5e0df1f18df12c36a3603f7e28867696e8f79a8c0d9",
+          "titulo": "sesame and black pepper encrusted tofu with oyster mushrooms and wilted spinach"
+        },
+        {
+          "hash": "22f4b5e21814d9593e9ec8bc451478a5c5e41418e3e37e2bd53e2fd79abca778",
+          "titulo": "szechuan tofu stir fry"
+        },
+        {
+          "hash": "a372e643b72d3c6f4f92c6d588bf19c06778959bd979bcc3836fe93fa69893fa",
+          "titulo": "shrimp and fried tofu rad nah"
+        },
+        {
+          "hash": "8f5a41b47bbbec5680f36480cd5e02a22c84854e230dcf10b71de9a1384ee453",
+          "titulo": "dragon noodles with crispy tofu"
+        },
+        {
+          "hash": "37012d182bbc17d6aa2da9236767b7bcdcd95f27c8f763126422b9bd2e4ffc15",
+          "titulo": "green bean and tofu saute"
+        },
+        {
+          "hash": "91bd889258e93d99a4be0f4ba1ed78ea0db6a0ea000d338de25d2bab828a1ec6",
+          "titulo": "vegan udon soup w/ chili lime crispy tofu"
+        },
+        {
+          "hash": "e795b908f577fdc68e40dd35c21a04f81ee6d9b8995936d3e5d578c7f6ca4f6e",
+          "titulo": "sweetcorn, pea and tofu soup"
+        },
+        {
+          "hash": "e14e5c7a922e4a6a93de952039abcfba6094733436c8fafc5320efc62bacf6a1",
+          "titulo": "spinach and tofu miso soup"
+        },
+        {
+          "hash": "bcdadb4e5ea3729598529d114a4e0205bf9a7648ac7671227c6fdc7cdb09ff26",
+          "titulo": "vegan tofu with mushrooms and choy sum"
+        },
+        {
+          "hash": "fa9bea7cb438cdd7a822fd6fffebf9e7565205336d78090f904cd99bac74a942",
+          "titulo": "eggplant mapo tofu"
+        },
+        {
+          "hash": "f25de78bfd367de677c31586d69d83c3bdf810b5867331dad63c51548b00cf66",
+          "titulo": "noodles with tofu, bok choy and hoisin sauce"
+        },
+        {
+          "hash": "e4bb7c15f621d8e6c0b679fcdfa40ff981ea5e2ac827473fe301ec66a7e1ec70",
+          "titulo": "tofu parsley and raisins salad"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "d2fe60ed0158a52fee76b5577b265735203421d943a7a379564b1db5170a5df4",
+          "titulo": "ja jang mung lip smacking chinese dish"
+        },
+        {
+          "hash": "ac2476ee1087fdeacffbf27e4bb9261a9f571b333dc2a9f2d2c8afd0f14a03af",
+          "titulo": "taiwanese meat sauce lo bah"
+        },
+        {
+          "hash": "b94eedac82ebe8026f8c30ec238e7026e1cc10edccb9ff27338acdc6e1c45aae",
+          "titulo": "crispy togarashi chicken with sesame cucumber relish"
+        },
+        {
+          "hash": "33ea33aca109a3219fd2c866e9c3116f87e0921ea279c0cd74455746f68a7c07",
+          "titulo": "tofu scramble with veggies tiu m1 3"
+        },
+        {
+          "hash": "6c8edd41194f213fc80912b76ccdaa6174a0d08d9c59e636900984d0522f1e0c",
+          "titulo": "chinese chicken fried rice"
+        },
+        {
+          "hash": "a09cba91b29d86b2baf679d7fbc55fb5a631d29cf6059480872fa1d289bbbee1",
+          "titulo": "lu rou fan taiwanses pork rice bowl"
+        },
+        {
+          "hash": "b9446cffb80690429549eebd3cf0693b7030521ed60165af377c2df9eab84f08",
+          "titulo": "asian chicken and peanut butter roll ups"
+        },
+        {
+          "hash": "2936640e27370ea967916b4f7f23accbb74c5bd37a19bcb9d9f8e90882acaf94",
+          "titulo": "asian pork salad"
+        },
+        {
+          "hash": "fd53f60215a1d52a169363b6a9f39d650b42fbb7416a6b018b967766717f0a32",
+          "titulo": "asian shrimp and peanut stir fry"
+        },
+        {
+          "hash": "76f608c7bdeec16f9ef0d566da7ca5c397c9d89390891c6f6af5ec0c5b2d6f4b",
+          "titulo": "asian noodle salad"
+        },
+        {
+          "hash": "eee6cc96382869ed065ae472267e5acee574aace8788d6440390e8225200527b",
+          "titulo": "mandarin orange and beef asian salad"
+        },
+        {
+          "hash": "d0d02ad8a43df683b89149ad6afcf1d7b3bf41b5ffa9b8ce333e5460954f5d84",
+          "titulo": "mandarin orange and chicken asian salad"
+        },
+        {
+          "hash": "0f4f9700a55795ca7a0a8348f02b20eabfcd5bc9a7ebf8bed9251cf36eccc46b",
+          "titulo": "spring rolls with asian dipping sauce"
+        },
+        {
+          "hash": "027ddc17592610393d8c55e8c8624c98258a5fc2bb630a887f8b356efee25dc4",
+          "titulo": "sweet and creamy asian dipping sauce"
+        }
+      ]
+    },
+    {
+      "id": "r13",
+      "tema": "culinaria",
+      "pt": "receita japonesa",
+      "en": "japanese recipe",
+      "criterio": "Prato claramente japonês (sushi, teriyaki, ramen, miso, tempura, udon, yakitori).",
+      "candidatos_julgados": 30,
+      "relevantes": [
+        {
+          "hash": "b229f8509ddeb0fa8a772e9a154e22e673ea4371bcaae567463e74bf917aafa3",
+          "titulo": "easy japanese pancake"
+        },
+        {
+          "hash": "6da02d294b062c7da4f6beb67a7d13fea8800b5f763dc05c31cadde821e05397",
+          "titulo": "japanese beef and vegetable hot pot sukiyaki"
+        },
+        {
+          "hash": "0b45b976a2795a8abc33d9ca72b4932d447a0a05f41d5c766cb88c4ee57e0a3b",
+          "titulo": "japanese yakisoba noodles recipe"
+        },
+        {
+          "hash": "e3d092f1b94003ea67283f81b531f37fa41f166ddfea7b5c66a09760d67933b4",
+          "titulo": "nikujaga japanese beef stew"
+        },
+        {
+          "hash": "bbbe3aa82ff6c1a13074da4be7d1b740adfbd039264177aed7bc8ed7b9ad6d9f",
+          "titulo": "japanese braised beef and potatoes"
+        },
+        {
+          "hash": "8fca21461896d0d6cd0d8193d471ed81a4013d079b2131e603661fd96dc09903",
+          "titulo": "japanese tamago egg tamagoyaki"
+        },
+        {
+          "hash": "4e46afa2eb460b95063fe4e96e82c234e4dc2f9aa51b2e28e78ea43d2c15ea45",
+          "titulo": "easy okonomiyaki"
+        },
+        {
+          "hash": "f454896504ed50dfa5b39b15da864dbd3f06672391c2c51a6e9c9d352ed639b7",
+          "titulo": "japanese lotus root renkon salad"
+        },
+        {
+          "hash": "b04f3d726cd00d8a8dc612d73955e7c8f6cf573b342c09988f4c0e7da2332051",
+          "titulo": "tamagoyaki japanese rolled omelette"
+        },
+        {
+          "hash": "9adf3e6840b3e9ee8ba98dc8c0779c892e6b8de7333e0536740ed3ffe676cb3b",
+          "titulo": "pressure cooker japanese curry"
+        },
+        {
+          "hash": "8ac0554aa2099de341f678e04860b43d3593407f5ae4ed4b6ddf495766019110",
+          "titulo": "japanese beef brisket curry"
+        },
+        {
+          "hash": "29b5e72b3e0be1204fd75ee313c205c467b41006b54cfa211c96fd4fb558af5c",
+          "titulo": "japanese style cheesecake"
+        },
+        {
+          "hash": "051b018358c59118e3ba17b171fa3ffcf4382450b1ab716679123bc5ba8dd2f2",
+          "titulo": "japanese style omelets"
+        },
+        {
+          "hash": "025710e2a8fcbf9aa62b824cd70391f27c43c743e711a565ae2819cb942d30bc",
+          "titulo": "japanese yaki gyoza pan fried dumplings"
+        },
+        {
+          "hash": "901745de47c67296c76ad1a8327c5aa3b8c3fdbc028810a37e6a0a9d26ca5d72",
+          "titulo": "japanese style ceviche"
+        },
+        {
+          "hash": "50fe0ecab180e2ae19f44ddffe1b545ee6e2e0eb22045fe73246b097c9c42088",
+          "titulo": "japanese pork curry, fermented corn, pickled rat tail radishes, lemon koshu"
+        },
+        {
+          "hash": "007f330fbcc564b0c8adfd962ecb18d8d755f055dcf6fbc24dd33fa34c8f4b91",
+          "titulo": "japanese pork curry bowl"
+        },
+        {
+          "hash": "36a5b99ccc2f20e418309ba642534e7ac23cca672de5e2770da88ed0e616b6e3",
+          "titulo": "gyoza japanese dumplings"
+        },
+        {
+          "hash": "20c173434d28995a8600d7d59ca0391e4bae4249f5b5c8d67bf6bb0056d9564d",
+          "titulo": "japanese cheesecake"
+        },
+        {
+          "hash": "e339fdf532a9dba722e910c59f0a66b17ccb7d13bcb1027eb4991b45126cbd35",
+          "titulo": "japanese melonpan"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "ac2476ee1087fdeacffbf27e4bb9261a9f571b333dc2a9f2d2c8afd0f14a03af",
+          "titulo": "taiwanese meat sauce lo bah"
+        },
+        {
+          "hash": "a33b27465e3ee8bdfff5c657feee18924090ed3d46c6380bc9e742c609b0e415",
+          "titulo": "how to make sukhdi recipe in 15 minutes gud papdi recipe"
+        },
+        {
+          "hash": "a540d5dc8a7500cc110ea109113aff498b0c6766826cb103b8c89855a345c3d0",
+          "titulo": "butterscotch flavor powder recipe . i like the flavor of butterscotch a lot, and after some experimenting i figured out how to make a butterscotch flavor powder that i could add to other things, such as oatmeal, cakes, or yogurt . the following recipe is"
+        },
+        {
+          "hash": "848b772e07a60fc81cc5373d703695e275e5df6e585dd5e3cadfd95a54d962ff",
+          "titulo": "yummly recipe basics how to make thai style peanut sauce"
+        },
+        {
+          "hash": "2bff89d5400e39d7f069876f27af7836aae22fa5981c8c99fa0a501ebbadc27c",
+          "titulo": "easy boiled corn on the cob recipe"
+        },
+        {
+          "hash": "294745969d4b6f0625e824b4d5d5e34c213458ff47bc8e50f183c7e9467e77dd",
+          "titulo": "recipe for chilli oil"
+        },
+        {
+          "hash": "98d4b83547ad1f6685995f5c56557a033fb0ab6b83edbc3ba1e59d713ba8545a",
+          "titulo": "thai chicken coconut soup tom kha gai recipe"
+        },
+        {
+          "hash": "f06c0ffc69495251a3dd9a8cf86be4b821b011664ee0824373224f63bafee9ff",
+          "titulo": "pea soup recipe"
+        },
+        {
+          "hash": "ce57c762305a86ae23564cd3fa9170ff2a1be96a7633ffdb9f540f7bbf1ec95e",
+          "titulo": "yummly recipe basics how to make ricotta cheese"
+        },
+        {
+          "hash": "fcaa0ae2e012566abc4dcbd92bef68eabb1c0ad6e33b089be1db9450596e703e",
+          "titulo": "vietnamese beef noodle soup recipe pho bo"
+        }
+      ]
+    },
+    {
+      "id": "r14",
+      "tema": "tipo",
+      "pt": "sobremesa de chocolate",
+      "en": "chocolate dessert",
+      "criterio": "Sobremesa em que o chocolate é o sabor característico (bolo, mousse, brownie, trufa, pudim).",
+      "candidatos_julgados": 32,
+      "relevantes": [
+        {
+          "hash": "8b8eb9ab81a31106f88da141b167cc2bfe5d8afe3e694cd9c070eaec311654e9",
+          "titulo": "chocolate covered strawberries"
+        },
+        {
+          "hash": "2ec16ac12aa2dc80eb0ce319a0a9c6730ea43382951ff60ce1787a86acf99309",
+          "titulo": "all chocolate pop cakes"
+        },
+        {
+          "hash": "42c879899d6c913e925c05a1eb85cc63bc7859915838adde1cc33696b2e40491",
+          "titulo": "super chocolate cake"
+        },
+        {
+          "hash": "c6e5a170d8ee9aacb6b32c14a45360f8a1b5c256942a1eb77be9a59d9b67523e",
+          "titulo": "oreo cookie balls"
+        },
+        {
+          "hash": "622cb007bba404a3f424f1f7dbda45c6eabdb1f665011ffb0e3a561787a2ade7",
+          "titulo": "triple chocolaty cookies and cream sundaes"
+        },
+        {
+          "hash": "e903b40800e3f77f746f882bc18d2c3790ea4f58d258762838eab6fa09f5d7e4",
+          "titulo": "ultra romantic tart of two chocolates"
+        },
+        {
+          "hash": "7a974273827476fa4aee069f317efbde5fe389185e718d40a421271383b83317",
+          "titulo": "chocolate and coconut pop cakes"
+        },
+        {
+          "hash": "bf0f3146dbbe258116d43c6d7ec4884f6a3541cb57e2d2fde9837097a73d8b3b",
+          "titulo": "kit kat chocolate cake"
+        },
+        {
+          "hash": "fed8242ff296368c2db7833b9f2782a5a694072ed40dbcf894a2a5efc3d7ae36",
+          "titulo": "our best chocolate cheesecake"
+        },
+        {
+          "hash": "407638f09a5a6a727b8b7ec118e41dc60ed9d1014de904c8ec514fee990d36c1",
+          "titulo": "oh joy bars"
+        },
+        {
+          "hash": "376052e0e60808a71d28a9bf4950ebe2908e1217338e769d6ec01ee08f5e4674",
+          "titulo": "chocolate orange ganache macaroon cookie sandwiches"
+        },
+        {
+          "hash": "757037270e78193c110078a7936cdb7539e1380fa0b2e704147f4a0bde40d54c",
+          "titulo": "decadent brownies a la mode"
+        },
+        {
+          "hash": "f88b2d65e571524f1460d6952e28f59dcf7aa4886e6d2abfc8fd8d2022f8102c",
+          "titulo": "super moist low fat chocolate cupcakes with chocolate glaze"
+        },
+        {
+          "hash": "f22cba3f21f7499d406961ea649c4e4faa24e16898743044c1dbcc1a4d089331",
+          "titulo": "orange chocolate bites"
+        },
+        {
+          "hash": "9f9e1474f091cf90f9aaa05bd952975cc53e2e5989261ea9e06bbddc7f5a15a4",
+          "titulo": "better than the box chocolate pudding"
+        },
+        {
+          "hash": "7acc5e57e4acff7204c284c0c960e30941bdd9cdb1d8796d78c0444c1937166d",
+          "titulo": "creme brulee chocolate mousse log with chocolate and caramel glaze"
+        },
+        {
+          "hash": "49c0b6fb289f0092c88cd5efde734b813c11948b825b0be97b8dfcf997442ac1",
+          "titulo": "mint chocolate chip ice cream dessert"
+        },
+        {
+          "hash": "63b39d092ab76dd2cda7245d135244f327c5b1b5a26d9eda44be32c9640be9d6",
+          "titulo": "mint chocolate dessert soup"
+        },
+        {
+          "hash": "b6dcbed3e5f50f5b3f3a8c8669e4670ecb304eb60bb468c24fda0dee010468ba",
+          "titulo": "molten chocolate cakes individual warm chocolate cakes"
+        },
+        {
+          "hash": "8cb0939f953a739688a9c4cb45ae039f2cb2561ddbd21113d0b64ddfa056b146",
+          "titulo": "chocolate chocolate chip biscotti"
+        },
+        {
+          "hash": "d906e6b0057d5762488c84b2f7d8729b4438d57b36f8e50ea5d0e6db5b18a239",
+          "titulo": "chocolate chocolate chip banana muffins with glaze"
+        },
+        {
+          "hash": "a087d6118b85cc79d929dfa248b53ff0a8a5d2ac76b3731e6d2d017473adb830",
+          "titulo": "chocolate mousse mirror glaze cake"
+        },
+        {
+          "hash": "0431ba0d2744f7480ce77834150149d8574a52ac9778fef93876db95bb0fd086",
+          "titulo": "chocolate raspberry brownie trifles"
+        },
+        {
+          "hash": "a0152330f18c487475ec5849994815a0c92cd5c534b8ab9c9b09d7068a4b6372",
+          "titulo": "better than sex triple chocolate poke cake"
+        },
+        {
+          "hash": "792ff84e64a6e3e30cb3b31ba7d0303419594070d6097366b224d1ad59520ce2",
+          "titulo": "triple chocolate cheesecake"
+        },
+        {
+          "hash": "2954491898c7993635c233ce079733217891aab9af7f1f226a450810a94acc46",
+          "titulo": "double chocolate chip cookie sandwiches"
+        },
+        {
+          "hash": "1426706bf4fdd416b84b0bd5b42f11f8a6cc5c3f5e7700b273844823fbd6871e",
+          "titulo": "chocolate sandwich cookies"
+        },
+        {
+          "hash": "2f3e801de6698a471ba40fb417cc8c82fd9145d04d690d92fcd31a5abd9a8d20",
+          "titulo": "chocolate dipped strawberries"
+        },
+        {
+          "hash": "29b9d7a6dfe16d260815151ed2e51947aad98c786233ed81bb9a000b730c2e22",
+          "titulo": "dark chocolate cherry cheesecake parfaits"
+        },
+        {
+          "hash": "7495d5d377bdacadfbe61082d9e17fe1f6728add49c33a620db124eec0910be7",
+          "titulo": "greek yogurt chocolate mousse"
+        },
+        {
+          "hash": "332947c2ba757c420bd7f8aa1e1f2ec0f9d83e09af1f3e0a8b5b220e58742cc8",
+          "titulo": "chocolate overload brownie pizza"
+        },
+        {
+          "hash": "d2909eecf7cd926a44e0aad1a9b2062cc1988ef0d66c57b1a2729f0f5e108537",
+          "titulo": "chocolate peppermint patty sandwich cookies"
+        }
+      ],
+      "julgados_nao_relevantes": []
+    },
+    {
+      "id": "r15",
+      "tema": "tipo",
+      "pt": "bolo de cenoura",
+      "en": "carrot cake",
+      "criterio": "Bolo, bolinho ou muffin de cenoura.",
+      "candidatos_julgados": 22,
+      "relevantes": [
+        {
+          "hash": "c462e648ad0db88e3e37905e77d389a10281f63dce6e11a3fbae024e6cbace63",
+          "titulo": "raw carrot cake"
+        },
+        {
+          "hash": "1000be0ed62c9dc2d2ed941e58267f87b1ba8c63c272b8c4b1d439adc779e88b",
+          "titulo": "super moist carrot cake with cream cheese frosting"
+        },
+        {
+          "hash": "59144553fc6b01c2ee859b414e90b5cd259aceadfac7f34976fbea6db045ea98",
+          "titulo": "simple carrot cake"
+        },
+        {
+          "hash": "b07619e287ef6fbd1508ce72b8798ee38b523dd9c81f78d2bce7029584b655e5",
+          "titulo": "gluten free carrot cake"
+        },
+        {
+          "hash": "809214c250f31cbe3ceb8d84f97af90a2571e9b977e13e2f67ef9e8e3e6bae96",
+          "titulo": "carrot bundt cake"
+        },
+        {
+          "hash": "13bd0b628c62a0ce7ce1b0c0a2d2ceba01eaff760ce36dec5d5322ac10a64ca4",
+          "titulo": "cheesecake swirled carrot cake"
+        },
+        {
+          "hash": "d1ff9e14b59baa5e286baa2fe15f5baadc40c91a34dc27ecf57c709b0e595d62",
+          "titulo": "savory carrot cumin lava cakes with a gouda center"
+        },
+        {
+          "hash": "998b95cbb21037f361d819f790bc9db92c6e509c834b05e5d456cf8232994ae7",
+          "titulo": "country wheat carrot cake muffins"
+        },
+        {
+          "hash": "65ba7a542dbbafa8cbcbb45a2dac3ed7631a993e9a289175acbbe776e4f45be7",
+          "titulo": "skinny carrot cake with greek yogurt cream cheese frosting"
+        },
+        {
+          "hash": "a27bec0f17fed4e56f67dd6ed97684f418e00ff54907a22d26a7917981c852bc",
+          "titulo": "carrot cake bread"
+        },
+        {
+          "hash": "589a023c4e1ec175605094cfe4bcd69ecec58c4e13b8a02d2f7b8ff9539fd13c",
+          "titulo": "carrot cake log"
+        },
+        {
+          "hash": "c438cf33b50bd3f9ba591a06c0eaae7ea346c944ea414105c570803e3fd85472",
+          "titulo": "carrot cake"
+        },
+        {
+          "hash": "3d1520f2c0fb8daa63729a368fbc02ec3da8c2b550d8f10e5656bd03552fa03e",
+          "titulo": "vegan carrot cake balls"
+        },
+        {
+          "hash": "3a74878df37a0c2bea50c2356611646fe18c9d26d7665d834fde2f67b172f256",
+          "titulo": "cream cheese stuffed carrot cake muffins"
+        },
+        {
+          "hash": "4ce6200325e7eeeeef8677db1040ff982d8bdd4d1e0eb533e5ec34482a4cdab1",
+          "titulo": "chai spiced carrot cake"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "2a165223d5c2cb1a95ce3d7e932b9ddce63e1dc4c0167b19e10b81bc376468af",
+          "titulo": "cantaloupe carrot juice"
+        },
+        {
+          "hash": "be08fa12b4df7b0504e03a5191186d0da061f359ca4ad09499808b7f512937ae",
+          "titulo": "pig pickin' cake"
+        },
+        {
+          "hash": "b8a22ef1fb41000c8c5d69dec1c251b0dd4125b7a549e2aee156ed92df2d61c3",
+          "titulo": "easy coconut cake"
+        },
+        {
+          "hash": "4e3f112074650642531696ea58ac3956a95757b8d33535322da78fae901af6c0",
+          "titulo": "vin salad"
+        },
+        {
+          "hash": "7a974273827476fa4aee069f317efbde5fe389185e718d40a421271383b83317",
+          "titulo": "chocolate and coconut pop cakes"
+        },
+        {
+          "hash": "e9bd7ac365e1fef9769531939332a4d2446b2e4e13a107f474d7afcc17d09323",
+          "titulo": "carrot cake pancakes"
+        },
+        {
+          "hash": "42761b6e10912837f4f6791a44ca8116336427ad2cd1282d2546337e83101b84",
+          "titulo": "carrot cake mango smoothie"
+        }
+      ]
+    },
+    {
+      "id": "r16",
+      "tema": "tipo",
+      "pt": "salada de verão",
+      "en": "refreshing summer salad",
+      "criterio": "Salada fria e leve, sem cozimento como etapa principal; o título ou os ingredientes indicam frescor (frutas, folhas, pepino, tomate).",
+      "candidatos_julgados": 24,
+      "relevantes": [
+        {
+          "hash": "7514af2959b2c1251d8e0aeb04eefd41da68ace800df69534512c5a7f1cb7e41",
+          "titulo": "summer couscous chicken salad"
+        },
+        {
+          "hash": "672093c32424f71cb88d35e615b48c08fcef34b80b04358d2805308d5f94c6d2",
+          "titulo": "mid summer dream salad"
+        },
+        {
+          "hash": "1a253ddf531ce716483650d691019d4b65f340cc96e6f8028753c295cb236186",
+          "titulo": "summer macaroni salad with tomatoes and zucchini"
+        },
+        {
+          "hash": "27b51c0340b6c39f98061037391272013258d21c3593b17801b89a85f7293b93",
+          "titulo": "summer potato salad with apples"
+        },
+        {
+          "hash": "7cbabbb3097ec593bf81ec00e00d796a07aad007ce3ba3c43a4d3f949d707dac",
+          "titulo": "salmon summer salad"
+        },
+        {
+          "hash": "9244b011e79507712acf2f0c1b7ef718caf1b6a61fe276e16f746d4e1b2feab5",
+          "titulo": "spring salad"
+        },
+        {
+          "hash": "8957078ff7c744a340b2d5e7619292170d669e730041d63dd57a9ce493bf9609",
+          "titulo": "summer pasta salad with baby greens"
+        },
+        {
+          "hash": "9589b5494566bc46c34d0c4dd648d79bef21d8692af1dc9c1f14d48439e20c9e",
+          "titulo": "spring roll salad"
+        },
+        {
+          "hash": "d3c490220a509edd42d9df228c3704f333897bc36f3163b213807917d7966dc7",
+          "titulo": "chicken blt salad"
+        },
+        {
+          "hash": "92a96edab8053c2ac6e02380da199a596c9d2b875b9f94cff44d2c38ff94c788",
+          "titulo": "fresh and fabulous salad"
+        },
+        {
+          "hash": "b8896a5d6b9320bfe76c79bc9ed2e555b212fbecb0ce8302c05a452cda3a0901",
+          "titulo": "asian noodle summer salad"
+        },
+        {
+          "hash": "d4627c02475c9f4ef4ef409f79defed0a91ca0662f3e2f09edb6ebea10216195",
+          "titulo": "creamy broccoli salad"
+        },
+        {
+          "hash": "e94af8db6f95c18e691c8e91784dc0fa431b86646cdd8b7602236f52738b25db",
+          "titulo": "sun drenched pasta salad"
+        },
+        {
+          "hash": "699c0e231a3d9513058926149edaeec87b8c4df2a8187450afcf09826f7afc52",
+          "titulo": "chilled lobster salad with sweet summer corn and tomatoes"
+        },
+        {
+          "hash": "e6b9895ce219d68d42dc69be8dad11f19809f0bf73e0eb31df4c793cc5d31de4",
+          "titulo": "fan favorite broccoli salad"
+        },
+        {
+          "hash": "e2379aa3a4ea2c8a503a97da5eaf4e6abf0726ae110d28132387f01c0b45c72d",
+          "titulo": "summer tomatoes, corn, crab and avocado salad"
+        },
+        {
+          "hash": "e036f430d843d8f1fcecbc5eea383afba4e711299438dd4f5b0128956d2baded",
+          "titulo": "summer corn, tomato and avocado salad with creamy buttermilk dijon dressing"
+        },
+        {
+          "hash": "eb6b4a9d6e6b17b20fd7c0c9e5ed66476b682e5b34db86fd51990b870bf5502e",
+          "titulo": "raspberry and watermelon salad"
+        },
+        {
+          "hash": "a5b8c2556566521c9c28fc63f04c50fba8ef1522b6f561b9f02d3d698c8f0d38",
+          "titulo": "watermelon with jicama and arugula salad"
+        },
+        {
+          "hash": "835321b29edd5b5748408914657a6f792d45f99fe8dccf563a355a8dd2c0e7df",
+          "titulo": "chicken and mango salad"
+        },
+        {
+          "hash": "dad40c2b2315745db2adb9bc8340a360980b7e82204f948e2978b58d602f633e",
+          "titulo": "greek pasta salad"
+        },
+        {
+          "hash": "5d47203c2e19f3c37427f39283b25798c8aaeda48919466a06bf9d385ac87011",
+          "titulo": "pear and blue cheese salad"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "0429a5346657376b775f47ae5549767bd3bb343d879ace317b8eaa628fe34203",
+          "titulo": "frozen summer berry cobbler dessert pops"
+        },
+        {
+          "hash": "2dab2890c9803102e576ada883479837948f661b47ecabbbbc050613163c37be",
+          "titulo": "sauteed apple and onion salad"
+        }
+      ]
+    },
+    {
+      "id": "r17",
+      "tema": "tipo",
+      "pt": "lanche saudável da tarde",
+      "en": "healthy afternoon snack",
+      "criterio": "Lanche ou petisco (snack) à base de fruta, legume, aveia, castanha ou iogurte, sem fritura nem açúcar como foco; bebida não conta.",
+      "candidatos_julgados": 34,
+      "relevantes": [
+        {
+          "hash": "06f1807b7c906be8ede6ad43f08f2a8ceb39227da0ad02c02d63ea78dda0f0c7",
+          "titulo": "chewy chocolate chip oatmeal breakfast cookie"
+        },
+        {
+          "hash": "b5e53ebd2a9ae4724a3dfdcdb3c9811d48dfd36716a3166d902af29b2eb86ac7",
+          "titulo": "snack for two"
+        },
+        {
+          "hash": "2540ee14dff9648195d32f263897e8bdc9e706fc9d2b099cba0624e40d8fa998",
+          "titulo": "skinny ambrosia salad"
+        },
+        {
+          "hash": "479e676b3b1707a9ca3bdeda8fc87bfa810d9e43bd9a330ce28d6d2a25be92ee",
+          "titulo": "peanut butter banana quesadilla"
+        },
+        {
+          "hash": "546641aa05c78ed86122df956a38d115d38a8e9e121e85833d70ca7c35d5a251",
+          "titulo": "pb and j lunch box dip"
+        },
+        {
+          "hash": "e2624f474c04c98e6dd63575410832399f183b38f470316673ec6be738cc4cd8",
+          "titulo": "big e . quesadillas"
+        },
+        {
+          "hash": "a150056348d3f65f26f33441afffde8c28d4540fe050601e03f62bc0b48f7b24",
+          "titulo": "healthy apple nachos"
+        },
+        {
+          "hash": "6d54cdff46104a785377d14af9b516044974a47b56ba16d1cc10fb3770c6ca59",
+          "titulo": "breakfast brownie"
+        },
+        {
+          "hash": "e3f4f995793ee85759652f9e97a92d3ee6670d8140d3bf46c5949f40f1ab0630",
+          "titulo": "overnight oats"
+        },
+        {
+          "hash": "cd45e8e59670126a5d53d50579f6504dd35f84e6300c5402373add032731bfe5",
+          "titulo": "healthy egg white breakfast muffins"
+        },
+        {
+          "hash": "764cb64933a9f6c712ccd64553e002a0d306025560f0c9b33488d3c90a9d1a96",
+          "titulo": "healthy garlicy sweet potato fries"
+        },
+        {
+          "hash": "89101842ec6e071e943960349478177079ae8d5f1e16ea804d2a83f2a1714da6",
+          "titulo": "healthy mediterranean 7 layer dip"
+        },
+        {
+          "hash": "96f1bfec9a84b7fab3b87edf7cd73fa6c9d640484fd4c980e0430ce47880969b",
+          "titulo": "donut shaped apple snacks"
+        },
+        {
+          "hash": "f38e707349be35df622b2d425cacf27627f8d9a614d9f90a298ae87489ffaa1b",
+          "titulo": "healthy banana nut cookies"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "cf12cc771419e4f8ad14242ec7ed26b0ea8ad7d673758b45d98f029a1cecd882",
+          "titulo": "morning pick me up smoothie"
+        },
+        {
+          "hash": "7bb7222479aa33e7fb51ee28bf53032548cf2ae3576aa9a5f84ab660010096a6",
+          "titulo": "forget me not breakfast sandwich"
+        },
+        {
+          "hash": "cd9e2af98ea58b1d95b1bccf163dd158f0882997cfa2948004c87226e6c0ce8a",
+          "titulo": "pb and j smoothies"
+        },
+        {
+          "hash": "0f87d67b2ca2b0d985fd221e484a530b11f6c0c1d2eeffceba24f76ff7b6aead",
+          "titulo": "new york classic breakfast chip"
+        },
+        {
+          "hash": "d1b1d38dcbb584cb59626b609406e3d2fe0dc1f3d645333da0e1825ada752062",
+          "titulo": "yo crunch"
+        },
+        {
+          "hash": "3bb01d5872d45873c6d7c30ac30ebf36ce4a46ae719808e08104261c3948e4a2",
+          "titulo": "healthy pumpkin oatmeal shake"
+        },
+        {
+          "hash": "a7a5cb220b61de75b3f4918b14ce9160861672a05794db51fc9e2642c92239ea",
+          "titulo": "healthy orange chicken"
+        },
+        {
+          "hash": "2ceae0804f20c9dc97e48da18dc54e5f36a78df14cb16101364b5cb4695a5111",
+          "titulo": "ham pizza snacks"
+        },
+        {
+          "hash": "3d15e5f7915b9d88af49ae9888fe5601c58828ab0afdaf895781b59caa3ddb7c",
+          "titulo": "farinata a savory healthy italian pancake"
+        },
+        {
+          "hash": "5b4bd023782b903a0c0389d8918d4a1a079ce674aca6189aa980a205099d9564",
+          "titulo": "sweet and spicy snack mix"
+        },
+        {
+          "hash": "b8b9211c7dbeeb08faeb686ab3a286de664b4a5c7287e02236960f6e4ea0856b",
+          "titulo": "buffalo chicken wings with blue cheese dressing bhg healthy"
+        },
+        {
+          "hash": "f324ddce09308755e084c904059993f1e8c95395eb0f840a3c70ddcd5b5fb181",
+          "titulo": "hearty but healthy turkey chili"
+        },
+        {
+          "hash": "d992f4b1b6c9777b878c49b953645912c30a55f2da3198d62e043818f6b461d5",
+          "titulo": "healthy salmon and veggie sheet pan dinner"
+        },
+        {
+          "hash": "d735a486399c58b338c34452cbcb0995e4128d7b03ae825a2cdeefd8c08af8a1",
+          "titulo": "healthy no churn fruit sorbet"
+        },
+        {
+          "hash": "5f69c4f3a2fda43392784033328dd22fb3909176ec902e5f8d73f1855970625c",
+          "titulo": "healthy coconut macaroons"
+        },
+        {
+          "hash": "dfd94898a21a18fe7cd8e6128a02a1d376b9def13b9eea887bc26e8ddbd4c378",
+          "titulo": "healthy breakfast casserole with sausage"
+        },
+        {
+          "hash": "061b74a7bec4d3df2ca9825132cfe52f0cca6f01102022e362d677a604fc999b",
+          "titulo": "healthy mexican veggie tacos with spicy kidney beans"
+        },
+        {
+          "hash": "c25c5c4d1148cd805fc9db8eec32ce14e2e3ba20bea194186f2fcad8d611b0b3",
+          "titulo": "avena healthy oatmeal shake"
+        },
+        {
+          "hash": "6b63101b76917d42f490fa70d9207273704a694549cd132b9966ebf62ff65f10",
+          "titulo": "sweet 'n nutty snack chips"
+        },
+        {
+          "hash": "cd83e2497e25cd4e14aa1e058828f22181bb71f4db572795b73e491ab465fd39",
+          "titulo": "pizza cup snacks"
+        }
+      ]
+    },
+    {
+      "id": "r18",
+      "tema": "tipo",
+      "pt": "panqueca fofinha",
+      "en": "fluffy pancakes",
+      "criterio": "Receita de panqueca doce de café da manhã (pancake) ou crepe americano; panquecas salgadas de outras cozinhas não contam.",
+      "candidatos_julgados": 27,
+      "relevantes": [
+        {
+          "hash": "390fc5eb41ca7c224a68ecb6c5b4f3d62825387181998c24083d062e3ece634b",
+          "titulo": "best breakfast pancakes"
+        },
+        {
+          "hash": "27fca44cb093e90cc51ce21ddc735b5ae96c38d6af11b126c7b4b82a40416bca",
+          "titulo": "raspberries pancakes"
+        },
+        {
+          "hash": "3bcea000ab90d82337e0b37d6a12c0a27330b8019bb7e23855b4f8597765d118",
+          "titulo": "pancake"
+        },
+        {
+          "hash": "e3c0b858a99c1828770bbcc2817897031ed4424defe49e24b8ed26058ce628c7",
+          "titulo": "yogurt sheet pan pancakes with berries"
+        },
+        {
+          "hash": "cae6e62aad9b2a4b6a01e094a17e9c5e60cdac487d03c5fcf907ac74ab1de192",
+          "titulo": "low fat but delicious applesauce pancakes"
+        },
+        {
+          "hash": "2a4492e0d39d2bb9e437b75ca6b2a6131e6621c4b7da12a8e50c05eae7953a15",
+          "titulo": "rosa parks' featherlite peanut butter pancakes"
+        },
+        {
+          "hash": "02904b06cd585b5e9841d99451d6f32af34ce9c9b7ce5659e40f79793970a945",
+          "titulo": "pancakes with poppy seeds"
+        },
+        {
+          "hash": "56c65c62a9430c272be25943840091350ab45e6abb3301ff0e93372ee4c98f2b",
+          "titulo": "french vanilla puff pancakes"
+        },
+        {
+          "hash": "c272a5a36457fcb972c5d7c669215fd87b07cdafaed04396bfc1aacb883cf1c8",
+          "titulo": "eggnog pancakes"
+        },
+        {
+          "hash": "0e072ec8472fab56716891ed6844540e08256b57d3257e06dcfca0b8145c6edb",
+          "titulo": "pancakes with blueberries and applesauce"
+        },
+        {
+          "hash": "f6f968ad33937785854d0fb989b361104a78575261e773cf768c38c712b7a97f",
+          "titulo": "fluffy gluten free vegan pancakes"
+        },
+        {
+          "hash": "87da589d203cb05a88e328bde299335f5715915f938f1dc040e8dfa980e5474a",
+          "titulo": "mini dutch boy pancakes"
+        },
+        {
+          "hash": "4ccaead6ea727e394e4777f6ff77295383215e20135ee3339b59b402be71fcf6",
+          "titulo": "pbandj mini pancakes"
+        },
+        {
+          "hash": "ed6182021130d0349a350c40f0b0199d0b4698c3a6fd321e155843470f33dac8",
+          "titulo": "ree's lemon blueberry pancakes"
+        },
+        {
+          "hash": "19e700e869c3689c017eb50d901ad414ff7355fdfc71c34cd2a43c64f4856246",
+          "titulo": "persian inspired banana pancakes gluten free"
+        },
+        {
+          "hash": "446a6c21dcd13a42b576a45f818ce98cd9b856c0d75ec4be4f7fb3a42d610521",
+          "titulo": "orange buttermilk pancakes"
+        },
+        {
+          "hash": "495af355de6d2041ab7d81613778aaecfe83b926a6108fe4967d25415a725d2b",
+          "titulo": "two step pancakes"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "eabf4a354f6af1da0bbe6b14fa6b68f686e4468ba145a9a63c3982e7edfcb011",
+          "titulo": "fluffy scrambled egg and ham sandwiches"
+        },
+        {
+          "hash": "359c127cf8d90f4b1e245ee796c878c982c5eee252f7c2d47979529df027f35e",
+          "titulo": "how to make fluffy moist scrambled eggs"
+        },
+        {
+          "hash": "05945aa16bfa92934e18170fb8901764cd6b87ff8e7da48a512d3102ac4a4a6e",
+          "titulo": "grab n go pancake muffins"
+        },
+        {
+          "hash": "c90ff48f478f64e9732df584d1d5efe0165c1b1505ba0ac33b8a2f4a939cee58",
+          "titulo": "family style sheet pan egg in a hole"
+        },
+        {
+          "hash": "eb60b189050115bd27d40f623035e83452499491296e8a649c02eda3f4853590",
+          "titulo": "any typical triffle"
+        },
+        {
+          "hash": "9faf4898f82202307d3c2e404ba0ff888db6ca5c0b51a731c43a2911dd964d02",
+          "titulo": "pancake 'n sausage breakfast muffins"
+        },
+        {
+          "hash": "3d15e5f7915b9d88af49ae9888fe5601c58828ab0afdaf895781b59caa3ddb7c",
+          "titulo": "farinata a savory healthy italian pancake"
+        },
+        {
+          "hash": "36d14cede5a47397b19d493108e0b264f2dd2ecac69a39e7604130919ef3dcca",
+          "titulo": "savory appetizer pancakes with garlic sour cream"
+        },
+        {
+          "hash": "1b082b185449e8a393c5cf0a28970dfea1b661669f19d33cebe9bc3532652fd7",
+          "titulo": "korean kimchi scallion pancakes"
+        },
+        {
+          "hash": "effca4d67fd06ed0f677858f323cf9904cd49695998b54549aa705104a8a2a99",
+          "titulo": "mashed potato pancakes"
+        }
+      ]
+    },
+    {
+      "id": "r19",
+      "tema": "restricao",
+      "pt": "massa sem carne",
+      "en": "pasta without meat",
+      "criterio": "Prato de massa sem nenhuma carne, peixe, frutos do mar, embutido ou caldo de carne nos ingredientes (queijo e ovo podem).",
+      "candidatos_julgados": 32,
+      "relevantes": [
+        {
+          "hash": "277dbf9bab183742d3fed5a2fefb4ffffa0780752c1c47f7c7fef20c8f89b456",
+          "titulo": "easy one pot pasta"
+        },
+        {
+          "hash": "15f9317414942fe7eb7d84f15934d62f262e3eb7b5861ebadc4cfc3158c672bb",
+          "titulo": "broccoli pesto pasta"
+        },
+        {
+          "hash": "bed856d4b85edb2913fa220f7c4efec51ae357260ef5e248d53c03667cb86dee",
+          "titulo": "pasta primavera with fresh basil egg pasta"
+        },
+        {
+          "hash": "4dcc53ac94b839c9c4482582c5baeba3652aec484bc94370ac4d22fdffc607a1",
+          "titulo": "vegetable bow tie pasta"
+        },
+        {
+          "hash": "ec6b9db3d091ae5997af87161ee063d15dec7c24832502eca402c6c4e4d1ae1f",
+          "titulo": "super easy pasta bake"
+        },
+        {
+          "hash": "23be750ef17a71976ff5eceade3b6eb2766cc360e84645c878b1646839c95544",
+          "titulo": "pasta with fresh tomatoes and basil"
+        },
+        {
+          "hash": "8a8c6c34700733852353f972ef7a4bdf587c36405c83ee2dc0df08b5fddfe5ba",
+          "titulo": "bow tie pasta with tomato basil alfredo sauce"
+        },
+        {
+          "hash": "ed12fe5e90ebe00cb46743d877e78e11fa408add1bdfe63be9c9e08a1ddd9d69",
+          "titulo": "italy meets india, pasta with vegetables and curry"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "e821442c25d9d8acd32cf94c0c570bab02fa26cf25c08efb22552b056aa1b9fb",
+          "titulo": "spaghetti with italian chicken"
+        },
+        {
+          "hash": "e24f08dd3900274533ffaf4b9ef3200e2630e35376ff2616bc9dd17400c5debf",
+          "titulo": "pasta with italian chicken sausage, escarole and beans"
+        },
+        {
+          "hash": "c1a63453bbf80bc7f1c450341f8b99cc195c0a2163a9be7f44749c98c7b10ccd",
+          "titulo": "meaty pasta ratatouille"
+        },
+        {
+          "hash": "ec026fccecbcfc238f60edbfee9196ae963f60414dc96d638932717654de274d",
+          "titulo": "mama's best ever spaghetti and meatballs"
+        },
+        {
+          "hash": "776c59c09de2b902cd481160a3a8c5ffe7cee7292e14757f24cc642eb09edfc2",
+          "titulo": "not your mama's spaghetti"
+        },
+        {
+          "hash": "360f5a7da5981ddcc215a058cf6c251e11ca05574c698b82f6c95812149b2575",
+          "titulo": "spaghetti with sauteed chicken and grape tomatoes"
+        },
+        {
+          "hash": "7967d62c7e2a5407fe4cb1a00199dbebfcf1802b4d01a54a5aa4ea26d43da86f",
+          "titulo": "quick string cheese spaghetti and meatballs"
+        },
+        {
+          "hash": "48a68453a573f3ab21a209ac0b6877345a1bf5ca9280ed7f0c3f47d4aeeb649e",
+          "titulo": "pasta with ground beef"
+        },
+        {
+          "hash": "3bf4638418ba35f9540fbb2115dfbd74af2a72db3db40987d6bb400acbd115fa",
+          "titulo": "baked pasta with sausage and spinach"
+        },
+        {
+          "hash": "43cb8c329b1e7ebd2837427f0afc88ead16acc2338eec25fd69051ccd3f53957",
+          "titulo": "bow tie pasta with sausage, peppers and mushrooms"
+        },
+        {
+          "hash": "f3070ac293afe574872ebd1df1dd649a409d8715beebdb5202a7b632b4e87924",
+          "titulo": "skillet pasta and beef dinner"
+        },
+        {
+          "hash": "820514431e434d99074ca7291982d905c7d5f664e3b7bd4070c910fdf739f1b0",
+          "titulo": "cheesy pasta with chicken and mushrooms"
+        },
+        {
+          "hash": "8330249d3a5ca5053a036f0998f8b4be02aa35870bcbf1b934c7ce0e02986990",
+          "titulo": "pasta with cauliflower"
+        },
+        {
+          "hash": "61fe94e196964c5b3f06ed7967b962b08604501497ead9657f95b6daad3e366c",
+          "titulo": "pasta fagioli pasta and beans"
+        },
+        {
+          "hash": "e09a3877fa6a7ed82fdaa6635388f8c17e5db3f75f932c3b9cb99ffcbfe18b36",
+          "titulo": "bow tie pasta with savory lentil sauce"
+        },
+        {
+          "hash": "b4b614eb170a7067fc44ba4ce51311acc7685027d3cf877d660c093b0da5055d",
+          "titulo": "bow tie pasta"
+        },
+        {
+          "hash": "dbd2839eb995d68b8c70a3959b65e8e50aa6fe32e4207cbabadcdb63226aa22a",
+          "titulo": "mac 'n cheddarwurst smoked sausage pasta"
+        },
+        {
+          "hash": "63b2fa41fdf6222176b3ab50243cf5330802add2a0e2cbb21f5f43be29cc0f46",
+          "titulo": "pig skin pasta with pork sausage, clams and crab"
+        },
+        {
+          "hash": "a21e017dce4e7e6e69090ed707fd47bce7f89ac90bdf7a0e1e10bc12fccdb751",
+          "titulo": "steak and vegetable kabobs with cheddar pasta"
+        },
+        {
+          "hash": "8e42b4dd2121c5ba0cf51cf9b1266d18d8849476be0043d3dccd7a7b6dc9830e",
+          "titulo": "mediterranean pasta salad"
+        },
+        {
+          "hash": "c2065044c785df4c0ea223ff005d1542a768e9c06d8ccefed0f3405d5c1c57bc",
+          "titulo": "easy mediterranean pasta salad"
+        },
+        {
+          "hash": "ced9a5df2059ac388539660edea103662acace8513008ee75dba9cae448b0a28",
+          "titulo": "bow tie pasta with italian turkey sausage"
+        },
+        {
+          "hash": "d3d45fc3058615afba9cc7b2713a4998378854f764704ce1d35b4c1fd3f5a0b7",
+          "titulo": "italian pasta salad"
+        },
+        {
+          "hash": "4d921737f0ac9fef9f6b5bbcff0d621a06c83530c916d8b0a54936e81efe146b",
+          "titulo": "bow tie pasta with braised pork white wine and bacon"
+        }
+      ]
+    },
+    {
+      "id": "r20",
+      "tema": "restricao",
+      "pt": "sobremesa vegana",
+      "en": "vegan dessert",
+      "criterio": "Sobremesa (bolo, biscoito, pudim, torta) sem leite, manteiga, creme, queijo, iogurte, ovo, mel ou gelatina nos ingredientes; vale o declarado vegano no título e substituto vegetal do leite.",
+      "candidatos_julgados": 30,
+      "relevantes": [
+        {
+          "hash": "eadd2e170e723e00c3954df1b4246de61645d25c25b7c5a601bcbe4912d08391",
+          "titulo": "straight up bananas' raw vegan cheesecake"
+        },
+        {
+          "hash": "98707dfa1718577456b99d13775919c40effc57ad7490cb7a9122e29a278b670",
+          "titulo": "vegan carrot cake"
+        },
+        {
+          "hash": "aa964c89bab3ed77177e24fcd8d1422d79f6a1e77733fc2b05d82486da73feb0",
+          "titulo": "vegan bread pudding"
+        },
+        {
+          "hash": "6aa938aae9fe9ac3d401e5a902e018112e0a632b5a29f7c2eb3b94150b02049c",
+          "titulo": "vegan chocolate chip cookies"
+        },
+        {
+          "hash": "cc9aa2d52c1f01f4d4cff92e67d5af4324aef5d3f8d326c07df94ec1d18c7dc1",
+          "titulo": "vegan pumpkin muffins"
+        },
+        {
+          "hash": "098c5bbe79686c7925e830e0a51092b227c57a7b6e6bbc08e427368304eb6df3",
+          "titulo": "perfect soft and chewy vegan sugar cookies"
+        },
+        {
+          "hash": "163f02492cb628bdc5c46e9e880e03d8238c7e139ac0536c0eb76528d46e12d5",
+          "titulo": "vegan oatmeal raisin cookies"
+        },
+        {
+          "hash": "6e37a1d74045afb6bdbe355b54d42533f5a4f5aa6e999506b122fd46a2bb9a88",
+          "titulo": "baked apple roses vegan"
+        },
+        {
+          "hash": "99750f554805dc98b9e9f161808eb354b00dc4cdf423e4cc44d37d97da97905c",
+          "titulo": "vegan banana bread"
+        },
+        {
+          "hash": "6d7ce4d889aceb0a55d560bdf593f8d4eee3e81608d66eaf2df080d9708b74b8",
+          "titulo": "vegan chocolate avocado \"milkshakes\""
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "44b3d333162a130d25a0c342f71f35f251846dbce5eef4f638aa5ededa675685",
+          "titulo": "vegan sweet potato casserole with pecan crumble"
+        },
+        {
+          "hash": "475b03adccf47c911671e940318feb612881dfc9e1a89a6766ccb856b2549d27",
+          "titulo": "vegetarian shepherd's pie"
+        },
+        {
+          "hash": "3d1520f2c0fb8daa63729a368fbc02ec3da8c2b550d8f10e5656bd03552fa03e",
+          "titulo": "vegan carrot cake balls"
+        },
+        {
+          "hash": "bc8f1fe73a99197a4b1d6ee0b202d065c9e3cbe4a58858cb9b7ef019f2464e04",
+          "titulo": "vegan mashed potatoes with roasted garlic"
+        },
+        {
+          "hash": "bcdadb4e5ea3729598529d114a4e0205bf9a7648ac7671227c6fdc7cdb09ff26",
+          "titulo": "vegan tofu with mushrooms and choy sum"
+        },
+        {
+          "hash": "fe58d3834c722c745eb889c4fefa47953088d3dfdc6edcec16e3b4aadebe23b2",
+          "titulo": "pressure cooker vegan chili"
+        },
+        {
+          "hash": "cddf85ae3f0c45ab22d625df9211c66f008fb4321d5a859a617ff384e81e4ca8",
+          "titulo": "creamy vegan corn casserole"
+        },
+        {
+          "hash": "6a01e6ba967980cc060ca03741a6c7bcdfd30c5151d3590d26ac53ff40067c98",
+          "titulo": "garlicky vegan collard greens"
+        },
+        {
+          "hash": "e080631ff66fbc51ea51b7fd6d11e5e44962a40f7a4b7f866b9b60f935eee78c",
+          "titulo": "vegan baked ziti"
+        },
+        {
+          "hash": "bd625f2e0bbe41946d97629fa54d5e69bade32ced5511ba933042a78ae65c2a1",
+          "titulo": "easy vegan mac and \"cheese\""
+        },
+        {
+          "hash": "119af0fbdeb62777965b2b5d812588158042f0e3a9bb83da8c166e7cd20ed317",
+          "titulo": "mint cookies and cream dessert crepes"
+        },
+        {
+          "hash": "4934c2f098ab1aa8eea9d750adbb2bdff5f419b84f3bfe5d663c5410b023e24e",
+          "titulo": "vegan chickpea \"meatloaf\""
+        },
+        {
+          "hash": "3ef9d10d640431cbc03e3a0e6565acd77e5dd54fb5906dca0706c02feab57a78",
+          "titulo": "indian lentil meatballs vegan"
+        },
+        {
+          "hash": "f6f968ad33937785854d0fb989b361104a78575261e773cf768c38c712b7a97f",
+          "titulo": "fluffy gluten free vegan pancakes"
+        },
+        {
+          "hash": "686f24e3e75ce48b518539e4ec9af423eefc71736497f19f987e264d0e506f2e",
+          "titulo": "vegan spinach lasagna"
+        },
+        {
+          "hash": "0429a5346657376b775f47ae5549767bd3bb343d879ace317b8eaa628fe34203",
+          "titulo": "frozen summer berry cobbler dessert pops"
+        },
+        {
+          "hash": "63b39d092ab76dd2cda7245d135244f327c5b1b5a26d9eda44be32c9640be9d6",
+          "titulo": "mint chocolate dessert soup"
+        },
+        {
+          "hash": "08ca382252b21d413bff42346f55cc70ab4160b78fa1558387979aa48b83d024",
+          "titulo": "hot fudge dessert nachos"
+        },
+        {
+          "hash": "d9330182b1406d3fb91360631b6bed221d6d832fe4f12b657f20cefb72e223c3",
+          "titulo": "banana apricot dessert crepes"
+        },
+        {
+          "hash": "68cf319c2985a6fbbd2f4e00e7a40856739c8195de83f232fbf2277533da1020",
+          "titulo": "coconut dessert soup with sweet potatoes bo bo cha cha"
+        }
+      ]
+    },
+    {
+      "id": "r21",
+      "tema": "restricao",
+      "pt": "jantar sem glúten",
+      "en": "gluten free dinner",
+      "criterio": "Prato principal sem trigo, farinha de trigo, pão ou massa de trigo nos ingredientes; vale o que é declarado sem glúten no título (macarrão sem glúten). Sobremesa e café da manhã não contam.",
+      "candidatos_julgados": 34,
+      "relevantes": [
+        {
+          "hash": "c2d2d31965bec333242ac88ad85327641a97f44ec7d23402c67b304cb3624224",
+          "titulo": "cheesy gluten free chicken and rice casserole"
+        },
+        {
+          "hash": "5e33c233a7493227e60413269c1b0fad28097ec5dd7e743362cd59fcc3501162",
+          "titulo": "gluten free turkey meatballs"
+        },
+        {
+          "hash": "615de33191d2a36039e7cde9ebc218d22b748cdf7d97d7acd0cbc0464a602547",
+          "titulo": "gluten free chicken schnitzel"
+        },
+        {
+          "hash": "e0a07b1f8de3a85af73cbe0e37b7f8a02683abff0817cb031306c1879fc800c8",
+          "titulo": "creamy gluten free corn, chicken, and rice casserole"
+        },
+        {
+          "hash": "b894d490e7519997d201dc1f0299a170b7e6f7cf4148e91b365cf0568dab02b1",
+          "titulo": "asian pasta salad"
+        },
+        {
+          "hash": "c7ba4999498eed208c1db65c9a8060464b14eb1c68a40207637650dc0c427a48",
+          "titulo": "gluten free dairy free pizza"
+        },
+        {
+          "hash": "8f6ef6eef88dcb1aeee774dbb6161fa1ecaa111aa6e7a3102ba23ad15e475c59",
+          "titulo": "easy gluten free mac and cheese"
+        },
+        {
+          "hash": "54cede17af5c92104c3354651fdb657f257ac5ad2c198a2b09752ddd82f7e2b4",
+          "titulo": "gluten free spring rolls"
+        },
+        {
+          "hash": "65a48b9548cacc006731d6b265ca47cb6bb77c3380c5d9fa47f62011e0c6e676",
+          "titulo": "easy gluten free beef lasagna"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "9b43c3cec97f6d6f8de7ffc4eaa5192532cba6ecd70128425b0595ae83398417",
+          "titulo": "gluten free matzo balls potato knaidelach"
+        },
+        {
+          "hash": "7c969a8c1ed8d60e510dc011ade74da6a95cdbe5069aacf14375d1974f74b45b",
+          "titulo": "baked oatmeal with blueberries and bananas"
+        },
+        {
+          "hash": "1e618677890018666fc8ac88271f6fc92323a4307de93af88557d6e223b088ea",
+          "titulo": "maple toasted muesli"
+        },
+        {
+          "hash": "378a466834ee332a6223cff0b65e2010f17ec83349386e0f2aa660ada005e4a4",
+          "titulo": "beef, tomato and acini di pepe soup instant pot, slow cooker stove top"
+        },
+        {
+          "hash": "3ba9fbafba88f07e0ba71843053b2d32401be9df49aa7d0aa3a2ac5438e042ef",
+          "titulo": "gluten free bread pudding"
+        },
+        {
+          "hash": "edd060062db55535fa217b2d3a7d7d374109c9593e7d53b0a520728b5faec677",
+          "titulo": "gluten free garlic toast"
+        },
+        {
+          "hash": "95e463ca734afadab42436dd2a1d9162863eb27f2cb84c60745bf6a918b3b344",
+          "titulo": "cuban sandwich quesadilla"
+        },
+        {
+          "hash": "56e58de8cd51ed111a4058b28664f1023e491c8c446910714e2533f3dfdbb2fe",
+          "titulo": "gluten free baked french toast casserole"
+        },
+        {
+          "hash": "849d77a07dc857e85e4c19a553f64233fa29f6f2fed959cbedf3592081338ca3",
+          "titulo": "tomato soup with grilled cheese crouton bites"
+        },
+        {
+          "hash": "6bbc5c716027c9ce91662d917a45dcb33b41345c073bc95e66416534fa348a11",
+          "titulo": "zesty broccoli cheddar rice"
+        },
+        {
+          "hash": "1e435c82cecb5c1f4781d580da49b36f5dd3268c5cb46093aeb14f38afdf4453",
+          "titulo": "gluten free, dairy free, egg free pumpkin pie"
+        },
+        {
+          "hash": "cf79adc51fbe59761eff1f0591e0cf87b8ef25f2b1336e3cd4b14e41cede3354",
+          "titulo": "gluten free, dairy free, blueberry oatmeal muffins"
+        },
+        {
+          "hash": "6a68f42ae16831e3c2bbe7ef2a8b73dfeb14982ffb22631e4c4068d2924d9ec7",
+          "titulo": "gluten free apple crumb cake"
+        },
+        {
+          "hash": "c667333cabdb026ae8851e599514f3beb9c64c3b7a7e1cd4c716d1a45a7d212c",
+          "titulo": "baking gluten free"
+        },
+        {
+          "hash": "ae365118268945d3748bb833be5fcdd1e8ec5763bdaa1f83f567ae670c5a987e",
+          "titulo": "vanilla cupcakes gluten and dairy free"
+        },
+        {
+          "hash": "135049b051810ab9d2d36da4586dc49a5cd7220861d11095d741f6882976f592",
+          "titulo": "gluten free coffee cake"
+        },
+        {
+          "hash": "26edb11f0c6e866dc732cec3dcbdf9a6b8424391fd56df50baaf747cf6c6acfc",
+          "titulo": "gluten free pancakes"
+        },
+        {
+          "hash": "eabd4e5d6daf0d83a60070381e836d0d211f6a2ab8dedc5bbf1808f248b0df14",
+          "titulo": "gluten free s'mores tartlets"
+        },
+        {
+          "hash": "d5b66f957e19d96687454f46ef429c606385efaa23efde1ec286a8828ac5e7ba",
+          "titulo": "gluten free nut free sunbutter chocolate globs"
+        },
+        {
+          "hash": "8cb41f198d00e3aacc60588f3777ffd63db2a1d7e8cf20d669bdcbb897f05e15",
+          "titulo": "refined sugar free gluten free sweet potato casserole"
+        },
+        {
+          "hash": "6bda697c6046e2838aeffa64a5790229c009065658dbdc565bdb2c3da2930c4a",
+          "titulo": "gluten free oatmeal raisin cookies"
+        },
+        {
+          "hash": "f6f968ad33937785854d0fb989b361104a78575261e773cf768c38c712b7a97f",
+          "titulo": "fluffy gluten free vegan pancakes"
+        },
+        {
+          "hash": "589d04d9151cdc24698635c98485aa9d52f31bcd3630286d8a4b977eb2a3bc87",
+          "titulo": "gluten free chocolate cake"
+        },
+        {
+          "hash": "c1543489ed874bbfb5a58588cce0a6607529fbd947df5102045bfbe90e9cc7d0",
+          "titulo": "gluten free keto thanksgiving bread stuffing"
+        },
+        {
+          "hash": "1def9eb6e5f8f2c7151aa497198814e0fa2530a994f20865905723a7aafeea8c",
+          "titulo": "all you can eat gluten free apple cake"
+        }
+      ]
+    },
+    {
+      "id": "r22",
+      "tema": "restricao",
+      "pt": "receita sem leite",
+      "en": "dairy free dish",
+      "criterio": "Qualquer prato ou sobremesa sem leite, queijo, manteiga, creme, iogurte ou soro nos ingredientes; vale o declarado como sem laticínios no título.",
+      "candidatos_julgados": 27,
+      "relevantes": [
+        {
+          "hash": "e52dab9db9c082ebe4444eb3abe482872ac03dd4a3edb502b25cce5c01fb7124",
+          "titulo": "grown up grilled cheese"
+        },
+        {
+          "hash": "bfcfc0f0b62321b80fa3c3563dd69ae0b18065d3135fef31be2bfb02af885790",
+          "titulo": "dairy free mac n cheeze"
+        },
+        {
+          "hash": "c7ba4999498eed208c1db65c9a8060464b14eb1c68a40207637650dc0c427a48",
+          "titulo": "gluten free dairy free pizza"
+        },
+        {
+          "hash": "c87fdc5e73eca55269eea0076cb549e9a2963ff6d5900d77793f09b89153782c",
+          "titulo": "deep dish chocolate chip cookie pie"
+        },
+        {
+          "hash": "1e435c82cecb5c1f4781d580da49b36f5dd3268c5cb46093aeb14f38afdf4453",
+          "titulo": "gluten free, dairy free, egg free pumpkin pie"
+        },
+        {
+          "hash": "cf79adc51fbe59761eff1f0591e0cf87b8ef25f2b1336e3cd4b14e41cede3354",
+          "titulo": "gluten free, dairy free, blueberry oatmeal muffins"
+        },
+        {
+          "hash": "ae365118268945d3748bb833be5fcdd1e8ec5763bdaa1f83f567ae670c5a987e",
+          "titulo": "vanilla cupcakes gluten and dairy free"
+        },
+        {
+          "hash": "baa89c13dc4dc6d5561edef78fbd7f864a31e8291b1d8afe853976edba29e4cb",
+          "titulo": "dairy free rice krispies treat top 8 free, too"
+        },
+        {
+          "hash": "32680e948cf8132a021b9e34353b845108b0868b82c894f44136b279df30676b",
+          "titulo": "boston cream pie cupcakes gf, df, egg, soy, peanut/tree nut free, top 8 free, vegan"
+        },
+        {
+          "hash": "2caad6e7b8eeaf63ec9aa515c3d0e5851e556888cc0ce494d5d4c053288315ab",
+          "titulo": "sugar cookie bars with \"buttercream\" frosting gf, df, egg, soy, peanut/tree nut free, top 8 free, vegan"
+        },
+        {
+          "hash": "a7fc1c4f07b5be9abe90925d00fb4ffbb9aa79f1fc0f719a9b57d6e04bd4c26a",
+          "titulo": "dairy free herb stuffed mushrooms"
+        },
+        {
+          "hash": "d5b66f957e19d96687454f46ef429c606385efaa23efde1ec286a8828ac5e7ba",
+          "titulo": "gluten free nut free sunbutter chocolate globs"
+        },
+        {
+          "hash": "dc2581aeacd973d0462c7718199e6f029b52ff590cdf001ac028c36d18e0e927",
+          "titulo": "dairy free saffron scalloped potatoes"
+        },
+        {
+          "hash": "0fb1df6a5f29624958b7926e0a50375b1615da2b5a6a8595cad4775cf015b2ab",
+          "titulo": "dairy free hamantaschen"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "68f55372494fc53107a446e61a68caf3eb7aaa18074fe76c595200db80cd352b",
+          "titulo": "non dairy ricotta"
+        },
+        {
+          "hash": "d551435c440a38d5e392fb7e3011e160860082997541f56f444a274d3278505b",
+          "titulo": "so easy slow cooker macaroni and cheese"
+        },
+        {
+          "hash": "8f4da10761b109afc89cffbdfe1917a7f7c084e71aa54d807d5a165ce1a8384d",
+          "titulo": "biscuits dairy or dairy free"
+        },
+        {
+          "hash": "44a55dcb532e6aba105153c39456535fba40f6bc1b765bb99d171690bdadd85a",
+          "titulo": "slow cooker velveeta macaroni and cheese"
+        },
+        {
+          "hash": "f9eb20724df8f3b274ade0e7a5d7702a869040702797b2fd93e8812d52ede281",
+          "titulo": "buffalo chicken dip"
+        },
+        {
+          "hash": "7180ca7a97cd3b2dd324db4bba335982fcce8fab4c6afc9f5170f2d9967db4b7",
+          "titulo": "mexican \"unfried\" ice cream"
+        },
+        {
+          "hash": "c2d2d31965bec333242ac88ad85327641a97f44ec7d23402c67b304cb3624224",
+          "titulo": "cheesy gluten free chicken and rice casserole"
+        },
+        {
+          "hash": "5ed8b84fadf95d33e5c6e86ee355be988eed42d6320e50718e7021283e3d1af7",
+          "titulo": "pumpkin mac and cheese with roasted veggies"
+        },
+        {
+          "hash": "e0a07b1f8de3a85af73cbe0e37b7f8a02683abff0817cb031306c1879fc800c8",
+          "titulo": "creamy gluten free corn, chicken, and rice casserole"
+        },
+        {
+          "hash": "19932cea5eaba7ce070ccdf0610057701de2fe8e88ecb368eb22c97b6702f335",
+          "titulo": "easy egg and cheese casserole"
+        },
+        {
+          "hash": "5ee3cfd0cd7dfdc0e54c8d16d276192056a9ca50efd2478ffcad69a9083465f0",
+          "titulo": "kinder way bowl"
+        },
+        {
+          "hash": "6a68f42ae16831e3c2bbe7ef2a8b73dfeb14982ffb22631e4c4068d2924d9ec7",
+          "titulo": "gluten free apple crumb cake"
+        },
+        {
+          "hash": "8cb41f198d00e3aacc60588f3777ffd63db2a1d7e8cf20d669bdcbb897f05e15",
+          "titulo": "refined sugar free gluten free sweet potato casserole"
+        }
+      ]
+    },
+    {
+      "id": "r23",
+      "tema": "intencao",
+      "pt": "algo para esquentar num dia frio",
+      "en": "something to warm me up on a cold day",
+      "criterio": "Sopa, ensopado, guisado, chili ou bebida quente; algo servido quente e reconfortante.",
+      "candidatos_julgados": 31,
+      "relevantes": [
+        {
+          "hash": "749b30053d140b998c061f2008c506afb54bb4b69e0817836bcf86858157a49e",
+          "titulo": "winter warm up soup"
+        },
+        {
+          "hash": "116ef6fe805bcbd656705076dbc32f22520dfd5b4caacf312a88df0a23582343",
+          "titulo": "spiced chamomile hot toddy"
+        },
+        {
+          "hash": "4bc61dbf8d53a2ad8e9a403834534f041b6bc227519f41ddd138ec178057f3c4",
+          "titulo": "chicken soup with matzo balls"
+        },
+        {
+          "hash": "a3e501793b4aa30a04bb8d1a445abf63fc09a354552f7d41e6369e233cf14c2e",
+          "titulo": "chai tea latte"
+        },
+        {
+          "hash": "5b91c487885267b9ae375df6f01e02671dc6c2bdc2ab50c747f5ba41063ce494",
+          "titulo": "hot 'n spicy chocolate tea"
+        },
+        {
+          "hash": "c8c9c83dee0345f4feb41949d9d4bfa855d84de13e0aa25b5bae87f7de95f134",
+          "titulo": "hot toddies"
+        },
+        {
+          "hash": "efff595ba75df633b07b648cc3a0d3250724d8d8ad1f6dbc4b8a613fb3f151f4",
+          "titulo": "soothing tea latte"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "cf12cc771419e4f8ad14242ec7ed26b0ea8ad7d673758b45d98f029a1cecd882",
+          "titulo": "morning pick me up smoothie"
+        },
+        {
+          "hash": "fd1109a0fdb695a6f182a9e9ad17e4e5b2c68b4ad4d8af8790732056fbf2b617",
+          "titulo": "cold pea and herb soup"
+        },
+        {
+          "hash": "0162a35a4fa5805232cb4c8da6137ff0e5c40fd13ebf09ab8e99938402f202c2",
+          "titulo": "roasted pepper and blue cheese dip"
+        },
+        {
+          "hash": "3857eedc11e5e669a81ccb7ff6f383e698b2e70c54dc7e94e4fff304093a5dd1",
+          "titulo": "grilled summer chicken and vegetables"
+        },
+        {
+          "hash": "9636f053bc541ed6770e7e6a4d41e5f147c970ba6abbcfc1786d1aa1060b03e7",
+          "titulo": "cold pea soup"
+        },
+        {
+          "hash": "8fbfaac0bdd95ab75ba72af12c58346c815d62b85f451cfa618a598cbb7bab04",
+          "titulo": "tea can be enjoyed cool or hot"
+        },
+        {
+          "hash": "329bee65d93d406fa77309ad0bceb35e7fb7de0a4e446cacfe20790c62778177",
+          "titulo": "hot and spicy chili dip"
+        },
+        {
+          "hash": "f7140d7d262cd50d941f29fb7155c21aaa5cb87730771c2660c4edded70bd30e",
+          "titulo": "mint tea lemonade"
+        },
+        {
+          "hash": "5d0564b6fab812ccef0f58673dd7182038d25cbe179c10c0976b39332c85de00",
+          "titulo": "cold brew old fashioned"
+        },
+        {
+          "hash": "3e869e5611feab19f69dc853ba1f4bf3177797f82045e09cf77ae76bd20c584b",
+          "titulo": "cold brew hawaiian cooler"
+        },
+        {
+          "hash": "e46a36b0d08af6243b62660381f0a46b363489bcdfb9d6e50645095a3c3157b5",
+          "titulo": "warm sweet potato salad with orange vinaigrette"
+        },
+        {
+          "hash": "3731d2dc01b12d36309157890bcd026581d843e856af0147482e64bfc75c6332",
+          "titulo": "valentine's day pretzels"
+        },
+        {
+          "hash": "370bf3e9c56a7c4b51bf22a9edf51edaf388055139acb4d4d1e0ad5bda050778",
+          "titulo": "indonesian cold drink \"es doger\""
+        },
+        {
+          "hash": "977c6afedea00f6e3df24ddf58fd8469dae7b2a06f0b53a61c100e5ac00f8c6a",
+          "titulo": "mother's day special decadent no bake cheesecake to adore your mom"
+        },
+        {
+          "hash": "ba5d053af645ef7c4b89f10aa8d692a3c9f7da5028a3c4ae9d23628a0e78bade",
+          "titulo": "pastrami hash a dish for any time of day"
+        },
+        {
+          "hash": "a371e3c32704847db551c87b28c5ce29c7ef2aed1f1afc336b45f9dfb5357311",
+          "titulo": "mother's day quiche lorraine"
+        },
+        {
+          "hash": "db6e069978ff05d1a5939219ecffc8b406faa662c64f4e16e80735036565c7f4",
+          "titulo": "groundhog's day cupcakes"
+        },
+        {
+          "hash": "04b1994ae81120517cfdfd5cd1c94b358887cc47e89ae90247bcd93ddcfc93d5",
+          "titulo": "21 day fix mac and cheese with cauliflower"
+        },
+        {
+          "hash": "67c6907f5ecdc952c0bc889842dfcd97e8932edd299882af9b50f83bcba365f8",
+          "titulo": "mini valentine's day cakes"
+        },
+        {
+          "hash": "4a194bfd63658396a1e0bf5cf4c599812441ba0beb2b4cdaf77ac7e09c3ea9d9",
+          "titulo": "braised and fried pork shoulder with warm hominy salad, toasted corn nuts, and pickled aji chiles fritada de chancho con mote"
+        },
+        {
+          "hash": "c1aec523ab2b9c4a89587e37bf557f27e29768674d0218b8d9392141c5f9e75c",
+          "titulo": "mud pies for april fool's day"
+        },
+        {
+          "hash": "f900c1053e2ea06845af363c0466724184de6c604fda6471f5d3aecda46ca6a4",
+          "titulo": "perfect day pork and black bean nachos"
+        },
+        {
+          "hash": "849ff3d5659d4cbd5871d68e217cce18593718a74f677fe708fd565a0d464410",
+          "titulo": "cold kiwi cream dessert"
+        },
+        {
+          "hash": "894e34614f00d40bd99daeb9f139cf4f8829e0b5d4405dcfa30da3ae0bbd10e6",
+          "titulo": "warm chocolate chip cookie sundae"
+        }
+      ]
+    },
+    {
+      "id": "r24",
+      "tema": "intencao",
+      "pt": "comida de conforto",
+      "en": "comfort food",
+      "criterio": "Prato quente e substancioso (massa com queijo, ensopado, caçarola, torta salgada, purê); sobremesa não conta.",
+      "candidatos_julgados": 30,
+      "relevantes": [
+        {
+          "hash": "1058b8606b7d62f98404f183f1fa27050fb781e3a96cea582d737f7be2eb6a91",
+          "titulo": "comfort food \"bom petisco\"/tuna patties with peas in butter and mint"
+        },
+        {
+          "hash": "f324ddce09308755e084c904059993f1e8c95395eb0f840a3c70ddcd5b5fb181",
+          "titulo": "hearty but healthy turkey chili"
+        },
+        {
+          "hash": "612ce3c58d81c54da62368b896b33654130188af0e2015d4dd76eda2580111c3",
+          "titulo": "hearty noodle and spinach soup"
+        },
+        {
+          "hash": "f7f12b8f5cbe8497e46a1fa5c74f1b0b6f73bf9385190d4e45cf2aee62336d66",
+          "titulo": "roasted turkey"
+        },
+        {
+          "hash": "7a6c219c9e2563fd7e8fe3a0be1f8fc1d4a085b8ea8214bfc1abaa23281b2c10",
+          "titulo": "mild chili"
+        },
+        {
+          "hash": "06526e23d74328aab98c181ae11c0df2a8541dadf271a2d4995b07cbdb656a9d",
+          "titulo": "slow cooker chicken and dumplings"
+        },
+        {
+          "hash": "cdca18441c0bc56a2a3a99f8405dea7b218f0b2caa7dff16021e9bff95d298f2",
+          "titulo": "provencal stuffed vegetables"
+        },
+        {
+          "hash": "762a4492ce6926366d968db57502f11db20aa977ca5f0a09d8c35f8d411614b1",
+          "titulo": "chili"
+        },
+        {
+          "hash": "b0ef78f26a86cd1bdb0234af0f9c70ec04ce23c5629a47136dd93086b0ff422a",
+          "titulo": "uptown red beans and rice with turkey sausage"
+        },
+        {
+          "hash": "915eb814d52681f0d1e88cc0f37d9e22e77a591e69ac572d975e747da678fbec",
+          "titulo": "chicken ho fun"
+        },
+        {
+          "hash": "2ab36ad57419b2b3a67a0d0b3be7898ea3bd294b861ed2f9a9dcc11ca3b16a88",
+          "titulo": "stuffed pepper soup"
+        },
+        {
+          "hash": "7c8a8a4cb4325b4fdaf5ce5c89e1696cbc7372564b45aed180d716873d6d917d",
+          "titulo": "imperfect foods yakisoba"
+        },
+        {
+          "hash": "64a549f904ca229e756cce9a5b43d70440b9dc71444a0f686f614aebefb6d85b",
+          "titulo": "chicken and chorizo pasta bbc good food"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "55fcff355ffd5c4ef00b4a6783c0f8554e1f6a95afda2a505f946eb36bae3a17",
+          "titulo": "spinach and chicken cat treats"
+        },
+        {
+          "hash": "c948217cafc07cd30f692284a630542dc91dd22387e52b2675d95a2f6f3a918e",
+          "titulo": "grilled chicken and mango wraps"
+        },
+        {
+          "hash": "3857eedc11e5e669a81ccb7ff6f383e698b2e70c54dc7e94e4fff304093a5dd1",
+          "titulo": "grilled summer chicken and vegetables"
+        },
+        {
+          "hash": "a9be22daec18eebddf8dc8d2aa3009c5158ae020d4b31609f2dfcc6a7b5a6828",
+          "titulo": "greens, eggs and ham sandwiches"
+        },
+        {
+          "hash": "74e9e9018d0ec51713a2ffaea90e767c285408b71952c1c774f2f021cc97529f",
+          "titulo": "halloween devil's food cupcakes"
+        },
+        {
+          "hash": "d5b86d32cf7b20144f1fc302da604a24ac9bb23be71534439f54d1f01bf9fb23",
+          "titulo": "andy's chocolate filled angel food cake"
+        },
+        {
+          "hash": "85fdd4b0d01443e1f6aec7f40c489c80f31ac5a56a99d08ed068f77c5106fcf6",
+          "titulo": "sweet light angel food cupcakes with meringue icing"
+        },
+        {
+          "hash": "81c8886fc265527425b4e2575610d1850e760f8cecd76034ae0df355a310c8c6",
+          "titulo": "polka dot cut out cake"
+        },
+        {
+          "hash": "b70432bdaef8d733d26298213c9af7a2ceb6b58dc8a02b80969591f4f79aa23f",
+          "titulo": "king cake"
+        },
+        {
+          "hash": "1dfb786ae757e7fe6b38787c66397072deaab04849bcfe41c46a6d8722133b57",
+          "titulo": "sweet potato puree baby food"
+        },
+        {
+          "hash": "827091c1d03e69be3ab2d6a63361dcbb480823941631dafceedd7ff7c527e354",
+          "titulo": "easy crock pot chicken food prep pre made chicken"
+        },
+        {
+          "hash": "47f8699263044745afb2fffb41805eb9948b1e86d0cf35fa600faa0a5dd5cedd",
+          "titulo": "sea crayons food reuse"
+        },
+        {
+          "hash": "543f564a2675e4d0e7102e7465f98cab743422baf978bd694dd1d1fc37cc29c4",
+          "titulo": "green bean and pea puree baby food"
+        },
+        {
+          "hash": "78711e3080700c8766183efd3d5a213b1f48770f82b5e70f1eca99a08754861f",
+          "titulo": "roasted vegetable baby food"
+        },
+        {
+          "hash": "ee8aa099f242e8aa792fe5086d742c5f3f0bc94f68db491369ab301777c51ee2",
+          "titulo": "turkey and brie sandwich"
+        },
+        {
+          "hash": "99b392d7538d058a00ab8c5e7e56693bb697840932551329dc838156d37b7348",
+          "titulo": "last lap honey mustard chicken fingers"
+        },
+        {
+          "hash": "fe8b7cf3ed0155b344a8573aac388667a58f8cff2779021cd1f8b877d11be044",
+          "titulo": "warm chicken and avocado salad"
+        }
+      ]
+    },
+    {
+      "id": "r25",
+      "tema": "intencao",
+      "pt": "refeição leve para o calor",
+      "en": "light meal for hot weather",
+      "criterio": "Prato frio ou leve (salada, gaspacho, sopa fria, sanduíche, wrap), sem fritura nem forno longo.",
+      "candidatos_julgados": 33,
+      "relevantes": [
+        {
+          "hash": "0b2749329ac41e9e0372daaf5756149b44e207289731d651251d92d559bad227",
+          "titulo": "light and tangy chicken salad"
+        },
+        {
+          "hash": "fe8b7cf3ed0155b344a8573aac388667a58f8cff2779021cd1f8b877d11be044",
+          "titulo": "warm chicken and avocado salad"
+        },
+        {
+          "hash": "652a405ce1f14fd030402d95d20a3e121761a5b6059688d620b198ee844d299f",
+          "titulo": "fast and fabulous chicken salad"
+        },
+        {
+          "hash": "09e836e97f46b3728844f94a395f2f4343071b21b3ca283f1cbd9ad56cf277a2",
+          "titulo": "buffalo chicken and potato salad"
+        },
+        {
+          "hash": "d3c490220a509edd42d9df228c3704f333897bc36f3163b213807917d7966dc7",
+          "titulo": "chicken blt salad"
+        },
+        {
+          "hash": "32d194925d48e60f96cb3ab4521cfc7991d1a1275e3885952ef66883455a9058",
+          "titulo": "hot and sweet shrimp splash"
+        },
+        {
+          "hash": "07990e476736791d0486c5b21ddd43d7c96a92590391bc7c5cb789ce0bbbc293",
+          "titulo": "skinny low yolk egg salad"
+        },
+        {
+          "hash": "75cc8323f043257b7d5e770a2d137b56a072a624227234d6c2816f5b8b915b07",
+          "titulo": "grilled chicken and vegetable salad"
+        },
+        {
+          "hash": "a9be22daec18eebddf8dc8d2aa3009c5158ae020d4b31609f2dfcc6a7b5a6828",
+          "titulo": "greens, eggs and ham sandwiches"
+        },
+        {
+          "hash": "1d6a71458ec3e029d54a42383daeb10fce00ab5c0667aae723a2bd195f9880c3",
+          "titulo": "hot ham and pepper cheese hoagies"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "3857eedc11e5e669a81ccb7ff6f383e698b2e70c54dc7e94e4fff304093a5dd1",
+          "titulo": "grilled summer chicken and vegetables"
+        },
+        {
+          "hash": "5ee50e3c364a9387bfe74539d90e6539d53a4eaa999d850cad7bfc1d2d0f6135",
+          "titulo": "hot and sweet chicken wings"
+        },
+        {
+          "hash": "03ce097138e0ba9905c654d5802b4b3981d7a95d0aaaef5c6c7ac015e2835d76",
+          "titulo": "spicy grilled egg and cheese"
+        },
+        {
+          "hash": "cf4dd6805a25b9ab19479bb0799b65d4de1e299f4a7d9deb99869068b49dbfe4",
+          "titulo": "easy weeknight pasta and veggies"
+        },
+        {
+          "hash": "6cd4ebf1262457dd397f9a2bf58d360270bb8f81b5529d1c019932f12a7b8691",
+          "titulo": "breakfast dog"
+        },
+        {
+          "hash": "f79aa4e4489d71fd4660bdda896761c29cdbe8d190cd908e0e37a2ab98e06603",
+          "titulo": "hot spinach dip"
+        },
+        {
+          "hash": "f96740786144506bf546e06db1fd6ad274ae3616f623ef0c59dba545413d6940",
+          "titulo": "red rice and beet cakes with honey mustard"
+        },
+        {
+          "hash": "7e650b89d4c319f8d306efa0488323da8b356d4a64009ade192aa8587e1b0639",
+          "titulo": "stuffed buffalo chicken breasts"
+        },
+        {
+          "hash": "7ed2fcba8a4d9ae4f1f4b6cceeadd5b77256493293bcc8491e6db2007ba403a1",
+          "titulo": "hot and sour shredded pork rice bowl"
+        },
+        {
+          "hash": "08ca382252b21d413bff42346f55cc70ab4160b78fa1558387979aa48b83d024",
+          "titulo": "hot fudge dessert nachos"
+        },
+        {
+          "hash": "e72e28cc8ea34ecc4254acea789989650d117df0ec5236c1496fa7be73d0ace9",
+          "titulo": "mexican hot chocolate sundaes"
+        },
+        {
+          "hash": "6527574b7f945b99644ed2c7af8c31e5cff627ba2792908c70cf62617ba7a020",
+          "titulo": "honey hot chops"
+        },
+        {
+          "hash": "df804dc4b4a4f96509dd84e6134196f3deefa3d75fa27eb2e446c7f3501435e1",
+          "titulo": "hot pot soup"
+        },
+        {
+          "hash": "11c1fa1c5ea94dfff62ab7a02e8363ed9df1b06e538810171486e43f04168723",
+          "titulo": "mexican hot chocolate cookies"
+        },
+        {
+          "hash": "7e0cc55953ce89cacb9600430946acbbafd3a3f0b227a6720e381417c95f003a",
+          "titulo": "hot and dirty mar tea ni"
+        },
+        {
+          "hash": "a11fb7c39b600a5eaf1371a910f8f843555b2705c196a438c012180463e47388",
+          "titulo": "hot chocolate bar and cookie exchange"
+        },
+        {
+          "hash": "9f96544035e954c550f6fc50e8588bb74e614f41585d35dcbfa82a65cc1ce0dd",
+          "titulo": "hot fudge brownie dessert"
+        },
+        {
+          "hash": "e94262002c1f80dfaf986da1a5f333d8f4c638e07463fed8f5f18eea5a9134a8",
+          "titulo": "classic hot and sour soup"
+        },
+        {
+          "hash": "9c6a894dafed813c55c88fff19c41a42e089cf210a2031b3f4fecc250f5585d1",
+          "titulo": "hot and cheesy crab and artichoke dip"
+        },
+        {
+          "hash": "2faabc1fa68ab7d542d9918584f63467dc1b991dd425e880b097051102490712",
+          "titulo": "hot and spicy buffalo shrimp dip"
+        },
+        {
+          "hash": "a6bb1a293226ad0ef6d3f11b9d13754ff9e80c23108855fe35d9de377b57bd13",
+          "titulo": "hot spinach artichoke dip"
+        },
+        {
+          "hash": "f55c4bb10f504b695c018db703795859c318c65281e6963ed2ddc597fde544d5",
+          "titulo": "hot and sweet cubano sandwich"
+        },
+        {
+          "hash": "329bee65d93d406fa77309ad0bceb35e7fb7de0a4e446cacfe20790c62778177",
+          "titulo": "hot and spicy chili dip"
+        }
+      ]
+    },
+    {
+      "id": "r26",
+      "tema": "erro",
+      "pt": null,
+      "en": "chiken fryed rice",
+      "criterio": "Arroz frito com frango (chicken fried rice); arroz frito de outro ingrediente não conta.",
+      "candidatos_julgados": 25,
+      "relevantes": [
+        {
+          "hash": "6c8edd41194f213fc80912b76ccdaa6174a0d08d9c59e636900984d0522f1e0c",
+          "titulo": "chinese chicken fried rice"
+        },
+        {
+          "hash": "0db6ab811a95a3d2e8d633a5a1609cdee1598d2ad0b4306a00b4ac569e9fa5fc",
+          "titulo": "orange chicken fried rice a simple weeknight meal"
+        },
+        {
+          "hash": "d07f0b92c45c6e6bd96697842937e57995b1ec39e757ff48fef4805a8da58bef",
+          "titulo": "thai chicken fried rice"
+        },
+        {
+          "hash": "cf8a8fe3c5864ddeab945c3d4540189f17732cbc0bb2cd6a2ef1d3727b140611",
+          "titulo": "ground chicken fried rice"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "676ebb7afce260c482052464bfbf9e96b4a20c7666bce93be89349597e39e710",
+          "titulo": "asian style fried rice"
+        },
+        {
+          "hash": "c83e74983a0eb64fc3cafb46f6b0e6bfcd7c28e361fbec4a33278562dda50a2d",
+          "titulo": "hibachi style fried rice with yum yum sauce"
+        },
+        {
+          "hash": "f29364b1c6b4b6eb13212bb62aadabe47c1fb724cdb9390d83738e34490075a8",
+          "titulo": "quick dinner chicken and vegetable stir fry with rice noodles recipe"
+        },
+        {
+          "hash": "d41da2c2cebca4c94a607f9b362433336a489e3d30c19b16fc502f24b13bd95f",
+          "titulo": "brown fried rice"
+        },
+        {
+          "hash": "cd902752c645c4a8477ac3ed20ae61fc45cbf0eedb3b84140095c293c73a5663",
+          "titulo": "mexican rice cooker"
+        },
+        {
+          "hash": "89e546bca3517da0f120046d62f69d4c0a6a8fc36a1037420561c5f3120baa2e",
+          "titulo": "edamame fried rice"
+        },
+        {
+          "hash": "dc029cae8ee6829a0c64f1d95153bc251e1d7b17a93b17083940a071a57bf0c7",
+          "titulo": "chicken and basil rice stir fry"
+        },
+        {
+          "hash": "4847cab9f4211a9b851efefc2a298cabf15ee24673d4066bd55a4d443495a15c",
+          "titulo": "fried rice in a mug"
+        },
+        {
+          "hash": "45084ebc95439ba0f2dcaea6f5c2e39f8a90397a3ae1311d0996564585c01440",
+          "titulo": "baked rice and peas"
+        },
+        {
+          "hash": "ff191792f78b31c2656c3555fda116aa37dae50dc5985762a3b78f7f5eca6aa2",
+          "titulo": "pork and vegetable stir fry over brown rice"
+        },
+        {
+          "hash": "b7794b4bd20470f9c3e302c88cd995a99cfd5f1f3387eda14694843a17fc107d",
+          "titulo": "quick chicken and broccoli stir fry"
+        },
+        {
+          "hash": "6bbc5c716027c9ce91662d917a45dcb33b41345c073bc95e66416534fa348a11",
+          "titulo": "zesty broccoli cheddar rice"
+        },
+        {
+          "hash": "3c9f9b4ef79ae00b4f1ba059007fbe7f5cf8e08d4157a97b00b8d6125dda5e47",
+          "titulo": "homemade rice pilaf healthy rice a roni"
+        },
+        {
+          "hash": "17bba5c8b1b2599f64857bb46079aecfbbdd86f68934be4aa9bdb4ba4dcab95d",
+          "titulo": "rice noodle, beef and vegetable stir fry"
+        },
+        {
+          "hash": "0cb089d67d7dfc5a27f332757ec6361e788e96d07694e9600f4ef79d15c68e69",
+          "titulo": "peruvian style pork stir fry"
+        },
+        {
+          "hash": "3b8c7a0e6303082437bcf69c82ce65900b32312251e01797c37a6201a7cd37ec",
+          "titulo": "pulled pork fried rice"
+        },
+        {
+          "hash": "7d747707b387f7461909f89541dc71ba9e33f9985b41860ddefe2d15f9b71675",
+          "titulo": "hawaiian poblano fried rice"
+        },
+        {
+          "hash": "e4ebb807d6d50292bdb5386d79b1684eb6fd5ec069d3c150f91e0ed85277ae8c",
+          "titulo": "spanish style shrimp and rice stir fry"
+        },
+        {
+          "hash": "1f43b160fcdc7ec3a04df8657a3be303542f679b0cf4c080691467be83a772ec",
+          "titulo": "shrimp fried rice"
+        },
+        {
+          "hash": "c9bfd6939ccdbc21650319551eb0b3188d2d949b534cbe2397eb8974b1b534e3",
+          "titulo": "kimchi fried rice"
+        },
+        {
+          "hash": "5ce01b0de9bafb316f28e52a95b90b61f81a02bc8d04281e1865dcf8e101fd65",
+          "titulo": "kimchi fried rice with sesame egg"
+        }
+      ]
+    },
+    {
+      "id": "r27",
+      "tema": "erro",
+      "pt": null,
+      "en": "spagheti carbonara",
+      "criterio": "Espaguete à carbonara ou variação com ovo, queijo e bacon ou pancetta.",
+      "candidatos_julgados": 17,
+      "relevantes": [
+        {
+          "hash": "baea6edf470312c0dcf0b3d7032ce0b1d966c1022a574b39e23d7ada121dbf2a",
+          "titulo": "brussels sprouts carbonara"
+        },
+        {
+          "hash": "0c5c290645ce426179522f9827c24f80629254918d0376b11794082cc6474fd5",
+          "titulo": "spaghetti carbonara"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "f4919144d9a3917181d9748a4b3ef456135f788574285d0fb65f4d0c773a0e4c",
+          "titulo": "spam musubi"
+        },
+        {
+          "hash": "5aa389b4f0cd560eae35507202db03e3e94a4cd0ad6cb37fac3df481de1f0dec",
+          "titulo": "oh so cheesy nacho dip"
+        },
+        {
+          "hash": "9a54964d9d426dd017131d440cc3d0fbafa79a7a0522a12aec7f7fde3dc12107",
+          "titulo": "sausage and peppers parma rosa"
+        },
+        {
+          "hash": "e1b7811068256ad13209f7664250321084e17e8356650ca70b0e31779ddeeabe",
+          "titulo": "low carb sausage and spinach lasagna casserole"
+        },
+        {
+          "hash": "76c1afb739f2482e99159d5b2a5a1bcf5603117b1063a2e0471a7e11a5147856",
+          "titulo": "famous queso dip"
+        },
+        {
+          "hash": "5e6311271d3f925e589a0e261d23fa400a9bd98af28ecaac8dcefa49c275245f",
+          "titulo": "spaghetti squash lasagna"
+        },
+        {
+          "hash": "066861747ce8788b13883853a7b6547b3c89ace8d287ddd29788c4e976c6daa7",
+          "titulo": "savory panna cotta with basil"
+        },
+        {
+          "hash": "f327221b7f87d45fadc0a31363ecc8d4acde34f2058106179bb4c598c5d1ade8",
+          "titulo": "blt tostada"
+        },
+        {
+          "hash": "af51624b468afbfc8edf9c3200e65ed2e0156deab48b8ba11df54b031e452d22",
+          "titulo": "ragu chili con carne"
+        },
+        {
+          "hash": "710592b197d3c544c7b571bac3ef1bbe8dae9d13437de5a123986d801e64b6da",
+          "titulo": "pork milanese with cacio e pepe spaghetti"
+        },
+        {
+          "hash": "ed380fdde58ee1cb30c9dbc6bc2b6e8c5308fc8de03c12795493630c845d5b8f",
+          "titulo": "grilled sausage and pesto pasta"
+        },
+        {
+          "hash": "40a916af4252fe42ec533862e69b59d12d6e3921dfabaa8a555f8c2f398d722f",
+          "titulo": "lasagna with a twist"
+        },
+        {
+          "hash": "467c6e136f0ef9b083d894f70fa2b6b9c18227bf9d643200b1da7004f02f56c5",
+          "titulo": "sauteed cod with spaghetti"
+        },
+        {
+          "hash": "904922f22328bd5d145bf57445191b46fd1f6be77b7eb4f8bd5c4f6e9e448828",
+          "titulo": "lasagna with spicy pork italian sausage"
+        },
+        {
+          "hash": "5612d51b04b1f94d616f8a463952c1934d2897a87140b743c667ee03c692ca0f",
+          "titulo": "italian crescent casserole"
+        }
+      ]
+    },
+    {
+      "id": "r28",
+      "tema": "despensa",
+      "pt": "tenho arroz, feijão e ovo",
+      "en": "rice beans eggs",
+      "criterio": "Prato que leva pelo menos dois dos três ingredientes como parte principal.",
+      "candidatos_julgados": 31,
+      "relevantes": [
+        {
+          "hash": "6c8edd41194f213fc80912b76ccdaa6174a0d08d9c59e636900984d0522f1e0c",
+          "titulo": "chinese chicken fried rice"
+        },
+        {
+          "hash": "5ce01b0de9bafb316f28e52a95b90b61f81a02bc8d04281e1865dcf8e101fd65",
+          "titulo": "kimchi fried rice with sesame egg"
+        },
+        {
+          "hash": "d888ebca0a139f0f81180841d08ae2c8664ae22fb4e0ccdf0b3d2dd2a2c07d2c",
+          "titulo": "persian dill and lima bean rice baghali polo"
+        },
+        {
+          "hash": "278cf171df2f861da9e5a29a63ffb3ecba03dc75bbfd2ca2b34b70a13ca70150",
+          "titulo": "chau chau rice"
+        },
+        {
+          "hash": "c83e74983a0eb64fc3cafb46f6b0e6bfcd7c28e361fbec4a33278562dda50a2d",
+          "titulo": "hibachi style fried rice with yum yum sauce"
+        },
+        {
+          "hash": "428ee8b29f152ffec89d04ce18a9692401712c11145e5c968f0ed24467eb20bd",
+          "titulo": "broccoli and brown rice bowls with poached eggs and red chilies"
+        },
+        {
+          "hash": "0d1a3ba6dbbd81dffcc2b36fab47aa1d159eb51ce39ed794a01d2e9ebe6c2ec1",
+          "titulo": "new orleans style red beans and rice with fresh ham hocks"
+        },
+        {
+          "hash": "a23b46f858a6d9bae86e559ff07c89ae97387e789efc389d8169012a86fdb21c",
+          "titulo": "red beans and rice with smoked sausage"
+        },
+        {
+          "hash": "17b3d10e2f98edfa08aa8d3cf042f3b7c55823778246dfcb901305cefd4c9e91",
+          "titulo": "vegan red beans and rice stuffed peppers"
+        },
+        {
+          "hash": "407d57288c14798a6aa75e4aab271e2242648d212d7a18603a3f3f25a0374350",
+          "titulo": "black bean, egg, and vegetable breakfast enchiladas verdes"
+        },
+        {
+          "hash": "cb5eebaeb3d94aa2a122fb867209fcd00f7e817f0f8fd2e1107bb6328fad7c66",
+          "titulo": "louisiana red beans and rice"
+        },
+        {
+          "hash": "02652f924a7e4d10f0d4ec547193e5aa54e556180a21bcce082e27b348a85fc3",
+          "titulo": "steak and fajita rice with black bean and corn salsa"
+        },
+        {
+          "hash": "4a5908bbc7976c9538f19995a01f07ed6444cf71f117244cdf4d80e5d3dcd94d",
+          "titulo": "jamaican red beans and rice"
+        },
+        {
+          "hash": "0191141b725da12a1cf2146783cebd793d4da553b89a6a1a935b34cb60c5fb6b",
+          "titulo": "lentils and rice with eggs and bacon"
+        },
+        {
+          "hash": "281fa9de70f1318e008d019b51111f4c318b1a264695f90bc57b9ef78cb5880e",
+          "titulo": "arroz congri cuban rice and black beans"
+        },
+        {
+          "hash": "65c5277c8807c94d655bd4991f8432bf2af779d06eba0946f857a0c5afb9b469",
+          "titulo": "green eggs and ham sushi"
+        },
+        {
+          "hash": "e8468c6c20b8009ccbcb1c5114f6d5c31ffcbd20224fef7ba47219dd5e238920",
+          "titulo": "pork and pinto bean persian stew with persian rice, tzatziki and pickled rhubarb and asparagus"
+        },
+        {
+          "hash": "b0ef78f26a86cd1bdb0234af0f9c70ec04ce23c5629a47136dd93086b0ff422a",
+          "titulo": "uptown red beans and rice with turkey sausage"
+        },
+        {
+          "hash": "4847cab9f4211a9b851efefc2a298cabf15ee24673d4066bd55a4d443495a15c",
+          "titulo": "fried rice in a mug"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "45084ebc95439ba0f2dcaea6f5c2e39f8a90397a3ae1311d0996564585c01440",
+          "titulo": "baked rice and peas"
+        },
+        {
+          "hash": "83c521bf40e4700792e03775dbebc8515f7c0494b4ea2de537a831d409119b96",
+          "titulo": "eggs baked in avocado"
+        },
+        {
+          "hash": "8fca21461896d0d6cd0d8193d471ed81a4013d079b2131e603661fd96dc09903",
+          "titulo": "japanese tamago egg tamagoyaki"
+        },
+        {
+          "hash": "b2eebc9b9f48b13343a8d14bdb0548310e75d5b9cae6c3fac71c490183155f44",
+          "titulo": "eggs and soldiers with asparagus"
+        },
+        {
+          "hash": "543f564a2675e4d0e7102e7465f98cab743422baf978bd694dd1d1fc37cc29c4",
+          "titulo": "green bean and pea puree baby food"
+        },
+        {
+          "hash": "cd71291a92c83107b8aee7de9bdbdcd2739ba0e50d8332fe489e42a01d5b30a5",
+          "titulo": "egg foo yang"
+        },
+        {
+          "hash": "1b45a30dad28cc1a99fffc88907571aab8dd00ef72a908effafc3781241b7139",
+          "titulo": "huevos pericos colombian scrambled eggs"
+        },
+        {
+          "hash": "46dd6872c08a8dd83a8d07e0f16c590deec69175dfeff77b467d8d07f0c14614",
+          "titulo": "string beans with garlic and oil"
+        },
+        {
+          "hash": "bc28cb1d8603578437bc46778313160f27c69c168ff4188eea0e56b3ca71da01",
+          "titulo": "fluffy scrambled eggs greek style"
+        },
+        {
+          "hash": "72f948a5ce6822d1b3b6b0ab71dd24a6a77ae858e7e4b76b5d4d4b7a8e25d9f6",
+          "titulo": "stand off baked beans"
+        },
+        {
+          "hash": "5311e567970003d73dc4b34e81895794a0c3d40d4aed3a2daf7c841e7174c986",
+          "titulo": "instant pot brown sugar baked beans"
+        },
+        {
+          "hash": "50bc3cfec1a8fd4c41b39d7429e230af3c4cedc714cbf6a7653f27bbcd18ad06",
+          "titulo": "breakfast egg white spinach enchilada omelets"
+        }
+      ]
+    },
+    {
+      "id": "r29",
+      "tema": "despensa",
+      "pt": "tenho frango, batata e cebola",
+      "en": "chicken potato onion",
+      "criterio": "Prato que leva frango e batata.",
+      "candidatos_julgados": 34,
+      "relevantes": [
+        {
+          "hash": "38e8c8b9067a929540cff8049f3d8305637c2829d910d76706cf989ee71d688f",
+          "titulo": "bag 'n season chicken"
+        },
+        {
+          "hash": "09e836e97f46b3728844f94a395f2f4343071b21b3ca283f1cbd9ad56cf277a2",
+          "titulo": "buffalo chicken and potato salad"
+        },
+        {
+          "hash": "eedc85cbca50ecdba02d58e053a47dc361505fd56d69fe971c9dde6664776eeb",
+          "titulo": "pressure cooker chicken farmhouse hot pot"
+        },
+        {
+          "hash": "9270d87ff7e038a46b849d2b085c3830061b01492174fab4be9540eccbf1c875",
+          "titulo": "buffalo chicken potato skins"
+        },
+        {
+          "hash": "d099c01742d71e0fdf471521c78644b8ac758fd3cf0090f816aaeed043f286f1",
+          "titulo": "onion roasted chicken and vegetables"
+        },
+        {
+          "hash": "e8714457e85e9be4889c2df8f323df9fb80eaf3500bfb8b25bba7ddd3cee237b",
+          "titulo": "slow cooker cheesy chicken and potatoes"
+        },
+        {
+          "hash": "645c88be0c8c498d5c7ac2e914ece2404d0af384a6f22ff863e684cdca3405b4",
+          "titulo": "israeli chicken sofrito"
+        },
+        {
+          "hash": "e07c885ef142cc901168caae2961531a8a4930680c2eef8ddd771ee0956b6979",
+          "titulo": "sheet pan chicken tikka masala with potatoes and cauliflower"
+        },
+        {
+          "hash": "9c76fda11b4eb62c4cf1687357649971d9f484d31094ce2e024c49a73ad7b2d7",
+          "titulo": "easy creamy chicken and potato casserole"
+        },
+        {
+          "hash": "5c31c60710e08f0f4ce316bb381210af917d6c19640054311bbc9528e0999476",
+          "titulo": "chicken mashed potato bowls"
+        },
+        {
+          "hash": "59420b1ceaee2d82cf801c3ca7528a8510c77a37ed833a9aa046610738b551e1",
+          "titulo": "sheet pan chicken with potatoes, brussel sprouts, apples, and bacon"
+        },
+        {
+          "hash": "3754d5f85064adfa192868641b28798a724d8ce031a1e39094efd072596a7999",
+          "titulo": "rosemary roasted chicken and potatoes"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "574833f803b3d14e7d3b024c6d375ab92992e4e6c8e33693317d578c701e38a6",
+          "titulo": "italian chicken with peppers and onions"
+        },
+        {
+          "hash": "d390917be2a05b8608f809e4ed7b902353a03355dfe800d7117bfc4a616b062c",
+          "titulo": "mashed potato"
+        },
+        {
+          "hash": "63950953f1c2f046339240cffd79809faa01737deb53454cf3caa6c0b6a9e182",
+          "titulo": "slow cooker chickpea sweet potato stew"
+        },
+        {
+          "hash": "fcb292d0b47d7322c80643e79fca378c94c8526c83fc18129d72c516e915b5be",
+          "titulo": "potato latkes"
+        },
+        {
+          "hash": "894a98b1237f39607b5ebe06b760d61462b2ab74968f7aaa3a9ed64335cc47b3",
+          "titulo": "classic potato latkes"
+        },
+        {
+          "hash": "b0906863d7acdcf7e4715770b531c1b450133df8f58e19302c63da97575ea6af",
+          "titulo": "roasted potato and avocado salad"
+        },
+        {
+          "hash": "255c42ea19a5026e159bcbd905eba7ed8f0ffe481cb3a6044be354d3098f9671",
+          "titulo": "spiralized sweet potato latkes"
+        },
+        {
+          "hash": "02281fee778acda011148a48f983b90dd8a33599f692986cee4559fba12a2ad1",
+          "titulo": "chicken chow mein"
+        },
+        {
+          "hash": "4a20b546d55d08f7f4a979eac43c8076dae9e08911ccaf64e9f673bcc5635d02",
+          "titulo": "sheet pan home fries"
+        },
+        {
+          "hash": "b2b702601390f7de4c2cc7a72cdc8b97829cc0f2d03190cc6a3f995f35651ed1",
+          "titulo": "italian chicken and vegetables"
+        },
+        {
+          "hash": "1a4c3355477dc532fe859ddc6325bb3c79fcfec0830d3e2ba7c805b08d5a493c",
+          "titulo": "lug nut potato salad"
+        },
+        {
+          "hash": "2e6498bce4f205173f0040d9c2adefa22080669ad5bdbb6963758744911013f7",
+          "titulo": "creamy chicken blt skillet"
+        },
+        {
+          "hash": "4353d50a0cf7de28b744c72d7a6529840208978a5facbe2be97ad4f4bac29144",
+          "titulo": "chicken and sweet potato enchiladas"
+        },
+        {
+          "hash": "2c51f1fa9d3eda1de6a005c8e285017d7da3062dded73ef6cfc3cc8efe0db3a1",
+          "titulo": "chicken sweet potato and kale soup"
+        },
+        {
+          "hash": "27f8ed7bec2fd9e8b0edc60ed2d39075e80c3f6837c39f524a7d5686dcfb6581",
+          "titulo": "turmeric roasted chicken and sweet potatoes"
+        },
+        {
+          "hash": "a6fcd760ffa7e56a1b18a34b625b9b2d2a53d1a43ac34144ca89f56a5c95a9ee",
+          "titulo": "skillet sweet potato chicken hash with eggs"
+        },
+        {
+          "hash": "05924d47a91317f520a0567b528d83466f6d6c10f2b406da7dda74b76bfd0ba3",
+          "titulo": "lemon and orange chicken"
+        },
+        {
+          "hash": "5ee796ef264607aacf16d4a149a1dd4c7eddbf1c0fa793aa539395efb49ecf92",
+          "titulo": "yummy slow cooker chicken and dumplings"
+        },
+        {
+          "hash": "6fbd6777e9072fd258b9ae937a2bf1e05d07e1dfe8c9c408cc92f58327b28951",
+          "titulo": "chicken and white bean enchiladas with creamy salsa verde"
+        },
+        {
+          "hash": "827091c1d03e69be3ab2d6a63361dcbb480823941631dafceedd7ff7c527e354",
+          "titulo": "easy crock pot chicken food prep pre made chicken"
+        },
+        {
+          "hash": "c8683dcfa72e1379109ca8729d583348293fd9ad78d77e5f531c303bdc64b29d",
+          "titulo": "sweet onion and chicken parma rosa"
+        },
+        {
+          "hash": "29a7e50e6253412c879c675024fea69c70cf97702de0ed53e9beb1ad24acfd16",
+          "titulo": "mashed potatoes with carrots and onions"
+        }
+      ]
+    },
+    {
+      "id": "r30",
+      "tema": "despensa",
+      "pt": "tenho leite, ovo e farinha",
+      "en": "milk eggs flour",
+      "criterio": "Prato ou massa assada ou frita que leva leite, ovo e farinha de trigo ao mesmo tempo (panqueca, bolo, pão doce, biscoito).",
+      "candidatos_julgados": 30,
+      "relevantes": [
+        {
+          "hash": "390fc5eb41ca7c224a68ecb6c5b4f3d62825387181998c24083d062e3ece634b",
+          "titulo": "best breakfast pancakes"
+        },
+        {
+          "hash": "2d4838ef30675e7af5883cc29e68a0e083dc54df1177d147756a7111c6ae301c",
+          "titulo": "morning peanut butter and apple muffins"
+        },
+        {
+          "hash": "f887116162d755793f7ababfa43694c873e4f4ea44e7959bec31199270fe9f86",
+          "titulo": "parker house bread"
+        },
+        {
+          "hash": "3bcea000ab90d82337e0b37d6a12c0a27330b8019bb7e23855b4f8597765d118",
+          "titulo": "pancake"
+        },
+        {
+          "hash": "27fca44cb093e90cc51ce21ddc735b5ae96c38d6af11b126c7b4b82a40416bca",
+          "titulo": "raspberries pancakes"
+        },
+        {
+          "hash": "b70432bdaef8d733d26298213c9af7a2ceb6b58dc8a02b80969591f4f79aa23f",
+          "titulo": "king cake"
+        },
+        {
+          "hash": "52963d186aa7230edf6797952800dd0050b09441e5ff05b79044fc83f45221b5",
+          "titulo": "kolache/kolacky"
+        },
+        {
+          "hash": "a7ca3aca886b821f5387ab6c0c3602ddf4ba12d4c53a307b67dba5b31faa22ad",
+          "titulo": "salted caramel mocha cake"
+        },
+        {
+          "hash": "3d145d9b6b4d617cfa51d4145f3232cdcc08444ab2cfd9585d4de8a52031f875",
+          "titulo": "boston cream pie"
+        },
+        {
+          "hash": "ecbd0cfca0a978a21c22cdee021458b60fd22cee699e6c55d828eb61e932038a",
+          "titulo": "classic german chocolate cake"
+        },
+        {
+          "hash": "5d29211437e6e39758ffa5ed8bc26b4beab4204decb6a4830a5f1884eb2ee429",
+          "titulo": "fresh pear and fig danish braid"
+        },
+        {
+          "hash": "e339fdf532a9dba722e910c59f0a66b17ccb7d13bcb1027eb4991b45126cbd35",
+          "titulo": "japanese melonpan"
+        },
+        {
+          "hash": "aa5c110fae28a20c593452c3a211b6aeed2b1028884ee3e8e45972a631170834",
+          "titulo": "one bowl cranberry cheddar biscuits"
+        }
+      ],
+      "julgados_nao_relevantes": [
+        {
+          "hash": "a5f09e42579c9f0d45cad2c76d7d9b25517700a25939e3cfec273128d8ca4c0a",
+          "titulo": "basic homemade egg pasta dough"
+        },
+        {
+          "hash": "87e14dea44f8f842a9d0894e0fde748bf47f7873c55b0649aaec4bc1cd56376f",
+          "titulo": "our favorite buttermilk biscuit"
+        },
+        {
+          "hash": "ce572cfac4140e8abced1e27f61a5eb7d7752d4f6fca700c9ef512990d41e96c",
+          "titulo": "flaky buttermilk biscuits"
+        },
+        {
+          "hash": "f6324fc0f629e021d9432f8c6a4a276686a221f8e6b7fe2d17014fb6388536ad",
+          "titulo": "keto buttermilk biscuits"
+        },
+        {
+          "hash": "09c256659f89d9d221553306d0c7cc5e29c3bbc6a45489a9c165829350b6f4f1",
+          "titulo": "nokedli/spaetzle"
+        },
+        {
+          "hash": "c272a5a36457fcb972c5d7c669215fd87b07cdafaed04396bfc1aacb883cf1c8",
+          "titulo": "eggnog pancakes"
+        },
+        {
+          "hash": "fb7d0e78b03e691668c0297ed3603bf5892c1d1a8193e9311e4ed8f88c5d8067",
+          "titulo": "icing gun cookies"
+        },
+        {
+          "hash": "1b866f83114e22b4d2d307763c2d41b299d162691233e3fe3df072c9e048ce78",
+          "titulo": "not your average scrambled eggs"
+        },
+        {
+          "hash": "7c7fe4635a943fa009f1bb0ed4783f34b5a803d9049a5e011aa11875351f87d8",
+          "titulo": "skinny egg nog"
+        },
+        {
+          "hash": "c90ff48f478f64e9732df584d1d5efe0165c1b1505ba0ac33b8a2f4a939cee58",
+          "titulo": "family style sheet pan egg in a hole"
+        },
+        {
+          "hash": "d4edef33b87d5ac9ebcd7c10a0c5169177224b364b6c9e05f7a8383815199a2f",
+          "titulo": "allergy friendly oatmeal recipes"
+        },
+        {
+          "hash": "2ecabd68dee6a86afd36418ed16af988b9e7deb952aaa197d23df59d48b46998",
+          "titulo": "changua colombian milk and egg soup"
+        },
+        {
+          "hash": "32680e948cf8132a021b9e34353b845108b0868b82c894f44136b279df30676b",
+          "titulo": "boston cream pie cupcakes gf, df, egg, soy, peanut/tree nut free, top 8 free, vegan"
+        },
+        {
+          "hash": "2caad6e7b8eeaf63ec9aa515c3d0e5851e556888cc0ce494d5d4c053288315ab",
+          "titulo": "sugar cookie bars with \"buttercream\" frosting gf, df, egg, soy, peanut/tree nut free, top 8 free, vegan"
+        },
+        {
+          "hash": "ec703c7179b75c58660af5e9dec524f4a949992f2c7508f5b85371fdbc9cf84c",
+          "titulo": "practical gingerbread recipe without eggs, butter, nor milk"
+        },
+        {
+          "hash": "b3cdd3321900a8d21cce373348910e2d11dfa1e9c3ca22ca033e5b2c4d147512",
+          "titulo": "nua whole wheat cake with malva cream"
+        },
+        {
+          "hash": "62b2ac7f4d244e5e541d766cee3cf33c6be3153048515c25a3e2ef4ecffbdd36",
+          "titulo": "paleo lemon bars"
+        }
+      ]
+    }
+  ]
+}

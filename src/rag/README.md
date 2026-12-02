@@ -2,7 +2,7 @@
 
 Camada de **dados de receitas e busca**: onde as receitas são carregadas, enriquecidas e buscadas.
 
-**Já existe:** carga, embeddings, índices e busca híbrida com RRF. **Ainda não:** padronização de ingredientes, enriquecimento, re-rank e conjunto de avaliação.
+**Já existe:** carga, embeddings, índices e busca híbrida com RRF. **Também:** conjunto de consultas de avaliação em `avaliacao/consultas.json` ([doc](../../docs/avaliacao-conjuntos.md)). **Ainda não:** padronização de ingredientes, enriquecimento e re-rank.
 
 ## O que esta camada cobre
 - **Carga do RecipeNLG Lite** no PostgreSQL (issue S1-06).
