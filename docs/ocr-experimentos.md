@@ -169,7 +169,7 @@ Feita a partir dos textos gerados (`textos.json`) contra os rótulos; os número
 
 ## Próxima rodada, proposta (R7)
 
-- **Resolução de entrada maior** (de 1280 × 960 para 1792 × 1344), com o resto igual à R6. O Donut original usa 2560 × 1920. A T4 tem folga de memória (4,6 de 15 GB), mas cada passo custa cerca de duas vezes mais: umas 3 horas para 2.000 notas em 5 épocas.
+- **Resolução de entrada maior** (de 1280 × 960 para 1792 × 1344), com o resto igual à R6. Preparada no código (parâmetro `entrada` da rodada, gravado no `run.json` e em `entrada.json`) e no notebook (`RODADA = "R7"`). Verificada em CPU: o encoder gera 2.352 vetores (56 × 42) contra 1.200 (40 × 30) na entrada antiga, os pesos do checkpoint carregam sem ajuste, a perda é finita e um passo de treino leva 2,1 vezes o tempo. O Donut original usa 2560 × 1920. A T4 tem folga de memória (4,6 de 15 GB), mas cada passo custa cerca de duas vezes mais: umas 3 horas para 2.000 notas em 5 épocas.
 - **Custo no deploy:** a inferência em CPU também fica mais lenta e usa mais memória; é preciso medir (S2-06 e S3-11) antes de adotar.
 - **Critério:** se os itens lidos em notas de 16 itens ou mais saírem de 4% para 30% ou mais, a causa se confirma.
 
