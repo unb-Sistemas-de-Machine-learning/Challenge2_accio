@@ -75,7 +75,7 @@
         "title": "Body_enviar_nota_notas_post",
         "type": "object"
       },
-      "Body_ler_nota_ocr_post": {
+      "Body_ler_imagem_ocr_post": {
         "properties": {
           "imagem": {
             "contentMediaType": "application/octet-stream",
@@ -87,7 +87,7 @@
         "required": [
           "imagem"
         ],
-        "title": "Body_ler_nota_ocr_post",
+        "title": "Body_ler_imagem_ocr_post",
         "type": "object"
       },
       "ConfirmacaoDeNota": {
@@ -1447,6 +1447,16 @@
           "required": true
         },
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RascunhoDeNota"
+                }
+              }
+            },
+            "description": "Nota já enviada antes: nenhum rascunho novo é criado e `nota_repetida_id` aponta para a nota existente"
+          },
           "201": {
             "content": {
               "application/json": {
@@ -1774,12 +1784,12 @@
     "/ocr": {
       "post": {
         "description": "Só lê a imagem e devolve o JSON do OCR. Não grava nada; serve para testes.\n\nA resposta traz o tempo da leitura no cabeçalho `X-Tempo-Do-Ocr-Segundos`.",
-        "operationId": "ler_nota_ocr_post",
+        "operationId": "ler_imagem_ocr_post",
         "requestBody": {
           "content": {
             "multipart/form-data": {
               "schema": {
-                "$ref": "#/components/schemas/Body_ler_nota_ocr_post"
+                "$ref": "#/components/schemas/Body_ler_imagem_ocr_post"
               }
             }
           },
@@ -1847,7 +1857,7 @@
             "description": "Serviço ainda não implementado"
           }
         },
-        "summary": "Ler Nota",
+        "summary": "Ler Imagem",
         "tags": [
           "ocr"
         ]

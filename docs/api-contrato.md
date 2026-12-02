@@ -4,7 +4,7 @@ O contrato foi escrito **antes** da implementação, para o app e os agentes ava
 
 ## Modo mock
 
-Com `MOCK=1` (variável de ambiente), cada rota responde com o **exemplo do contrato**, sem banco nem OCR. Sem `MOCK`, as rotas respondem `501` com `codigo: nao_implementado` até a implementação entrar (S2-06 e S2-07).
+Com `MOCK=1` (variável de ambiente), cada rota responde com o **exemplo do contrato**, sem banco nem OCR. Sem `MOCK`, a despensa, as notas e o `/ocr` usam o banco e o OCR reais (S2-06 e S2-07); o chat responde `501` com `codigo: nao_implementado` até a S2-14.
 
 ```bash
 # local
@@ -26,7 +26,7 @@ Quem faz o app usa essas respostas desde já; as respostas do mock são fixas (a
 | `POST /despensa/itens` | Adiciona item à mão | `201` `ItemDespensa` |
 | `PATCH /despensa/itens/{id}` | Edita quantidade, unidade, validade ou nome | `200` |
 | `DELETE /despensa/itens/{id}` | Remove o item | `204` |
-| `POST /notas` | **Envia a foto** (multipart, campo `imagem`): lê com o OCR e cria o rascunho | `201` `RascunhoDeNota` |
+| `POST /notas` | **Envia a foto** (multipart, campo `imagem`): lê com o OCR e cria o rascunho | `201` `RascunhoDeNota`; `200` se a nota já foi enviada |
 | `GET /notas/{id}` | Consulta um rascunho | `200` |
 | `POST /notas/{id}/confirmar` | Grava os itens finais na despensa e registra as correções | `200` `NotaConfirmada` |
 | `POST /notas/{id}/descartar` | Descarta o rascunho | `200` |
@@ -36,7 +36,7 @@ Quem faz o app usa essas respostas desde já; as respostas do mock são fixas (a
 ## Fluxo da nota
 
 1. O app envia a foto em `POST /notas`. A API lê com o OCR, checa se a nota já foi enviada e grava um **rascunho**. A resposta traz o `nota_id`, o aviso `repetida` e os itens lidos.
-2. Se `repetida = true`, nenhum rascunho novo é criado: a resposta traz `nota_repetida_id` e o app avisa o usuário.
+2. Se `repetida = true`, nenhum rascunho novo é criado e a resposta é `200` (não `201`). `nota_id` e `nota_repetida_id` apontam para a nota que já existe, com os itens dela, e o app avisa o usuário. A nota existente pode estar em rascunho ou já confirmada. Como a detecção funciona está em [`api-esquema.md`](api-esquema.md).
 3. O usuário revisa item por item. Em `POST /notas/{id}/confirmar`, o app envia a **lista final**: item com `item_id` é um item lido (possivelmente editado); sem `item_id` é um item que o usuário adicionou; item do OCR que ficou fora da lista conta como removido. `data` e `chave_acesso` só vão se o usuário corrigiu.
 4. Os itens entram na despensa só nesse momento, e cada diferença em relação ao OCR vira uma correção (alimenta a DAG `qualidade_ocr`).
 
@@ -47,9 +47,9 @@ Todo erro tem o mesmo formato: `{"codigo": "...", "detalhe": "..."}`.
 | Status | Quando | Códigos |
 |---|---|---|
 | `404` | Item ou nota não existe | `nota_nao_encontrada`, `item_nao_encontrado` |
-| `409` | Estado incompatível (confirmar nota já confirmada ou descartada) | `estado_invalido` |
+| `409` | Estado incompatível (confirmar ou descartar nota que não está em rascunho) ou chave de acesso corrigida que já é de outra nota | `estado_invalido`, `nota_repetida` |
 | `415` | Arquivo que não é JPEG, PNG nem WebP | `tipo_nao_aceito` |
-| `422` | Dados inválidos (campo faltando, quantidade zero, unidade fora da lista), imagem corrompida ou nota ilegível | `dados_invalidos`, `imagem_invalida`, `nota_ilegivel` |
+| `422` | Dados inválidos (campo faltando, quantidade zero, unidade fora da lista, `item_id` de outra nota ou repetido na lista final), imagem corrompida ou nota ilegível (inclui item com unidade ou quantidade impossível: a nota inteira é recusada e o usuário envia outra foto) | `dados_invalidos`, `imagem_invalida`, `nota_ilegivel` |
 | `501` | Rota ainda sem implementação (fora do modo mock) | `nao_implementado` |
 
 ## Decisões

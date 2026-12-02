@@ -4,9 +4,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-from app.routers.ocr import CABECALHO_DO_TEMPO, obter_servico_de_ocr
+from app.routers.ocr import CABECALHO_DO_TEMPO
 from app.servicos import ocr as servico_ocr
-from app.servicos.ocr import ImagemIlegivel, ResultadoDoOcr
+from app.servicos.ocr import ImagemIlegivel, ResultadoDoOcr, obter_servico_de_ocr
 
 JPEG = {"imagem": ("nota.jpg", b"\xff\xd8\xff", "image/jpeg")}
 NOTA = {

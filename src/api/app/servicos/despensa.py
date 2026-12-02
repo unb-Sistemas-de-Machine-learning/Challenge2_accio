@@ -1,0 +1,120 @@
+import psycopg
+from psycopg.rows import dict_row
+
+from app.erros import ErroDeApi
+from app.modelos import (
+    AtualizacaoDeItemDespensa,
+    ItemDespensa,
+    NovoItemDespensa,
+)
+
+COLUNAS = (
+    "id, nome, nome_tbca, quantidade, unidade, validade, origem, criado_em, "
+    "atualizado_em"
+)
+
+
+def _item(linha: dict) -> ItemDespensa:
+    return ItemDespensa.model_validate(linha)
+
+
+def _nao_encontrado(item_id: int) -> ErroDeApi:
+    return ErroDeApi(
+        404, "item_nao_encontrado", f"Não existe item na despensa com o id {item_id}."
+    )
+
+
+def listar(conexao: psycopg.Connection) -> list[ItemDespensa]:
+    with conexao.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(f"SELECT {COLUNAS} FROM itens_despensa ORDER BY nome, id")
+        return [_item(linha) for linha in cursor.fetchall()]
+
+
+def listar_vencimentos(conexao: psycopg.Connection, dias: int) -> list[ItemDespensa]:
+    with conexao.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            f"""
+            SELECT {COLUNAS} FROM itens_despensa
+            WHERE validade IS NOT NULL AND validade <= CURRENT_DATE + %s
+            ORDER BY validade, id
+            """,
+            (dias,),
+        )
+        return [_item(linha) for linha in cursor.fetchall()]
+
+
+def adicionar(
+    conexao: psycopg.Connection,
+    item: NovoItemDespensa,
+    origem: str = "manual",
+    item_nota_id: int | None = None,
+) -> ItemDespensa:
+    with conexao.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            f"""
+            INSERT INTO itens_despensa
+                (nome, quantidade, unidade, validade, origem, item_nota_id)
+            VALUES (%s, %s, %s, %s, %s, %s)
+            RETURNING {COLUNAS}
+            """,
+            (
+                item.nome.strip(),
+                item.quantidade,
+                item.unidade,
+                item.validade,
+                origem,
+                item_nota_id,
+            ),
+        )
+        return _item(cursor.fetchone())
+
+
+def atualizar(
+    conexao: psycopg.Connection, item_id: int, mudancas: AtualizacaoDeItemDespensa
+) -> ItemDespensa:
+    campos = mudancas.model_dump(exclude_unset=True)
+    obrigatorios_nulos = [
+        c
+        for c in ("nome", "quantidade", "unidade")
+        if c in campos and campos[c] is None
+    ]
+    if obrigatorios_nulos:
+        raise ErroDeApi(
+            422,
+            "dados_invalidos",
+            f"Não pode ser nulo: {', '.join(obrigatorios_nulos)}.",
+        )
+    if not campos:
+        return obter(conexao, item_id)
+    atribuicoes = ", ".join(f"{campo} = %s" for campo in campos)
+    with conexao.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            f"""
+            UPDATE itens_despensa SET {atribuicoes}, atualizado_em = now()
+            WHERE id = %s RETURNING {COLUNAS}
+            """,
+            (*campos.values(), item_id),
+        )
+        linha = cursor.fetchone()
+    if linha is None:
+        raise _nao_encontrado(item_id)
+    return _item(linha)
+
+
+def obter(conexao: psycopg.Connection, item_id: int) -> ItemDespensa:
+    with conexao.cursor(row_factory=dict_row) as cursor:
+        cursor.execute(
+            f"SELECT {COLUNAS} FROM itens_despensa WHERE id = %s", (item_id,)
+        )
+        linha = cursor.fetchone()
+    if linha is None:
+        raise _nao_encontrado(item_id)
+    return _item(linha)
+
+
+def remover(conexao: psycopg.Connection, item_id: int) -> None:
+    removidos = conexao.execute(
+        "DELETE FROM itens_despensa WHERE id = %s", (item_id,)
+    ).rowcount
+    if removidos == 0:
+        raise _nao_encontrado(item_id)
