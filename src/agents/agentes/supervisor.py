@@ -96,6 +96,7 @@ def conversar(
     rastreador=None,
     ambiente: Ambiente = "teste",
     tags: tuple[str, ...] = (),
+    callbacks: tuple = (),
 ) -> dict:
     """Um turno da conversa: devolve a resposta, a rota seguida e o estado.
 
@@ -107,7 +108,7 @@ def conversar(
         "configurable": {"thread_id": conversa_id},
         "recursion_limit": LIMITE_DE_PASSOS,
         "run_name": "turno",
-        "callbacks": [rastreador] if rastreador else [],
+        "callbacks": [*([rastreador] if rastreador else []), *callbacks],
         "metadata": {
             "langfuse_session_id": conversa_id,
             "langfuse_tags": [ambiente, *tags],
