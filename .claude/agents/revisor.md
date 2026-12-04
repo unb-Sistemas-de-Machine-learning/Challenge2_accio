@@ -14,6 +14,6 @@ Verifique, nesta ordem:
 3. **Contrato e integração**: muda o OpenAPI, o esquema do banco ou a interface de uma tool? Quem é afetado (app, agentes, DAGs)?
 4. **Testes**: lógica nova tem teste? Testes rodam sem rede, sem LLM real e sem baixar modelo? Passam (`pytest`)?
 5. **Esteira**: o CI cobre o que mudou? Dockerfile e Compose continuam válidos? Algo novo precisa de segredo no GitHub?
-6. **Custo**: chamadas de LLM em laço, recursos da AWS ligados sem necessidade.
+6. **Custo**: chamadas de LLM em laço, VM da Azure ligada (não desalocada) sem necessidade.
 
 Devolva uma lista curta por severidade (bloqueia / importante / detalhe), cada item com arquivo e linha, o problema e a correção sugerida. Termine com os critérios de aceite da issue que ainda não estão atendidos. Se estiver tudo certo, diga isso em uma linha.
