@@ -13,6 +13,7 @@ Um **supervisor** com **dois especialistas independentes**:
 - `agentes/inventario.py` e `agentes/receitas.py`: os dois especialistas.
 - `agentes/ferramentas/`: tools, que chamam os serviços de `src/api` e a busca de `src/rag`, sem passar por HTTP.
 - `agentes/prompts/`: prompts versionados, separados da lógica.
+- `agentes/conversa.py`: chat no terminal para conversar com o grafo real (`PYTHONPATH=.:../api:../rag python -m agentes.conversa --ajuda`; roteiro em [`docs/agentes.md`](../../docs/agentes.md)).
 - `avaliacao/conversas.json`: as 31 conversas do S1-09.
 - Ainda não: leitura de nota (S3-01), perfis e endpoint de chat (S3-02), LangFuse nos agentes (S2-15).
 

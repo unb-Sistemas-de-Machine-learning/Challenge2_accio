@@ -50,11 +50,51 @@ Um dado inválido (unidade fora das sete aceitas, quantidade negativa, item inex
 - **Prompts versionados.** Ficam em `agentes/prompts/*.md`, com a versão na primeira linha (`supervisor-v2`, `inventario-v3`, `receitas-v3`). A versão fica disponível em `agente.versao_do_prompt`, para ir ao metadado do trace (S2-15).
 - **Anti-alucinação.** O agente de Receitas só sugere receitas que a busca devolveu, cita título e id, e só afirma o que a pessoa consegue fazer depois de `cruzar_com_despensa`. O modo de preparo é a tradução do texto de `ver_receita`, sem passos acrescentados.
 
+## Rastreio no LangFuse (S2-15)
+
+`conversar(grafo, texto, conversa_id, rastreador=..., ambiente="teste" | "demo", tags=(...))` liga o turno ao LangFuse pelo `CallbackHandler` do LangChain. Sem instrumentar nada à mão, cada turno vira um traço chamado `turno`, com os nós `supervisor`, `inventario` e `receitas`, e dentro deles as chamadas ao modelo e cada tool com entrada e saída.
+
+- **Sessão = conversa.** O `conversa_id` vira `langfuse_session_id`: os turnos de uma conversa aparecem juntos, e o painel soma custo e tempo por sessão.
+- **Tags.** Todo turno leva `teste` ou `demo` (padrão `teste`, para uma conversa de demonstração nunca ser marcada por engano) mais tags livres, como `s3-12`.
+- **Versão dos prompts.** Vai no metadado do turno (`versoes_dos_prompts`: supervisor, inventario, receitas), para comparar resultados entre versões do prompt.
+- **Um rastreador por turno.** Crie com `criar_rastreador(config)`; em scripts curtos, chame `langfuse.flush()` antes de sair.
+
+**Verificado em 02/12/2026** com o DeepSeek real, em dois turnos de uma conversa (sessão `s2-15-4ca477`): o painel mostra o turno com 20 e 26 observações, as tools chamadas (`consultar_despensa`, `remover_item`; `buscar_receitas`, `cruzar_com_despensa`), o tempo de cada turno (4,3 s e 11,6 s) e as tags `teste` e `s2-15` ligadas à sessão. Tokens de entrada, saída e cache aparecem por chamada.
+
+**Custo em dólar.** O modelo se chama `deepseek-flash` e o LangFuse não traz preço para ele, então o custo aparece zero até o modelo ser cadastrado em *Settings > Models* do projeto. Preços por milhão de tokens, da [página da DeepSeek](https://api-docs.deepseek.com/quick_start/pricing/), em tarifa de **fora do pico**: entrada com cache miss US$ 0,15, entrada com cache hit US$ 0,003 (tipo de uso `input_cache_read`) e saída US$ 0,60.
+
+A DeepSeek cobra o **dobro no pico**: 01h–04h e 06h–10h UTC, de segunda a sexta, exceto feriados chineses (22h–01h e 03h–07h em Brasília). O LangFuse aceita um preço só por modelo, então o custo registrado usa a tarifa de fora do pico e é, em conversas feitas no pico, **até 2× menor que o real**. A estimativa da S3-12 deve citar os dois valores. Os tokens (entrada, saída e cache) são gravados por chamada e permitem recalcular o custo.
+
+## Conversar com o agente no terminal
+
+O comando abre um chat com o grafo real (supervisor, especialistas, DeepSeek, LangFuse). Ele mostra, a cada mensagem, as tools que o agente chamou (`·`), o que elas devolveram (`→`), a rota do supervisor e o link do traço no LangFuse.
+
+```bash
+cd src/agents
+# banco com a despensa e as receitas carregadas (src/rag); o .env precisa de LLM_* e LANGFUSE_*
+export DATABASE_URL=postgresql://USUARIO:SENHA@127.0.0.1:PORTA/receitas
+PYTHONPATH=.:../api:../rag python -m agentes.conversa --esquema meu_teste --despensa-de-exemplo
+```
+
+- `--esquema NOME` cria um esquema isolado no banco (apagando o anterior), para não mexer na despensa real; `--despensa-de-exemplo` o enche com os 12 itens das conversas de teste. Sem `--esquema`, o chat usa a despensa que está no banco.
+- `--ambiente demo` marca a conversa como demonstração no LangFuse (o padrão é `teste`). `--sem-rastreio` desliga o LangFuse e `--silencioso` esconde as tools. `/sair` encerra.
+- `PYTHONPATH` é necessário porque os agentes importam a API (`app`) e o RAG (`receitas`) como bibliotecas; no pytest isso vem do `pytest.ini`.
+- Precisa de um ambiente com `src/agents/requirements.txt` e `src/rag/requirements-embeddings.txt` (o MiniLM carrega na primeira busca de receita).
+
+Experimentos para entender o desenho:
+
+1. **Roteamento.** Mande "o que tenho em casa?", "me sugere um jantar" e "oi". Veja a `rota` mudar: `inventario`, `receitas` e resposta direta.
+2. **Plano misto.** "comprei 6 ovos, o que faço pro jantar?" roda `['inventario', 'receitas']`, nessa ordem. Compare com `acabou o feijão`.
+3. **Memória.** Peça receitas e depois "como faço a segunda?". Reinicie o comando e repita: sem a memória, ele não sabe de qual receita você fala.
+4. **D7 e D8.** Observe nas tools `buscar_receitas` e `cruzar_com_despensa` que o modelo reescreve o pedido e traduz a despensa para o inglês.
+5. **Fora do escopo e erro.** Pergunte "qual a capital da França?" (o supervisor responde sozinho, sem tools). Tente "adiciona 2 kg de arroz com validade 31/02" e veja o `{"erro": ...}` voltar ao modelo.
+6. **Traço.** Abra o link do traço e compare com o que o terminal mostrou: o LangFuse tem as mesmas tools e também os prompts completos, os tokens e o tempo.
+
 ## Como testamos
 
 Há dois níveis, e os dois são necessários.
 
-1. **No CI, sem LLM** (60 testes). O modelo é um `ModeloFalso` que devolve uma sequência combinada de respostas e chamadas de tool. As tools rodam contra o Postgres do CI. Testa-se o laço de cada agente, o caminho completo de "o que posso cozinhar hoje?" (despensa semeada, busca e cruzamento), as arestas do supervisor, a memória por conversa, o isolamento entre conversas, a falha de infraestrutura e que só a resposta final entra no histórico. Um grupo de testes usa a **conexão de produção** (`psycopg.connect`, sem autocommit), para provar que a alteração é confirmada. Na CI (`CI=true`) a falta de `TEST_DATABASE_URL` **falha** o teste em vez de pulá-lo.
+1. **No CI, sem LLM** (65 testes). O modelo é um `ModeloFalso` que devolve uma sequência combinada de respostas e chamadas de tool. As tools rodam contra o Postgres do CI. Testa-se o laço de cada agente, o caminho completo de "o que posso cozinhar hoje?" (despensa semeada, busca e cruzamento), as arestas do supervisor, a memória por conversa, o isolamento entre conversas, a falha de infraestrutura e que só a resposta final entra no histórico. Um grupo de testes usa a **conexão de produção** (`psycopg.connect`, sem autocommit), para provar que a alteração é confirmada. Na CI (`CI=true`) a falta de `TEST_DATABASE_URL` **falha** o teste em vez de pulá-lo.
 2. **Manual, com o LLM real.** O modelo falso não revela falhas de prompt. Rodar o DeepSeek de verdade achou, entre outros: o agente anexando avisos de validade que ninguém pediu, o Inventário comentando a parte de receita de um pedido misto, e o Receitas acrescentando um passo que a receita não tinha. Cada um virou uma regra no prompt e, quando possível, um teste.
 
 ### Acerto do roteamento (31 conversas do S1-09)
@@ -80,7 +120,6 @@ O número que vale como estimativa é o **90% da primeira versão**. A avaliaç�
 - **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; entram na estimativa de custo da S3-12.
 - **Sem re-rank.** As 5 receitas são as 5 primeiras do RRF; o cross-encoder entra na S2-13.
 - **Sem leitura de nota e sem perfis.** `ler_nota` e o porteiro são a S3-01; os perfis prático e nutrição e o endpoint de chat são a S3-02.
-- **Sem rastreio.** A integração com o LangFuse (custo e latência por conversa) é a S2-15.
 - **Memória em processo.** Reiniciar a API apaga as conversas.
 - **Um turno, um plano.** O supervisor não reavalia o plano no meio do turno: se um especialista falhar, o seguinte ainda roda.
 

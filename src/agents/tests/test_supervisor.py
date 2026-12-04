@@ -1,5 +1,6 @@
 import pytest
 from falsos import AgenteFalso, ModeloFalso, chamada
+from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from agentes.inventario import criar_agente_de_inventario
@@ -142,3 +143,33 @@ def test_falha_do_llm_no_supervisor_tambem_e_tratada():
     saida = conversar(grafo, "oi", "c1")
 
     assert saida["resposta"] == RESPOSTA_DE_FALHA
+
+
+class Gravador(BaseCallbackHandler):
+    def __init__(self):
+        self.raizes = []
+
+    def on_chain_start(self, serialized, inputs, *, run_id, parent_run_id=None, **kw):
+        if parent_run_id is None:
+            self.raizes.append({"nome": kw.get("name"), **(kw.get("metadata") or {})})
+
+
+def test_o_turno_chega_ao_rastreador_com_sessao_tag_e_versoes_dos_prompts():
+    grafo, *_ = montar(Decisao(etapas=["receitas"]), Decisao(etapas=["receitas"]))
+    gravador = Gravador()
+
+    conversar(grafo, "oi", "c9", rastreador=gravador, ambiente="demo", tags=("s2-15",))
+    conversar(grafo, "e agora?", "c9", rastreador=gravador)
+
+    primeiro, segundo = gravador.raizes
+    assert primeiro["nome"] == "turno"
+    assert primeiro["langfuse_session_id"] == "c9"
+    assert primeiro["langfuse_tags"] == ["demo", "s2-15"]
+    assert primeiro["versoes_dos_prompts"]["supervisor"] == "supervisor-v2"
+    assert segundo["langfuse_tags"] == ["teste"]
+
+
+def test_sem_rastreador_o_turno_roda_normalmente():
+    grafo, *_ = montar(Decisao(etapas=["receitas"]))
+
+    assert conversar(grafo, "oi", "c1")["resposta"] == "Sugiro um omelete."
