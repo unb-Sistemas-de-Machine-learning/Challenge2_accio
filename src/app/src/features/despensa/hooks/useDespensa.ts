@@ -1,0 +1,160 @@
+import { useRef, useState } from "react";
+import { DadosProduto, isProduto, Produto } from "../types";
+
+const API = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
+
+async function requisitar(path: string, init?: RequestInit): Promise<Response> {
+  const resposta = await fetch(`${API}${path}`, init);
+  if (!resposta.ok) {
+    const detalhe = await resposta.text();
+    throw new Error(detalhe || `Erro HTTP ${resposta.status}`);
+  }
+  return resposta;
+}
+
+function mensagemDoErro(erro: unknown, fallback: string): string {
+  return erro instanceof Error ? erro.message : fallback;
+}
+
+export function useDespensa() {
+  const listaCarregada = useRef(false);
+  const [produtos, setProdutos] = useState<Produto[]>([]);
+  const [carregando, setCarregando] = useState(false);
+  const [salvando, setSalvando] = useState(false);
+  const [excluindoId, setExcluindoId] = useState<number | null>(null);
+  const [erro, setErro] = useState("");
+  const [resultado, setResultado] = useState("");
+
+  async function carregar() {
+    setCarregando(true);
+    setErro("");
+    setProdutos([]);
+    listaCarregada.current = false;
+    try {
+      const resposta = await requisitar("/despensa");
+      const dados: unknown = await resposta.json();
+      if (!Array.isArray(dados) || !dados.every(isProduto)) {
+        throw new Error("A API retornou uma lista de produtos inválida.");
+      }
+      setProdutos(dados);
+      listaCarregada.current = true;
+    } catch (falha) {
+      setErro(mensagemDoErro(falha, "Não foi possível carregar a despensa."));
+    } finally {
+      setCarregando(false);
+    }
+  }
+
+  async function adicionar(dados: DadosProduto): Promise<boolean> {
+    setSalvando(true);
+    setErro("");
+    try {
+      const resposta = await requisitar("/despensa/itens", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados),
+      });
+      const criado: unknown = await resposta.json();
+      if (!isProduto(criado)) {
+        throw new Error("A API retornou um produto criado inválido.");
+      }
+      if (listaCarregada.current) {
+        setProdutos((atuais) => [
+          ...atuais.filter((produto) => produto.id !== criado.id),
+          criado,
+        ]);
+      } else {
+        try {
+          const lista = await requisitar("/despensa");
+          const dados: unknown = await lista.json();
+          if (!Array.isArray(dados) || !dados.every(isProduto)) {
+            throw new Error("A API retornou uma lista de produtos inválida.");
+          }
+          setProdutos([
+            ...dados.filter((produto) => produto.id !== criado.id),
+            criado,
+          ]);
+          listaCarregada.current = true;
+        } catch (falha) {
+          setProdutos((atuais) => [
+            ...atuais.filter((produto) => produto.id !== criado.id),
+            criado,
+          ]);
+          setErro(
+            `Produto adicionado, mas a lista não foi atualizada: ${mensagemDoErro(
+              falha,
+              "erro desconhecido",
+            )}`,
+          );
+        }
+      }
+      setResultado(`POST /despensa/itens -> ${resposta.status}`);
+      return true;
+    } catch (falha) {
+      setErro(mensagemDoErro(falha, "Não foi possível adicionar o produto."));
+      return false;
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function atualizar(id: number, dados: DadosProduto): Promise<boolean> {
+    setSalvando(true);
+    setErro("");
+    try {
+      const resposta = await requisitar(`/despensa/itens/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados),
+      });
+      const atualizado: unknown = await resposta.json();
+      if (!isProduto(atualizado)) {
+        throw new Error("A API retornou um produto atualizado inválido.");
+      }
+      setProdutos((atuais) =>
+        atuais.map((produto) => (produto.id === atualizado.id ? atualizado : produto)),
+      );
+      setResultado(`PATCH /despensa/itens/${atualizado.id} -> ${resposta.status}`);
+      return true;
+    } catch (falha) {
+      setErro(mensagemDoErro(falha, "Não foi possível atualizar o produto."));
+      return false;
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  async function remover(produto: Produto): Promise<boolean> {
+    setExcluindoId(produto.id);
+    setErro("");
+    try {
+      await requisitar(`/despensa/itens/${produto.id}`, { method: "DELETE" });
+      setProdutos((atuais) => atuais.filter((item) => item.id !== produto.id));
+      setResultado(`DELETE /despensa/itens/${produto.id} -> 204`);
+      return true;
+    } catch (falha) {
+      setErro(mensagemDoErro(falha, "Não foi possível excluir o produto."));
+      return false;
+    } finally {
+      setExcluindoId(null);
+    }
+  }
+
+  function limparErro() {
+    setErro("");
+  }
+
+  return {
+    produtos,
+    carregando,
+    salvando,
+    excluindoId,
+    erro,
+    resultado,
+    carregar,
+    adicionar,
+    atualizar,
+    remover,
+    limparErro,
+  };
+}
