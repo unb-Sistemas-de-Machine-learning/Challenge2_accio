@@ -10,6 +10,30 @@ Camada de **API** do projeto. O app e os agentes chamam **os mesmos serviços** 
 - **Endpoint de chat:** entrada para o supervisor de `src/agents`.
 - **Esquema do banco** e migrações (PostgreSQL).
 
+## Contrato e modo mock
+O contrato está em `openapi.json` (gerado do código) e descrito em [`docs/api-contrato.md`](../../docs/api-contrato.md). Com `MOCK=1`, a API responde com os exemplos do contrato:
+
+```bash
+MOCK=1 uvicorn app.main:app --port 8000   # documentação em http://localhost:8000/docs
+python -m app.exportar_openapi            # regenera o openapi.json depois de mudar o contrato
+```
+
+## OCR real
+Com `OCR_REVISAO` (tag dos pesos no Hugging Face), a API carrega o Donut na subida e `POST /ocr` lê a foto de verdade. Precisa do código de `src/ocr` e de `torch`, `transformers` e `peft` instalados (a imagem Docker ainda não os tem). Detalhes em [`docs/ocr-inferencia.md`](../../docs/ocr-inferencia.md).
+
+```bash
+PYTHONPATH=../ocr OCR_REVISAO=r3 uvicorn app.main:app --port 8000
+```
+
+## Esquema e migrações
+Tabelas da despensa e das notas em `migrations/` (SQL numerado), descritas em [`docs/api-esquema.md`](../../docs/api-esquema.md). Aplicar:
+
+```bash
+DATABASE_URL=postgresql://... python -m app.migracoes
+```
+
+Os testes com banco usam `TEST_DATABASE_URL` (sem ela, são ignorados).
+
 ## Ferramentas
 - Python e **FastAPI** (gera a documentação OpenAPI automaticamente).
 - **Pydantic** para validar entradas e saídas.

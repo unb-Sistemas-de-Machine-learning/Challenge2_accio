@@ -1,6 +1,9 @@
 import os
+from collections.abc import Iterator
 
 import psycopg
+
+from app.mock import modo_mock
 
 TIMEOUT_CONEXAO_SEGUNDOS = 3
 
@@ -14,3 +17,14 @@ def banco_disponivel() -> bool:
         return True
     except psycopg.Error:
         return False
+
+
+def obter_conexao() -> Iterator[psycopg.Connection | None]:
+    """Uma conexão por requisição: confirma ao sair e desfaz se der erro."""
+    if modo_mock():
+        yield None
+        return
+    with psycopg.connect(
+        os.getenv("DATABASE_URL", ""), connect_timeout=TIMEOUT_CONEXAO_SEGUNDOS
+    ) as conexao:
+        yield conexao

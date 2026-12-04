@@ -10,7 +10,26 @@ Orquestração dos pipelines de dados com **Apache Airflow**.
 
 O **treino do OCR é manual** (Colab ou Kaggle), não é uma DAG.
 
-## O que vai ficar aqui
+**Já existe:** Airflow no Compose e uma DAG de exemplo. **Ainda não:** as quatro DAGs acima. Como ligar e desligar está no [README da raiz](../../README.md#airflow-opcional).
+
+## Organização
+| Caminho | Conteúdo |
+|---|---|
+| `dags/` | definições das DAGs (só orquestração) |
+| `tarefas/` | lógica das tarefas em funções Python |
+| `scripts/` | preparação do banco e verificação das DAGs |
+| `Dockerfile`, `requirements.txt` | imagem do Airflow |
+
+Testes, sem precisar do Airflow:
+```bash
+cd src/airflow
+python3.11 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-dev.txt
+ruff check . && ruff format --check . && pytest
+```
+A imagem usa Python 3.13 e a CI testa as funções em 3.11: o código das tarefas precisa rodar nos dois.
+
+## O que esta camada cobre
 - Pasta `dags/` com as definições das DAGs (só orquestração).
 - A lógica de cada tarefa em **funções Python testáveis**, para rodar sem o Airflow. A DAG só chama essas funções.
 - Configuração do Airflow para Docker Compose (issue S1-07).
