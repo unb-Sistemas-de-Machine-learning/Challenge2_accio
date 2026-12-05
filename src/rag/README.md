@@ -115,6 +115,14 @@ python -m receitas.obsoletas --apagar N
 ```
 Se a quantidade não conferir, nada é apagado. A exclusão não pode ser desfeita; para recuperar uma receita, ela precisa voltar a passar na carga e ter o embedding gerado de novo, com outro `id`.
 
+### 7. Nutrição (TACO)
+Precisa de `LLM_API_KEY` no ambiente. Baixa e carrega a TACO; depois estima o açúcar, mapeia os ingredientes para a TACO e calcula a nutrição de cada receita:
+```bash
+python -m receitas.taco
+python -m receitas.nutricao
+```
+O mapa fica em cache na tabela `mapa_ingredientes`: rodar de novo só pergunta ao LLM os nomes novos. Para conferir a acurácia, gere a amostra (`python -m receitas.amostra_mapa`), preencha `sim` ou `nao` nas colunas de conferência e rode `python -m receitas.amostra_mapa acuracia`. Detalhes em [Receitas](../../docs/receitas.md#nutrição-s2-10).
+
 ## Outras tarefas
 ### Explorar os dados
 Dentro de `src/rag`, com os dados baixados:

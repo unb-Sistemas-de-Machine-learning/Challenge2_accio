@@ -127,3 +127,18 @@ def calcular_nutricao(conexao: psycopg.Connection) -> dict[str, int]:
         "receitas": len(atualizacoes),
         "estimadas": sum(1 for a in atualizacoes if a["estimada"]),
     }
+
+
+if __name__ == "__main__":
+    import os
+
+    from receitas.esquema import aplicar_esquema
+    from receitas.llm import ClienteLLM
+    from receitas.nutricao_llm import estimar_acucar, mapear_ingredientes
+
+    cliente = ClienteLLM.do_ambiente()
+    with psycopg.connect(os.environ["DATABASE_URL"]) as conexao:
+        aplicar_esquema(conexao)
+        print("Açúcar estimado em", estimar_acucar(conexao, cliente), "alimentos")
+        print(mapear_ingredientes(conexao, cliente))
+        print(calcular_nutricao(conexao))

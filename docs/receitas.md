@@ -221,3 +221,57 @@ A issue não define um número. Adotamos como meta menos de 500 ms por busca, co
 | Carregar o modelo (uma vez, ao iniciar) | cerca de 5 s |
 
 O cenário mais lento foi o filtro de despensa com 3 itens; com 15 e 30 itens ficou mais rápido. A causa não foi investigada. As medidas são de um notebook com 12 threads, banco local e um usuário por vez; não houve teste de carga nem medição no ambiente de deploy.
+
+## Nutrição (S2-10)
+Cada receita ganha calorias, proteína, gordura, carboidrato e açúcar, calculados a partir dos ingredientes padronizados (S2-09) e de uma tabela brasileira de composição de alimentos.
+
+### Fonte: TACO, não TBCA
+| | |
+|---|---|
+| Tabela | TACO, 4ª edição revisada e ampliada (NEPA/Unicamp, 2011), 597 alimentos, valores por 100 g |
+| Arquivos usados | CSV do projeto [raulfdm/taco-api](https://github.com/raulfdm/taco-api) (licença MIT), gerados a partir da planilha oficial do NEPA; fixados no commit `06e466a` e conferidos por SHA-256 ([`taco.py`](../src/rag/receitas/taco.py)) |
+| Licença | a publicação permite reprodução total ou parcial, desde que citada a fonte |
+| Tratamento do original | `Tr` (traço) virou 0; `NA` e `*` (em reavaliação) viraram vazio |
+
+**Por que a TACO (decisão do Yan, 04/12):** a TBCA (USP) só tem consulta pelo site, sem arquivo para baixar; raspar o site não cabia no prazo. A TACO tem planilha pública e é a tabela brasileira mais citada. **Limitação:** a TACO não tem açúcar, e 6 alimentos não têm calorias (entre eles o leite integral).
+
+### Como funciona
+1. **Tabela no banco:** `alimentos_nutricao`, carga idempotente ([`006_nutricao.sql`](../src/rag/sql/006_nutricao.sql)).
+2. **Açúcar e lacunas:** o LLM (DeepSeek, em lote) estima o açúcar por 100 g de cada alimento da TACO e preenche só os nutrientes que a TACO deixa vazios. O que a TACO tem nunca é sobrescrito. Quando são as calorias que vêm do LLM, o alimento fica marcado (`kcal_estimada`).
+3. **Mapa de ingredientes** (`mapa_ingredientes`, [`nutricao_llm.py`](../src/rag/receitas/nutricao_llm.py)): cada nome em inglês é mapeado **uma vez** para um alimento da TACO, em lotes de 40 nomes com 8 chamadas em paralelo. O LLM recebe a lista dos 597 alimentos e devolve, para cada nome, o alimento, o peso de 1 xícara (240 ml) e o peso de 1 unidade. Sem alimento equivalente na TACO, ele estima os nutrientes por 100 g. A tabela é o cache: rodar de novo só pergunta o que falta.
+4. **Cálculo por receita** ([`nutricao.py`](../src/rag/receitas/nutricao.py)): quantidade e unidade viram gramas (massa por tabela fixa; volume pelo peso da xícara; contagem pelo peso da unidade). A soma vai para `nutricao_total`. O valor **por porção** (as colunas `kcal`, `gordura_g` etc., que os filtros e o contrato usam) é o total dividido por `porcoes`, que vem da S2-11.
+5. **Marca de estimativa:** `nutricao_estimada` fica verdadeira quando mais de 10% das calorias da receita vêm de estimativas do LLM, ou quando um item com quantidade não pôde ser convertido em gramas.
+
+**Por que um LLM em lote e não um agente:** é uma tarefa de dados repetitiva, com entrada e saída fixas; um agente só aumentaria custo e variação. O modo JSON do DeepSeek garante resposta interpretável; as respostas são casadas pela posição do ingrediente no lote (e não pelo nome repetido, que o modelo às vezes "limpa"), e números fora de faixa (kcal acima de 900 por 100 g, pesos acima de 5 kg) são descartados.
+
+### Resultado (05/12)
+| Medida | Valor |
+|---|---|
+| Nomes de ingredientes distintos | 10.450 (2 sem letras foram ignorados) |
+| Nomes com alimento da TACO | 7.089 (67,8%) |
+| Ocorrências nas receitas com alimento da TACO | 71,9% dos 66.892 itens |
+| Nomes com os dois pesos preenchidos | 99,5% |
+| Receitas com nutrição total | 6.405 |
+| Receitas marcadas como estimativa | 2.252 (35%) |
+| Mediana de calorias por receita inteira | 1.646 kcal |
+| Tempo do mapa completo | 180 s; açúcar dos 597 alimentos em 10 s |
+
+Os nomes sem correspondência são sobretudo temperos, água e condimentos (`black pepper`, `vanilla extract`, `cumin`, `baking soda`), que a TACO não tem e que pesam pouco nas calorias. As receitas marcadas como estimativa vêm de ingredientes calóricos ausentes da TACO (cream cheese, lula, tortilhas, vinho) e do leite, cujas calorias a TACO não traz.
+
+Para rodar fora do Airflow (precisa de `LLM_API_KEY` no ambiente):
+```bash
+python -m receitas.taco                 # baixa e carrega a TACO
+```
+O mapa e o cálculo serão tarefas da DAG `enriquecimento_receitas` (S2-12).
+
+### Acurácia conferida à mão
+Amostra de 50 ingredientes sorteada **por ocorrência** nas receitas (ingredientes frequentes pesam mais), de forma determinística: [`amostra_mapa_taco.csv`](../src/rag/avaliacao/amostra_mapa_taco.csv). Para cada linha, quem confere marca se o alimento está certo e se os pesos são plausíveis; `python -m receitas.amostra_mapa acuracia` calcula a taxa.
+
+**Pendente:** resultado da conferência.
+
+### Riscos e limitações
+- O mapa e os pesos são decisões de um LLM. Erros vistos na amostra: `pepper` mapeado para pimentão (nas receitas americanas costuma ser pimenta-do-reino), `sun dried tomatoes` para tomate cru (calorias muito menores), `olive oil spray` com 216 g por unidade.
+- O açúcar é sempre estimado pelo LLM, inclusive para alimentos da TACO.
+- 65 receitas somam 0 kcal (todos os itens sem quantidade ou sem correspondência) e 142 passam de 10.000 kcal (receitas de rendimento grande ou conversões erradas, como óleo para fritura contado inteiro). A checagem de faixa por porção entra na DAG 2 (S2-12).
+- A coluna `ner` do RecipeNLG às vezes traz pedaços do texto em vez do ingrediente (`boneless`, `medium`), que não têm nutrição confiável.
+- Sem porções, as colunas por porção continuam vazias e os filtros de calorias não filtram nada (até a S2-11).
