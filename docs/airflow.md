@@ -46,6 +46,9 @@ Verificado conectando pela rede: `airflow` não conecta ao banco da aplicação 
 ## DAG de exemplo
 [`exemplo_contar_receitas`](../src/airflow/dags/exemplo_contar_receitas.py) conta as receitas e falha com mensagem clara se a tabela estiver vazia. A DAG só orquestra; a lógica está em [`tarefas/exemplo.py`](../src/airflow/tarefas/exemplo.py).
 
+## DAG `ingestao_receitas`
+Baixa, valida e carrega as receitas de forma idempotente. Detalhes e resultado em [Receitas](receitas.md#dag-ingestao_receitas-s2-09). Ela usa a conexão `receitas_db` e a pasta `data/raw`, montada com escrita. No Linux, `AIRFLOW_UID` no `.env` deve ser o seu uid (`id -u`) para o Airflow conseguir gravar nessa pasta.
+
 ## Segredos e manutenção
 - Os valores ficam só no `.env`. `AIRFLOW_DB_PASSWORD`, `AIRFLOW_LEITURA_PASSWORD` e `AIRFLOW_RECEITAS_PASSWORD` vão em URLs: use letras, números, `_` e `-`.
 - A preparação redefine as senhas do painel e dos usuários do banco a cada execução, a partir do `.env`. Para trocá-las, mude o `.env` e ligue o perfil de novo (a troca por um valor diferente ainda não foi testada).
