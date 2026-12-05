@@ -1,4 +1,4 @@
-import { ScrollView, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import AppButton from "../../../components/AppButton";
 import { colors } from "../../../theme/colors";
 
@@ -16,33 +16,32 @@ export default function NotasAcoes({
   onTirarFoto,
 }: Props) {
   return (
-    <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24 }}>
-      <View style={{ gap: 16 }}>
-        <Text
-          style={{
-            color: colors.text,
-            fontSize: 22,
-            fontWeight: "bold",
-            textAlign: "center",
-          }}
-        >
-          Enviar nota
+    <View style={{ gap: 10 }}>
+      <Text
+        style={{
+          color: colors.text,
+          fontSize: 15,
+          fontWeight: "700",
+        }}
+      >
+        Usar nota fiscal
+      </Text>
+      <AppButton
+        title="Escolher foto da galeria"
+        onPress={onAnexarFoto}
+        disabled={enviando}
+      />
+      <AppButton
+        title="Tirar foto da nota"
+        onPress={onTirarFoto}
+        disabled={enviando}
+        variant="secondary"
+      />
+      {resultado ? (
+        <Text selectable style={{ color: colors.text, lineHeight: 20 }}>
+          {resultado}
         </Text>
-        <AppButton
-          title="Anexar uma foto"
-          onPress={onAnexarFoto}
-          disabled={enviando}
-        />
-        <AppButton
-          title="Tirar foto agora"
-          onPress={onTirarFoto}
-          disabled={enviando}
-          variant="secondary"
-        />
-        {resultado ? (
-          <Text selectable style={{ color: colors.text }}>{resultado}</Text>
-        ) : null}
-      </View>
-    </ScrollView>
+      ) : null}
+    </View>
   );
 }

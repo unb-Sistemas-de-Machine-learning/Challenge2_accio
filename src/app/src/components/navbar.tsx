@@ -8,12 +8,9 @@ import { colors } from "../theme/colors";
 const ROTAS = [
   { titulo: "Início", caminho: "/", grupo: "Navegação" },
   { titulo: "Despensa", caminho: "/despensa", grupo: "Principais" },
-  { titulo: "Notas", caminho: "/notas", grupo: "Principais" },
   { titulo: "Receitas", caminho: "/receitas", grupo: "Principais" },
   { titulo: "Perfil", caminho: "/perfil", grupo: "Conta" },
-  { titulo: "Chat", caminho: "/chat", grupo: "Test" },
   { titulo: "Health", caminho: "/health", grupo: "Test" },
-  { titulo: "OCR", caminho: "/ocr", grupo: "Test" },
 ] as const;
 
 export default function Navbar() {

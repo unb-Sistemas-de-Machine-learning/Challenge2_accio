@@ -1,7 +1,8 @@
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import AppButton from "../../../components/AppButton";
 import { colors } from "../../../theme/colors";
-import { DIFICULDADES, Dificuldade, PedidoDeReceitas } from "../types";
+import { DIFICULDADES } from "../types";
+import type { Dificuldade } from "../types";
 
 type Props = {
   produtos: string;
@@ -17,7 +18,7 @@ type Props = {
   orientacoesAdicionais: string;
   setOrientacoesAdicionais: (valor: string) => void;
   erro: string;
-  pedido: PedidoDeReceitas | null;
+  buscando: boolean;
   onPrepararPedido: () => void;
 };
 
@@ -35,7 +36,7 @@ export default function ReceitasForm({
   orientacoesAdicionais,
   setOrientacoesAdicionais,
   erro,
-  pedido,
+  buscando,
   onPrepararPedido,
 }: Props) {
   return (
@@ -178,29 +179,10 @@ export default function ReceitasForm({
 
       {erro ? <Text style={{ color: colors.danger }}>{erro}</Text> : null}
       <AppButton
-        title="Preparar pedido para o agente"
+        title={buscando ? "Buscando receita..." : "Pedir receita"}
+        disabled={buscando}
         onPress={onPrepararPedido}
       />
-
-      {pedido ? (
-        <View
-          style={{
-            gap: 8,
-            padding: 12,
-            backgroundColor: colors.primarySoft,
-            borderRadius: 8,
-          }}
-        >
-          <Text style={{ color: colors.text, fontWeight: "bold" }}>Requisição preparada</Text>
-          <Text style={{ color: colors.text }}>
-            A integração com o agente ainda não está conectada. Este objeto reúne
-            os filtros e as orientações para enviar junto ao pedido:
-          </Text>
-          <Text selectable style={{ color: colors.text, fontFamily: "monospace" }}>
-            {JSON.stringify(pedido, null, 2)}
-          </Text>
-        </View>
-      ) : null}
     </ScrollView>
   );
 }

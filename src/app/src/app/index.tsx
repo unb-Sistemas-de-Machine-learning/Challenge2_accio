@@ -11,12 +11,6 @@ const paginas = [
     icone: "shopping-basket",
   },
   {
-    titulo: "Notas",
-    caminho: "/notas",
-    descricao: "Fotografe ou anexe uma nota",
-    icone: "camera",
-  },
-  {
     titulo: "Receitas",
     caminho: "/receitas",
     descricao: "Prepare uma busca de receitas",
@@ -52,9 +46,7 @@ export default function Index() {
 
         <View
           style={{
-            flexDirection: "row",
-            flexWrap: "wrap",
-            justifyContent: "space-between",
+            flexDirection: "column",
             gap: 12,
           }}
         >
@@ -64,8 +56,8 @@ export default function Index() {
                 accessibilityRole="button"
                 accessibilityLabel={pagina.titulo}
                 style={{
-                  width: "47%",
-                  minHeight: 138,
+                  width: "100%",
+                  minHeight: 112,
                   justifyContent: "space-between",
                   borderWidth: 1,
                   borderColor: colors.border,
