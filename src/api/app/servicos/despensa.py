@@ -9,7 +9,7 @@ from app.modelos import (
 )
 
 COLUNAS = (
-    "id, nome, nome_tbca, quantidade, unidade, validade, origem, criado_em, "
+    "id, nome, nome_tbca, quantidade, unidade, origem, criado_em, "
     "atualizado_em"
 )
 
@@ -35,8 +35,7 @@ def listar_vencimentos(conexao: psycopg.Connection, dias: int) -> list[ItemDespe
         cursor.execute(
             f"""
             SELECT {COLUNAS} FROM itens_despensa
-            WHERE validade IS NOT NULL AND validade <= CURRENT_DATE + %s
-            ORDER BY validade, id
+            ORDER BY id
             """,
             (dias,),
         )
@@ -53,15 +52,17 @@ def adicionar(
         cursor.execute(
             f"""
             INSERT INTO itens_despensa
-                (nome, quantidade, unidade, validade, origem, item_nota_id)
+                (nome, nome_tbca, quantidade, unidade, origem, item_nota_id)
             VALUES (%s, %s, %s, %s, %s, %s)
             RETURNING {COLUNAS}
             """,
             (
                 item.nome.strip(),
+                item.nome_tbca.strip()
+                if item.nome_tbca and item.nome_tbca.strip()
+                else None,
                 item.quantidade,
                 item.unidade,
-                item.validade,
                 origem,
                 item_nota_id,
             ),

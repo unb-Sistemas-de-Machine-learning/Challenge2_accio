@@ -27,8 +27,8 @@ erDiagram
         bigint nota_id FK
         int ordem
         text origem "ocr ou usuario"
-        text descricao "como impressa"
-        numeric quantidade
+        text descricao "como impressa; NULL se o OCR não leu"
+        numeric quantidade "NULL se o OCR não leu"
         text unidade
         boolean alimento "decidido pelo porteiro"
     }
@@ -63,11 +63,11 @@ erDiagram
 
 ## Como o fluxo da nota usa as tabelas
 
-1. A foto chega, o OCR devolve o JSON e o serviço grava uma **nota em `rascunho`** com seus `itens_nota`. Nada vai para a despensa ainda.
-2. O usuário revisa item por item. Cada mudança vira uma linha em `correcoes` com o valor lido e o valor final. Essa tabela alimenta a DAG `qualidade_ocr`.
+1. A foto chega, o OCR devolve os dados que conseguiu ler e o serviço grava uma **nota em `rascunho`** com seus `itens_nota`. Nome ou quantidade não lidos ficam como `NULL`; nada vai para a despensa ainda.
+2. No modal da Despensa, o usuário completa nome e quantidade ausentes ou remove itens. Cada mudança vira uma linha em `correcoes` com o valor lido e o valor final. Essa tabela alimenta a DAG `qualidade_ocr`.
 3. Ao **confirmar**, a nota passa a `confirmada` e os itens finais entram em `itens_despensa` (`origem = 'nota'`). Se o usuário **descartar**, a nota passa a `descartada`.
 
-`itens_nota` guarda o que o OCR leu; o que o usuário mudou fica em `correcoes`. Item que o OCR esqueceu e o usuário adicionou é uma linha de `itens_nota` com `origem = 'usuario'` e uma correção `adicionado`. Item que o usuário apagou gera a correção `removido`.
+`itens_nota` guarda o que o OCR leu; o que o usuário mudou fica em `correcoes`. Campos OCR incompletos permanecem nulos apenas no rascunho; a confirmação exige dados completos para cada item mantido. Item que o OCR esqueceu e o usuário adicionou é uma linha de `itens_nota` com `origem = 'usuario'` e uma correção `adicionado`. Item que o usuário apagou gera a correção `removido`.
 
 ## Nota repetida
 
@@ -77,7 +77,7 @@ Uma nota não pode ser enviada duas vezes. O serviço usa três sinais, e o banc
 |---|---|---|
 | `chave_acesso` igual ou quase igual | índice único para a igual; a aproximada é feita pelo serviço | Até **4 dos 44 dígitos** diferentes. O OCR acerta a chave inteira em cerca de 37% das notas e deixa outros 37% sem chave, então ela sozinha não basta |
 | `hash_imagem` igual | índice único | Só pega a mesma foto, não outra foto da mesma nota |
-| `data` e `impressao_itens` iguais | índice de apoio; o serviço decide | A impressão é o SHA-256 das linhas `DESCRIÇÃO EM MAIÚSCULAS|quantidade|unidade`, com espaços repetidos removidos e as linhas em ordem alfabética, então a ordem dos itens na foto não importa |
+| `data` e `impressao_itens` iguais | índice de apoio; o serviço decide | A impressão é o SHA-256 das linhas `DESCRIÇÃO EM MAIÚSCULAS|quantidade|unidade`, com espaços repetidos removidos e as linhas em ordem alfabética. Se algum item estiver incompleto, esse sinal não é usado para evitar falso positivo |
 
 Os índices únicos ignoram notas `descartadas`: quem descartou um rascunho pode enviar a foto de novo. O serviço testa os sinais nessa ordem e para no primeiro que acertar. Se achar uma repetida, não cria rascunho novo: devolve `repetida = true` e o id da nota existente (S2-07). Se duas fotos da mesma nota chegarem ao mesmo tempo, o índice único barra a segunda e o serviço a trata como repetida.
 

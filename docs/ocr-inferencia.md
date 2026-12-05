@@ -31,7 +31,7 @@ A API carrega o modelo **uma vez, na subida**, quando a variável `OCR_REVISAO` 
 - Se a pasta já tem os pesos da revisão pedida (marcador `.revisao`), não baixa de novo. Trocar de rodada é mudar `OCR_REVISAO`.
 - Uma leitura por vez (trava), para duas fotos simultâneas não dobrarem memória e tempo.
 - O tempo da leitura vai no cabeçalho `X-Tempo-Do-Ocr-Segundos`.
-- Respostas: `200` com o JSON da nota; `415` se não for JPEG, PNG nem WebP; `422 imagem_invalida` se o arquivo não for uma imagem legível; `422 nota_ilegivel` com o motivo se o modelo não formar uma nota válida.
+- Respostas: `200` com o JSON da nota; nome ou quantidade não lidos podem vir como `null` para revisão pelo usuário; `415` se não for JPEG, PNG nem WebP; `422 imagem_invalida` se o arquivo não for uma imagem legível; `422 nota_ilegivel` se data, unidade ou estrutura não puderem ser interpretadas.
 
 Rodar local, com o ambiente de treino instalado (`torch`, `transformers`, `peft`):
 
@@ -41,7 +41,9 @@ PYTHONPATH=../ocr OCR_REVISAO=r3 uvicorn app.main:app --port 8000
 curl -F "imagem=@foto.jpg;type=image/jpeg" localhost:8000/ocr
 ```
 
-A imagem Docker da API ainda **não** inclui `torch` nem o código do OCR; isso é da S3-08. O `POST /notas` usa este serviço quando a ingestão for implementada (S2-07).
+A imagem Docker da API ainda **não** inclui `torch` nem o código do OCR; isso faz parte da etapa S3-08. O endpoint `POST /notas` já chama este serviço quando a API está configurada com o OCR real.
+
+O treino mantém os rótulos completos. Na inferência, se o Donut não produzir nome ou quantidade de um item, o adaptador de formato preserva o item com o campo ausente como `null`. A API grava esses valores no rascunho; a Despensa exige que o usuário complete os campos antes de confirmar. Uma unidade inválida ou ausente ainda torna a leitura ilegível.
 
 ## Medição (01/12/2026, adaptador `r3`, fotos da validação do dataset v1)
 

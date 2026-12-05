@@ -14,7 +14,7 @@ cd src/api && MOCK=1 uvicorn app.main:app --port 8000
 docker compose -f compose.yaml -f compose.mock.yaml up --build api
 ```
 
-Quem faz o app usa essas respostas desde já; as respostas do mock são fixas (a rota devolve o mesmo exemplo, trocando só o id pedido na URL).
+O mock do chat devolve uma receita de exemplo fixa; os valores nutricionais são estimativas por porção. Fora do modo mock, o chat continua respondendo `501` até a integração com os agentes.
 
 ## Rotas
 
@@ -24,7 +24,7 @@ Quem faz o app usa essas respostas desde já; as respostas do mock são fixas (a
 | `GET /despensa` | Itens da despensa | `200` lista de `ItemDespensa` |
 | `GET /despensa/vencimentos?dias=3` | Itens que vencem na janela | `200` lista |
 | `POST /despensa/itens` | Adiciona item à mão | `201` `ItemDespensa` |
-| `PATCH /despensa/itens/{id}` | Edita quantidade, unidade, validade ou nome | `200` |
+| `PATCH /despensa/itens/{id}` | Edita nome, correspondência TBCA, quantidade e unidade| `200` |
 | `DELETE /despensa/itens/{id}` | Remove o item | `204` |
 | `POST /notas` | **Envia a foto** (multipart, campo `imagem`): lê com o OCR e cria o rascunho | `201` `RascunhoDeNota`; `200` se a nota já foi enviada |
 | `GET /notas/{id}` | Consulta um rascunho | `200` |
@@ -37,7 +37,7 @@ Quem faz o app usa essas respostas desde já; as respostas do mock são fixas (a
 
 1. O app envia a foto em `POST /notas`. A API lê com o OCR, checa se a nota já foi enviada e grava um **rascunho**. A resposta traz o `nota_id`, o aviso `repetida` e os itens lidos.
 2. Se `repetida = true`, nenhum rascunho novo é criado e a resposta é `200` (não `201`). `nota_id` e `nota_repetida_id` apontam para a nota que já existe, com os itens dela, e o app avisa o usuário. A nota existente pode estar em rascunho ou já confirmada. Como a detecção funciona está em [`api-esquema.md`](api-esquema.md).
-3. O usuário revisa item por item. Em `POST /notas/{id}/confirmar`, o app envia a **lista final**: item com `item_id` é um item lido (possivelmente editado); sem `item_id` é um item que o usuário adicionou; item do OCR que ficou fora da lista conta como removido. `data` e `chave_acesso` só vão se o usuário corrigiu.
+3. O modal da Despensa mostra os itens do rascunho. Nome ou quantidade que o OCR não leu ficam nulos e precisam ser preenchidos se o item for mantido; itens completos já são aceitos e podem ser removidos. **Concluir** envia a lista final para `POST /notas/{id}/confirmar`; item do OCR que ficou fora da lista conta como removido. `data` e `chave_acesso` são preservados.
 4. Os itens entram na despensa só nesse momento, e cada diferença em relação ao OCR vira uma correção (alimenta a DAG `qualidade_ocr`).
 
 ## Erros
@@ -49,7 +49,7 @@ Todo erro tem o mesmo formato: `{"codigo": "...", "detalhe": "..."}`.
 | `404` | Item ou nota não existe | `nota_nao_encontrada`, `item_nao_encontrado` |
 | `409` | Estado incompatível (confirmar ou descartar nota que não está em rascunho) ou chave de acesso corrigida que já é de outra nota | `estado_invalido`, `nota_repetida` |
 | `415` | Arquivo que não é JPEG, PNG nem WebP | `tipo_nao_aceito` |
-| `422` | Dados inválidos (campo faltando, quantidade zero, unidade fora da lista, `item_id` de outra nota ou repetido na lista final), imagem corrompida ou nota ilegível (inclui item com unidade ou quantidade impossível: a nota inteira é recusada e o usuário envia outra foto) | `dados_invalidos`, `imagem_invalida`, `nota_ilegivel` |
+| `422` | Dados inválidos na confirmação (campo obrigatório, quantidade zero, unidade fora da lista, `item_id` de outra nota ou repetido), imagem corrompida ou nota ilegível (por exemplo, data ou unidade sem leitura válida) | `dados_invalidos`, `imagem_invalida`, `nota_ilegivel` |
 | `501` | Rota ainda sem implementação (fora do modo mock) | `nao_implementado` |
 
 ## Decisões
@@ -58,7 +58,7 @@ Todo erro tem o mesmo formato: `{"codigo": "...", "detalhe": "..."}`.
 - **Unidades fixas** (`UN`, `KG`, `G`, `L`, `ML`, `PCT`, `CX`), as mesmas do OCR; quantidade sempre maior que zero.
 - **Chat síncrono e em JSON**, sem streaming e sem imagem: para ler uma nota, o app usa `POST /notas` e, se quiser que o agente a revise, passa o `nota_id` na mensagem. Isso mantém a leitura de imagem num lugar só. A definição final de como o agente usa o rascunho é da S2-14 e **precisa de confirmação de quem faz os agentes**.
 - **Usuário único** (D14): não há login nem cabeçalho de autenticação. Limitação registrada.
-- **Perfil prático e nutrição**: o chat recebe o `perfil`; `kcal` e `nutricao_estimada` só vêm no perfil nutrição.
+- **Perfil prático e nutrição**: o chat recebe o `perfil`. Cada receita citada traz descrição, ingredientes disponíveis e faltantes com quantidades, número de porções, tempo e modo de preparo com medidas. `valores_nutricionais` é por porção e inclui a indicação `estimada`.
 
 ## Como o app usa
 

@@ -32,7 +32,10 @@ Tabelas da despensa e das notas em `migrations/` (SQL numerado), descritas em [`
 DATABASE_URL=postgresql://... python -m app.migracoes
 ```
 
+A migração `002_campos_ocr_incompletos.sql` permite que nome e quantidade ainda não lidos sejam armazenados como `NULL` no rascunho. A confirmação continua exigindo valores válidos antes de inserir os produtos na despensa.
+
 Os testes com banco usam `TEST_DATABASE_URL` (sem ela, são ignorados).
+O `requirements-dev.txt` inclui `httpx2` para o `TestClient` da versão atual do Starlette; `opentelemetry-api` é fixado em `1.45.0` para compatibilidade com a telemetria do FastAPI.
 
 ## Ferramentas
 - Python e **FastAPI** (gera a documentação OpenAPI automaticamente).

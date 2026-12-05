@@ -14,6 +14,10 @@ TEXTO_VALIDO = (
     "<s_descricao>LEITE INT 1L</s_descricao><s_quantidade>2</s_quantidade>"
     "<s_unidade>UN</s_unidade></s_itens>"
 )
+TEXTO_SEM_NOME = (
+    "<s_data>2026-11-20</s_data><s_itens>"
+    "<s_quantidade>2</s_quantidade><s_unidade>UN</s_unidade></s_itens>"
+)
 
 
 def _png() -> bytes:
@@ -52,6 +56,19 @@ def test_saida_invalida_devolve_o_motivo_e_o_texto_bruto(leitor, monkeypatch):
     assert leitura.nota is None
     assert leitura.texto == "lixo"
     assert leitura.motivo_da_invalidez
+
+
+def test_saida_sem_nome_do_item_pode_ser_completada_na_revisao(
+    leitor, monkeypatch
+):
+    monkeypatch.setattr(modulo, "gerar_de_pixels", lambda donut, pixels: [TEXTO_SEM_NOME])
+
+    leitura = leitor.ler(_png())
+
+    assert leitura.nota is not None
+    assert leitura.nota.itens[0].descricao is None
+    assert leitura.nota.itens[0].quantidade == 2
+    assert leitura.motivo_da_invalidez is None
 
 
 def test_arquivo_que_nao_e_imagem_e_recusado(leitor):

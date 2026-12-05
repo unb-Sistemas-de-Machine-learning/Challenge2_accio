@@ -97,6 +97,24 @@ def test_item_da_despensa_exige_quantidade_positiva(conexao):
         )
 
 
+def test_item_de_nota_aceita_nome_e_quantidade_ausentes_no_rascunho(conexao):
+    aplicar_migracoes(conexao)
+    nota_id = _inserir_nota(conexao)
+
+    conexao.execute(
+        """
+        INSERT INTO itens_nota (nota_id, ordem, descricao, quantidade, unidade)
+        VALUES (%s, 1, NULL, NULL, 'UN')
+        """,
+        (nota_id,),
+    )
+
+    assert conexao.execute(
+        "SELECT descricao, quantidade FROM itens_nota WHERE nota_id = %s",
+        (nota_id,),
+    ).fetchone() == (None, None)
+
+
 def test_apagar_a_nota_apaga_itens_e_correcoes_mas_mantem_a_despensa(conexao):
     aplicar_migracoes(conexao)
     nota = _inserir_nota(conexao)

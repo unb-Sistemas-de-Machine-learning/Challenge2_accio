@@ -4,8 +4,8 @@
       "AtualizacaoDeItemDespensa": {
         "examples": [
           {
-            "quantidade": 1.5,
-            "validade": "2026-12-15"
+            "nome_tbca": "Leite, de vaca, integral",
+            "quantidade": 1.5
           }
         ],
         "properties": {
@@ -20,6 +20,18 @@
               }
             ],
             "title": "Nome"
+          },
+          "nome_tbca": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Tbca"
           },
           "quantidade": {
             "anyOf": [
@@ -43,18 +55,6 @@
                 "type": "null"
               }
             ]
-          },
-          "validade": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validade"
           }
         },
         "title": "AtualizacaoDeItemDespensa",
@@ -99,8 +99,7 @@
                 "descricao": "LEITE INTEGRAL 1L",
                 "item_id": 31,
                 "quantidade": 2,
-                "unidade": "UN",
-                "validade": "2026-12-10"
+                "unidade": "UN"
               }
             ]
           }
@@ -171,14 +170,32 @@
         "title": "Erro",
         "type": "object"
       },
+      "IngredienteReceita": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "quantidade": {
+            "description": "Quantidade e unidade culinária, por exemplo '200 g' ou 'a gosto'",
+            "title": "Quantidade",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "quantidade"
+        ],
+        "title": "IngredienteReceita",
+        "type": "object"
+      },
       "ItemConfirmado": {
         "examples": [
           {
             "descricao": "LEITE INTEGRAL 1L",
             "item_id": 31,
             "quantidade": 2,
-            "unidade": "UN",
-            "validade": "2026-12-10"
+            "unidade": "UN"
           }
         ],
         "properties": {
@@ -207,18 +224,6 @@
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
-          },
-          "validade": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validade"
           }
         },
         "required": [
@@ -239,8 +244,7 @@
             "nome_tbca": "Leite, de vaca, integral",
             "origem": "nota",
             "quantidade": 2,
-            "unidade": "UN",
-            "validade": "2026-12-10"
+            "unidade": "UN"
           }
         ],
         "properties": {
@@ -291,18 +295,6 @@
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
-          },
-          "validade": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validade"
           }
         },
         "required": [
@@ -327,6 +319,24 @@
             "origem": "ocr",
             "quantidade": 2,
             "unidade": "UN"
+          },
+          {
+            "alimento": true,
+            "descricao": "ARROZ 5Kg",
+            "id": 32,
+            "ordem": 2,
+            "origem": "ocr",
+            "quantidade": 1,
+            "unidade": "UN"
+          },
+          {
+            "alimento": true,
+            "descricao": "Peito de frango congelado",
+            "id": 33,
+            "ordem": 3,
+            "origem": "ocr",
+            "quantidade": 1,
+            "unidade": "KG"
           }
         ],
         "properties": {
@@ -343,9 +353,17 @@
             "title": "Alimento"
           },
           "descricao": {
-            "description": "Como impressa na nota",
-            "title": "Descricao",
-            "type": "string"
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Como impressa na nota; nula se não lida",
+            "title": "Descricao"
           },
           "id": {
             "title": "Id",
@@ -365,10 +383,17 @@
             "type": "string"
           },
           "quantidade": {
-            "description": "Maior que zero",
-            "exclusiveMinimum": 0.0,
-            "title": "Quantidade",
-            "type": "number"
+            "anyOf": [
+              {
+                "description": "Maior que zero",
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantidade"
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
@@ -377,8 +402,6 @@
         "required": [
           "id",
           "ordem",
-          "descricao",
-          "quantidade",
           "unidade",
           "origem"
         ],
@@ -388,22 +411,35 @@
       "ItemOcr": {
         "properties": {
           "descricao": {
-            "title": "Descricao",
-            "type": "string"
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
           },
           "quantidade": {
-            "description": "Maior que zero",
-            "exclusiveMinimum": 0.0,
-            "title": "Quantidade",
-            "type": "number"
+            "anyOf": [
+              {
+                "description": "Maior que zero",
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantidade"
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
           }
         },
         "required": [
-          "descricao",
-          "quantidade",
           "unidade"
         ],
         "title": "ItemOcr",
@@ -422,8 +458,7 @@
                 "nome_tbca": "Leite, de vaca, integral",
                 "origem": "nota",
                 "quantidade": 2,
-                "unidade": "UN",
-                "validade": "2026-12-10"
+                "unidade": "UN"
               }
             ],
             "nota_id": 12,
@@ -542,8 +577,7 @@
           {
             "nome": "arroz",
             "quantidade": 1,
-            "unidade": "KG",
-            "validade": "2027-03-01"
+            "unidade": "KG"
           }
         ],
         "properties": {
@@ -551,6 +585,18 @@
             "minLength": 1,
             "title": "Nome",
             "type": "string"
+          },
+          "nome_tbca": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Tbca"
           },
           "quantidade": {
             "description": "Maior que zero",
@@ -560,18 +606,6 @@
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
-          },
-          "validade": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validade"
           }
         },
         "required": [
@@ -652,6 +686,24 @@
                 "origem": "ocr",
                 "quantidade": 2,
                 "unidade": "UN"
+              },
+              {
+                "alimento": true,
+                "descricao": "ARROZ 5Kg",
+                "id": 32,
+                "ordem": 2,
+                "origem": "ocr",
+                "quantidade": 1,
+                "unidade": "UN"
+              },
+              {
+                "alimento": true,
+                "descricao": "Peito de frango congelado",
+                "id": 33,
+                "ordem": 3,
+                "origem": "ocr",
+                "quantidade": 1,
+                "unidade": "KG"
               }
             ],
             "nota_id": 12,
@@ -729,39 +781,69 @@
       "ReceitaCitada": {
         "examples": [
           {
+            "descricao": "Uma refeição rápida com arroz e ovos, finalizada com shoyu.",
             "id": 1504,
             "ingredientes_que_faltam": [
-              "soy sauce"
+              {
+                "nome": "shoyu",
+                "quantidade": "1 colher de sopa"
+              }
             ],
-            "kcal": 520,
+            "ingredientes_que_tenho": [
+              {
+                "nome": "arroz cozido",
+                "quantidade": "2 xícaras (300 g)"
+              },
+              {
+                "nome": "ovos",
+                "quantidade": "2 unidades"
+              }
+            ],
             "link": "https://exemplo.com/receita/1504",
-            "nutricao_estimada": true,
-            "titulo": "Chicken fried rice"
+            "modo_preparo": [
+              "Aqueça 1 colher de chá de óleo em uma frigideira.",
+              "Quebre 2 ovos e mexa até ficarem cozidos.",
+              "Acrescente 2 xícaras (300 g) de arroz cozido e misture por 3 minutos.",
+              "Junte 1 colher de sopa de shoyu, misture e sirva."
+            ],
+            "porcoes": 2,
+            "tempo_preparo_min": 20,
+            "titulo": "Arroz frito com ovo",
+            "valores_nutricionais": {
+              "acucares_g": 2.1,
+              "calorias_kcal": 420,
+              "carboidratos_g": 62,
+              "estimada": true,
+              "fibras_g": 2.4,
+              "gorduras_saturadas_g": 3.2,
+              "gorduras_totais_g": 12,
+              "proteinas_g": 14,
+              "sodio_mg": 680
+            }
           }
         ],
         "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
           },
           "ingredientes_que_faltam": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/IngredienteReceita"
             },
             "title": "Ingredientes Que Faltam",
             "type": "array"
           },
-          "kcal": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Só no perfil nutrição",
-            "title": "Kcal"
+          "ingredientes_que_tenho": {
+            "items": {
+              "$ref": "#/components/schemas/IngredienteReceita"
+            },
+            "title": "Ingredientes Que Tenho",
+            "type": "array"
           },
           "link": {
             "anyOf": [
@@ -774,27 +856,42 @@
             ],
             "title": "Link"
           },
-          "nutricao_estimada": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Verdadeiro quando os valores são estimativa do LLM",
-            "title": "Nutricao Estimada"
+          "modo_preparo": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Modo Preparo",
+            "type": "array"
+          },
+          "porcoes": {
+            "exclusiveMinimum": 0.0,
+            "title": "Porcoes",
+            "type": "integer"
+          },
+          "tempo_preparo_min": {
+            "exclusiveMinimum": 0.0,
+            "title": "Tempo Preparo Min",
+            "type": "integer"
           },
           "titulo": {
             "title": "Titulo",
             "type": "string"
+          },
+          "valores_nutricionais": {
+            "$ref": "#/components/schemas/ValoresNutricionaisReceita"
           }
         },
         "required": [
           "id",
           "titulo",
-          "ingredientes_que_faltam"
+          "descricao",
+          "ingredientes_que_tenho",
+          "ingredientes_que_faltam",
+          "porcoes",
+          "tempo_preparo_min",
+          "modo_preparo",
+          "valores_nutricionais"
         ],
         "title": "ReceitaCitada",
         "type": "object"
@@ -805,14 +902,45 @@
             "conversa_id": "c-7f3a",
             "receitas_citadas": [
               {
+                "descricao": "Uma refeição rápida com arroz e ovos, finalizada com shoyu.",
                 "id": 1504,
                 "ingredientes_que_faltam": [
-                  "soy sauce"
+                  {
+                    "nome": "shoyu",
+                    "quantidade": "1 colher de sopa"
+                  }
                 ],
-                "kcal": 520,
+                "ingredientes_que_tenho": [
+                  {
+                    "nome": "arroz cozido",
+                    "quantidade": "2 xícaras (300 g)"
+                  },
+                  {
+                    "nome": "ovos",
+                    "quantidade": "2 unidades"
+                  }
+                ],
                 "link": "https://exemplo.com/receita/1504",
-                "nutricao_estimada": true,
-                "titulo": "Chicken fried rice"
+                "modo_preparo": [
+                  "Aqueça 1 colher de chá de óleo em uma frigideira.",
+                  "Quebre 2 ovos e mexa até ficarem cozidos.",
+                  "Acrescente 2 xícaras (300 g) de arroz cozido e misture por 3 minutos.",
+                  "Junte 1 colher de sopa de shoyu, misture e sirva."
+                ],
+                "porcoes": 2,
+                "tempo_preparo_min": 20,
+                "titulo": "Arroz frito com ovo",
+                "valores_nutricionais": {
+                  "acucares_g": 2.1,
+                  "calorias_kcal": 420,
+                  "carboidratos_g": 62,
+                  "estimada": true,
+                  "fibras_g": 2.4,
+                  "gorduras_saturadas_g": 3.2,
+                  "gorduras_totais_g": 12,
+                  "proteinas_g": 14,
+                  "sodio_mg": 680
+                }
               }
             ],
             "resposta": "Com arroz e ovos dá para fazer um arroz frito rápido. Falta só o shoyu."
@@ -907,6 +1035,116 @@
         ],
         "title": "Unidade",
         "type": "string"
+      },
+      "ValoresNutricionaisReceita": {
+        "properties": {
+          "acucares_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Acucares G"
+          },
+          "calorias_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção, em quilocalorias",
+            "title": "Calorias Kcal"
+          },
+          "carboidratos_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Carboidratos G"
+          },
+          "estimada": {
+            "description": "Verdadeiro quando os valores não vêm de análise laboratorial",
+            "title": "Estimada",
+            "type": "boolean"
+          },
+          "fibras_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Fibras G"
+          },
+          "gorduras_saturadas_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Gorduras Saturadas G"
+          },
+          "gorduras_totais_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Gorduras Totais G"
+          },
+          "proteinas_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Proteinas G"
+          },
+          "sodio_mg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Sodio Mg"
+          }
+        },
+        "required": [
+          "estimada"
+        ],
+        "title": "ValoresNutricionaisReceita",
+        "type": "object"
       }
     }
   },

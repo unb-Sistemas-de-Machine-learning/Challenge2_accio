@@ -30,10 +30,12 @@ def calcular_hash(conteudo: bytes) -> str:
 
 
 def calcular_impressao(nota: NotaLida) -> str:
-    linhas = sorted(
-        f"{' '.join(item.descricao.upper().split())}|{item.quantidade:g}|{item.unidade}"
-        for item in nota.itens
-    )
+    linhas = []
+    for item in nota.itens:
+        descricao = " ".join((item.descricao or "").upper().split())
+        quantidade = "" if item.quantidade is None else f"{item.quantidade:g}"
+        linhas.append(f"{descricao}|{quantidade}|{item.unidade}")
+    linhas.sort()
     return hashlib.sha256("\n".join(linhas).encode("utf-8")).hexdigest()
 
 
@@ -43,14 +45,18 @@ def _nota_nao_encontrada(nota_id: int) -> ErroDeApi:
 
 def _exigir_itens_gravaveis(nota: NotaLida) -> None:
     for item in nota.itens:
-        quantidade = Decimal(str(item.quantidade))
-        if not QUANTIDADE_MINIMA <= quantidade <= QUANTIDADE_MAXIMA:
+        quantidade = (
+            Decimal(str(item.quantidade)) if item.quantidade is not None else None
+        )
+        if quantidade is not None and not (
+            QUANTIDADE_MINIMA <= quantidade <= QUANTIDADE_MAXIMA
+        ):
             raise ErroDeApi(
                 422,
                 "nota_ilegivel",
                 f"Quantidade fora do possível em '{item.descricao}': {item.quantidade}.",
             )
-        if not item.descricao.strip():
+        if item.descricao is not None and not item.descricao.strip():
             raise ErroDeApi(422, "nota_ilegivel", "Há item sem descrição.")
 
 
@@ -115,8 +121,17 @@ def registrar_leitura(
     hash_imagem = calcular_hash(conteudo)
     impressao = calcular_impressao(nota)
     chave = nota.chave_acesso
+    leitura_completa = all(
+        item.descricao and item.quantidade is not None for item in nota.itens
+    )
 
-    existente = _buscar_repetida(conexao, chave, hash_imagem, nota.data, impressao)
+    existente = _buscar_repetida(
+        conexao,
+        chave,
+        hash_imagem,
+        nota.data if leitura_completa else None,
+        impressao,
+    )
     if existente:
         return _marcar_repetida(conexao, existente)
     try:
@@ -144,7 +159,7 @@ def registrar_leitura(
                         (
                             nota_id,
                             ordem,
-                            item.descricao.strip(),
+                            item.descricao.strip() if item.descricao else None,
                             item.quantidade,
                             item.unidade,
                         )
@@ -152,7 +167,13 @@ def registrar_leitura(
                     ],
                 )
     except UniqueViolation:
-        existente = _buscar_repetida(conexao, chave, hash_imagem, nota.data, impressao)
+        existente = _buscar_repetida(
+            conexao,
+            chave,
+            hash_imagem,
+            nota.data if leitura_completa else None,
+            impressao,
+        )
         if existente is None:
             raise
         return _marcar_repetida(conexao, existente)
@@ -256,7 +277,7 @@ def confirmar(
                 item_nota_id = item.item_id
                 lido = lidos[item_nota_id]
                 for campo, antes, depois in (
-                    ("descricao", lido["descricao"].strip(), descricao),
+                    ("descricao", (lido["descricao"] or "").strip(), descricao),
                     ("quantidade", lido["quantidade"], Decimal(str(item.quantidade))),
                     ("unidade", lido["unidade"], item.unidade.value),
                 ):
@@ -277,7 +298,6 @@ def confirmar(
                         nome=descricao,
                         quantidade=item.quantidade,
                         unidade=item.unidade,
-                        validade=item.validade,
                     ),
                 )
             )

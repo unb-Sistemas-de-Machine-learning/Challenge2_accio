@@ -74,7 +74,26 @@ def confirmar_nota(
 ) -> NotaConfirmada:
     """Grava os itens finais na despensa e registra o que o usuário corrigiu."""
     if modo_mock():
-        return exemplo(NotaConfirmada).model_copy(update={"nota_id": nota_id})
+        resposta = exemplo(NotaConfirmada)
+        itens_na_despensa = [
+            resposta.itens_na_despensa[0].model_copy(
+                update={
+                    "id": indice,
+                    "nome": item.descricao,
+                    "nome_tbca": None,
+                    "quantidade": item.quantidade,
+                    "unidade": item.unidade,
+                }
+            )
+            for indice, item in enumerate(confirmacao.itens, start=1)
+        ]
+        return resposta.model_copy(
+            update={
+                "nota_id": nota_id,
+                "itens_na_despensa": itens_na_despensa,
+                "correcoes_registradas": 0,
+            }
+        )
     return ingestao.confirmar(conexao, nota_id, confirmacao)
 
 

@@ -64,6 +64,40 @@ def test_fluxo_enviar_confirmar_e_ver_na_despensa(cliente):
     assert cliente.get(f"/notas/{rascunho['nota_id']}").json()["status"] == "confirmada"
 
 
+def test_item_ocr_incompleto_pode_ser_corrigido_antes_de_confirmar(cliente):
+    main.app.dependency_overrides[obter_servico_de_ocr] = lambda: OcrFalso(
+        nota={
+            "data": "2026-11-20",
+            "itens": [{"descricao": None, "quantidade": None, "unidade": "UN"}],
+            "chave_acesso": None,
+        }
+    )
+
+    enviada = cliente.post("/notas", files=JPEG)
+
+    assert enviada.status_code == 201
+    item = enviada.json()["itens"][0]
+    assert item["descricao"] is None
+    assert item["quantidade"] is None
+
+    confirmada = cliente.post(
+        f"/notas/{enviada.json()['nota_id']}/confirmar",
+        json={
+            "itens": [
+                {
+                    "item_id": item["id"],
+                    "descricao": "ARROZ",
+                    "quantidade": 1,
+                    "unidade": "UN",
+                }
+            ]
+        },
+    )
+
+    assert confirmada.status_code == 200
+    assert [produto["nome"] for produto in cliente.get("/despensa").json()] == ["ARROZ"]
+
+
 def test_nota_repetida_responde_200_com_o_id_da_existente(cliente):
     primeira = cliente.post("/notas", files=JPEG).json()
 

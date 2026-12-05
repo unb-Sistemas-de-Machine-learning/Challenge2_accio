@@ -68,6 +68,38 @@ def test_registrar_cria_rascunho_com_os_itens_e_nada_na_despensa(banco):
     assert json_ocr["itens"][0]["descricao"] == "LEITE INT 1L"
 
 
+def test_confirmar_completa_campos_ocr_ausentes_e_remove_item_nao_selecionado(banco):
+    nota = _nota(
+        itens=[
+            {"descricao": None, "quantidade": None, "unidade": "UN"},
+            {"descricao": "LEITE INT 1L", "quantidade": 2, "unidade": "UN"},
+        ]
+    )
+    rascunho = _registrar(banco, nota)
+
+    assert rascunho.itens[0].descricao is None
+    assert rascunho.itens[0].quantidade is None
+    assert despensa.listar(banco) == []
+
+    resultado = ingestao.confirmar(
+        banco,
+        rascunho.nota_id,
+        ConfirmacaoDeNota(
+            itens=[
+                ItemConfirmado(
+                    item_id=rascunho.itens[0].id,
+                    descricao="ARROZ",
+                    quantidade=1,
+                    unidade="UN",
+                )
+            ]
+        ),
+    )
+
+    assert [item.nome for item in resultado.itens_na_despensa] == ["ARROZ"]
+    assert _contar(banco, "correcoes") == 3
+
+
 def test_consultar_devolve_o_rascunho_e_nota_inexistente_da_404(banco):
     criado = _registrar(banco)
 

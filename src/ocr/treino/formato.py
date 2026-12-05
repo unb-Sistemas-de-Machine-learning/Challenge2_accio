@@ -1,13 +1,27 @@
+import math
 import re
+from datetime import date
 
-from pydantic import ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
-from gerador.esquema import Nota
+from gerador.esquema import Nota, Unidade
 
 TOKEN_DE_TAREFA = "<s_nota>"
 SEPARADOR_DE_ITENS = "<sep/>"
 CAMPOS_DA_NOTA = ("data", "itens", "chave_acesso")
 CAMPOS_DO_ITEM = ("descricao", "quantidade", "unidade")
+
+
+class ItemNotaIncompleta(BaseModel):
+    descricao: str | None = Field(None, min_length=1)
+    quantidade: float | None = Field(None, gt=0)
+    unidade: Unidade
+
+
+class NotaIncompleta(BaseModel):
+    data: date
+    itens: list[ItemNotaIncompleta] = Field(min_length=1)
+    chave_acesso: str | None = None
 
 
 def tokens_especiais() -> list[str]:
@@ -88,6 +102,56 @@ def validar_saida(texto: str, tolerante: bool = True) -> Nota | None:
         except ValidationError:
             continue
     return None
+
+
+def validar_saida_incompleta(texto: str) -> NotaIncompleta | None:
+    data = _extrair(texto, "data")
+    bloco_de_itens = _extrair(texto, "itens")
+    if data is None or bloco_de_itens is None:
+        return None
+
+    itens = []
+    for bloco in bloco_de_itens.split(SEPARADOR_DE_ITENS):
+        unidade = _extrair(bloco, "unidade")
+        if unidade is None:
+            return None
+
+        descricao = _extrair(bloco, "descricao")
+        descricao = descricao.strip() if descricao else None
+        quantidade_texto = _extrair(bloco, "quantidade")
+        try:
+            quantidade = (
+                float(quantidade_texto.replace(",", "."))
+                if quantidade_texto
+                else None
+            )
+        except ValueError:
+            quantidade = None
+        if quantidade is not None and (
+            not math.isfinite(quantidade) or quantidade <= 0
+        ):
+            quantidade = None
+
+        itens.append(
+            {
+                "descricao": descricao or None,
+                "quantidade": quantidade,
+                "unidade": unidade.upper(),
+            }
+        )
+
+    chave = _extrair(texto, "chave_acesso")
+    if chave is not None:
+        chave = re.sub(r"\s", "", chave)
+        if not (chave.isdigit() and len(chave) == 44):
+            chave = None
+
+    try:
+        return NotaIncompleta.model_validate(
+            {"data": data, "itens": itens, "chave_acesso": chave}
+        )
+    except ValidationError:
+        return None
 
 
 def motivo_da_invalidez(texto: str) -> str | None:

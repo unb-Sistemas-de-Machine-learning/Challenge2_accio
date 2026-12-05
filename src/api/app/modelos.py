@@ -59,7 +59,6 @@ class ItemDespensa(BaseModel):
             "nome_tbca": "Leite, de vaca, integral",
             "quantidade": 2,
             "unidade": "UN",
-            "validade": "2026-12-10",
             "origem": "nota",
             "criado_em": "2026-11-20T18:30:00Z",
             "atualizado_em": "2026-11-20T18:30:00Z",
@@ -73,30 +72,32 @@ class ItemDespensa(BaseModel):
     )
     quantidade: Quantidade
     unidade: Unidade
-    validade: date | None = None
     origem: Literal["nota", "manual", "chat"]
     criado_em: datetime
     atualizado_em: datetime
 
 
 class NovoItemDespensa(BaseModel):
-    model_config = _exemplos(
-        {"nome": "arroz", "quantidade": 1, "unidade": "KG", "validade": "2027-03-01"}
-    )
+    model_config = _exemplos({"nome": "arroz", "quantidade": 1, "unidade": "KG"})
 
     nome: str = Field(min_length=1)
+    nome_tbca: str | None = Field(None, min_length=1)
     quantidade: Quantidade
     unidade: Unidade
-    validade: date | None = None
 
 
 class AtualizacaoDeItemDespensa(BaseModel):
-    model_config = _exemplos({"quantidade": 1.5, "validade": "2026-12-15"})
+    model_config = _exemplos(
+        {
+            "quantidade": 1.5,
+            "nome_tbca": "Leite, de vaca, integral",
+        }
+    )
 
     nome: str | None = Field(None, min_length=1)
+    nome_tbca: str | None = Field(None, min_length=1)
     quantidade: Quantidade | None = None
     unidade: Unidade | None = None
-    validade: date | None = None
 
 
 class ItemLido(BaseModel):
@@ -109,13 +110,33 @@ class ItemLido(BaseModel):
             "unidade": "UN",
             "alimento": True,
             "origem": "ocr",
-        }
+        },
+        {
+            "id": 32,
+            "ordem": 2,
+            "descricao": "ARROZ 5Kg",
+            "quantidade": 1,
+            "unidade": "UN",
+            "alimento": True,
+            "origem": "ocr",
+        },
+        {
+            "id": 33,
+            "ordem": 3,
+            "descricao": "Peito de frango congelado",
+            "quantidade": 1,
+            "unidade": "KG",
+            "alimento": True,
+            "origem": "ocr",
+        },
     )
 
     id: int
     ordem: int = Field(ge=1)
-    descricao: str = Field(description="Como impressa na nota")
-    quantidade: Quantidade
+    descricao: str | None = Field(
+        None, min_length=1, description="Como impressa na nota; nula se não lida"
+    )
+    quantidade: Quantidade | None = None
     unidade: Unidade
     alimento: bool | None = Field(
         None, description="Decidido pelo porteiro; vazio se ainda não avaliado"
@@ -132,7 +153,11 @@ class RascunhoDeNota(BaseModel):
             "chave_acesso": "35261112345678000190650010000123410001234512",
             "repetida": False,
             "nota_repetida_id": None,
-            "itens": [ItemLido.model_config["json_schema_extra"]["examples"][0]],
+            "itens": [
+                ItemLido.model_config["json_schema_extra"]["examples"][0],
+                ItemLido.model_config["json_schema_extra"]["examples"][1],
+                ItemLido.model_config["json_schema_extra"]["examples"][2],
+            ],
         }
     )
 
@@ -156,7 +181,6 @@ class ItemConfirmado(BaseModel):
             "descricao": "LEITE INTEGRAL 1L",
             "quantidade": 2,
             "unidade": "UN",
-            "validade": "2026-12-10",
         }
     )
 
@@ -166,7 +190,6 @@ class ItemConfirmado(BaseModel):
     descricao: str = Field(min_length=1)
     quantidade: Quantidade
     unidade: Unidade
-    validade: date | None = None
 
 
 class ConfirmacaoDeNota(BaseModel):
@@ -211,8 +234,8 @@ class NotaDescartada(BaseModel):
 
 
 class ItemOcr(BaseModel):
-    descricao: str
-    quantidade: Quantidade
+    descricao: str | None = Field(None, min_length=1)
+    quantidade: Quantidade | None = None
     unidade: Unidade
 
 
@@ -253,26 +276,77 @@ class PedidoDeChat(BaseModel):
     )
 
 
+class ValoresNutricionaisReceita(BaseModel):
+    calorias_kcal: float | None = Field(
+        None, description="Estimativa por porção, em quilocalorias"
+    )
+    proteinas_g: float | None = Field(None, description="Estimativa por porção")
+    carboidratos_g: float | None = Field(None, description="Estimativa por porção")
+    gorduras_totais_g: float | None = Field(None, description="Estimativa por porção")
+    gorduras_saturadas_g: float | None = Field(
+        None, description="Estimativa por porção"
+    )
+    fibras_g: float | None = Field(None, description="Estimativa por porção")
+    acucares_g: float | None = Field(None, description="Estimativa por porção")
+    sodio_mg: float | None = Field(None, description="Estimativa por porção")
+    estimada: bool = Field(
+        description="Verdadeiro quando os valores não vêm de análise laboratorial"
+    )
+
+
+class IngredienteReceita(BaseModel):
+    nome: str
+    quantidade: str = Field(
+        description="Quantidade e unidade culinária, por exemplo '200 g' ou 'a gosto'"
+    )
+
+
 class ReceitaCitada(BaseModel):
     model_config = _exemplos(
         {
             "id": 1504,
-            "titulo": "Chicken fried rice",
+            "titulo": "Arroz frito com ovo",
+            "descricao": "Uma refeição rápida com arroz e ovos, finalizada com shoyu.",
             "link": "https://exemplo.com/receita/1504",
-            "ingredientes_que_faltam": ["soy sauce"],
-            "kcal": 520,
-            "nutricao_estimada": True,
+            "ingredientes_que_tenho": [
+                {"nome": "arroz cozido", "quantidade": "2 xícaras (300 g)"},
+                {"nome": "ovos", "quantidade": "2 unidades"},
+            ],
+            "ingredientes_que_faltam": [
+                {"nome": "shoyu", "quantidade": "1 colher de sopa"}
+            ],
+            "porcoes": 2,
+            "tempo_preparo_min": 20,
+            "modo_preparo": [
+                "Aqueça 1 colher de chá de óleo em uma frigideira.",
+                "Quebre 2 ovos e mexa até ficarem cozidos.",
+                "Acrescente 2 xícaras (300 g) de arroz cozido e misture por 3 minutos.",
+                "Junte 1 colher de sopa de shoyu, misture e sirva.",
+            ],
+            "valores_nutricionais": {
+                "calorias_kcal": 420,
+                "proteinas_g": 14,
+                "carboidratos_g": 62,
+                "gorduras_totais_g": 12,
+                "gorduras_saturadas_g": 3.2,
+                "fibras_g": 2.4,
+                "acucares_g": 2.1,
+                "sodio_mg": 680,
+                "estimada": True,
+            },
         }
     )
 
     id: int
     titulo: str
+    descricao: str
     link: str | None = None
-    ingredientes_que_faltam: list[str]
-    kcal: float | None = Field(None, description="Só no perfil nutrição")
-    nutricao_estimada: bool | None = Field(
-        None, description="Verdadeiro quando os valores são estimativa do LLM"
-    )
+    ingredientes_que_tenho: list[IngredienteReceita]
+    ingredientes_que_faltam: list[IngredienteReceita]
+    porcoes: int = Field(gt=0)
+    tempo_preparo_min: int = Field(gt=0)
+    modo_preparo: list[str] = Field(min_length=1)
+    valores_nutricionais: ValoresNutricionaisReceita
 
 
 class RespostaDeChat(BaseModel):
