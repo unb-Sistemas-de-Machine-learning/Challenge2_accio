@@ -1,16 +1,16 @@
 # Pipeline do projeto (plano vivo)
 
 Mantido pelo Claude. A verdade é o repositório: ao começar cada sessão, sincronize este arquivo com issues, PRs e CI.
-Última sincronização: 04/12/2026, 14h (`/replanejar`: prazo real é produção em 07/12; deploy na Azure; cortes aceitos: CD manual e S3-01 mínima. Remoto igual ao das 13h; HF conferido: tags `r3` a `r7` e dataset `v1` publicados).
+Última sincronização: 04/12/2026, 23h (PRs #55 `feature/agentes`, #56 `feature/ocr`, #57 e #58 `chore/geral` mesclados na `develop`; `S2-13` iniciada em `feature/rag` por Pedro).
 
 Status usados: `[feito]` `[andamento]` `[pendente]` `[bloqueado]` `[corte?]` (candidato a corte, decisão do grupo).
 
 ## Agora
 
-- **Replanejado em 04/12:** aplicação em produção até **07/12** (decisão do Ângelo); congelamento proposto em **06/12 à noite** (tag `v1.0.0`); deploy na **Azure** (créditos de estudante). Cortes aceitos: **CD manual** (S3-10) e **S3-01 mínima**. Folga estimada: ~1 bloco.
-- **Hoje (04/12):** abrir os PRs de `feature/agentes` (`Closes #27`) e `feature/ocr` (`Closes #15`, HF já confere), depois S3-02 (endpoint de chat e perfis) e S3-01 mínima.
-- **Gate de 05/12 à noite:** app do Matheus e DAGs 1 e 2 do Yan na `develop` (os dois trabalham localmente). Se não, plano B da demo e decisão de cortes.
-- **Pendências do Ângelo:** cadastrar o preço do `deepseek-flash` no LangFuse; trazer as notas reais (até 06/12); criar a conta ou assinatura Azure for Students e conferir a cota de vCPU; decidir D20; apagar `src/ocr/notas_reais/`; avisar app e agentes que nota repetida responde `200`; colar decisões e `docs/*.md` no Docs (incluindo os cortes como limitação); convidar colegas no LangFuse; D12.
+- **Replanejado em 04/12:** aplicação em produção até **07/12**; congelamento proposto em **06/12 à noite** (tag `v1.0.0`); deploy na **Azure** (créditos de estudante). Cortes aceitos: **CD manual** (S3-10) e **S3-01 mínima**.
+- **Em andamento agora:** **S2-13 (#25)** em `feature/rag` (Pedro: etapa 1 — re-rank MiniLM + integração na busca pronta; próxima: módulo de avaliação Recall@k/MRR e medição nas 6.405 receitas).
+- **PRs já mesclados em 04/12:** #55 (`feature/agentes`, `S2-15` fechada), #56 (`feature/ocr`, `S2-03` fechada), #57 (harness Azure/07/12) e #58 (fix `opentelemetry-api`). Branch remota `feat/app` criada com setup do Expo (`S1-05`).
+- **Gate de 05/12 à noite:** app e DAGs 1 e 2 na `develop`. Próximas da frente de agentes após `S2-13`: `S3-01` mínima e `S3-02` (perfis + `POST /chat`).
 
 ## Fluxo de branches (decisão do Ângelo, 29/11)
 `main` (validada) ← `develop` (integração) ← `chore/geral` (DevOps), `feature/ocr`, `feature/agentes`, `feature/airflow`, `feature/rag`, `feature/api`, `feature/app`. Colegas só dão suporte; o avanço é Ângelo + Claude, uma etapa de cada vez com o porquê.
@@ -77,9 +77,9 @@ Colunas: código (número no GitHub) | o quê | quem | depende de | alvo | statu
 | Issue | O quê | Quem | Depende de | Alvo | Status | Evidência |
 |---|---|---|---|---|---|---|
 | S1-09 (#10) | Conjuntos de avaliação do RAG (~30) e dos agentes (~30) | Pedro, Ângelo | S1-06 | 02/12 | [feito] | PR #53 mesclado em 02/12 (`feature/rag`): 30 consultas do RAG com 458 relevantes marcados (891 candidatos, julgados pela IA com critério escrito) e 31 conversas dos agentes com rotas e tools esperadas; testes de formato; `docs/avaliacao-conjuntos.md`. Falta só a conferência da folha de 10 consultas por outra pessoa (amostra)
-| S2-13 (#25) | Avaliar RAG: vetorial, híbrido, híbrido + re-rank | Pedro, Ângelo | S1-08, S1-09 | 05/12 | [pendente] | Atrasada 1 dia (alvo 03/12). Conjuntos de avaliação prontos (S1-09, PR #53); falta o re-rank com cross-encoder e a medição (vetorial, híbrido, híbrido + re-rank) |
+| S2-13 (#25) | Avaliar RAG: vetorial, híbrido, híbrido + re-rank | Pedro, Ângelo | S1-08, S1-09 | 05/12 | [andamento] | Branch `feature/rag` (04/12): etapa 1 feita (`rerank.py` com MiniLM cross-encoder + integração em `busca.py` com suporte a `reordenar` e `listas` + testes). Faltam módulo de avaliação (Recall@k/MRR), execução nas 6.405 receitas e registro em `docs/` |
 | S2-14 (#26) | Supervisor + Inventário + Receitas | Pedro, Ângelo | S1-03, S1-08, S2-07 (não espera mais a S2-13) | 03/12 (feito em 02/12) | [feito] | PR #54 mesclado em 02/12 (`feature/agentes` → `develop`), issue fechada, CI verde. Inventário (5 tools), Receitas (busca híbrida, cruzamento, modo de preparo), supervisor com plano ordenado e `MemorySaver`, prompts versionados. Roteamento: 28/31 (90%) na 1ª versão do prompt, 31/31 após ajuste no próprio conjunto (não mede generalização). `docs/agentes.md`. Limitações: filtros de tempo, categoria e calorias vazios até a S2-11 e a S2-10; regra de somar ao item existente mora no prompt (D20) |
-| S2-15 (#27) | LangFuse nos agentes | Pedro, Ângelo | S1-03, S2-14 | 04/12 (PR) | [andamento] | Código pronto em `feature/agentes` (7a66b5e, 02/12): `conversar` com rastreador, sessão por conversa, tags `teste`/`demo` e versão dos prompts; verificado no LangFuse com o DeepSeek real (tools, tempo e tags). Chat de terminal `python -m agentes.conversa` (b3c05ed, 03/12). **Sem PR** (`Closes #27`). Falta cadastrar o preço do `deepseek-flash` no LangFuse (custo aparece 0) |
+| S2-15 (#27) | LangFuse nos agentes | Pedro, Ângelo | S1-03, S2-14 | 04/12 (PR) | [feito] | PR #55 mesclado em 04/12 (`feature/agentes` → `develop`), issue #27 fechada. `conversar` com rastreador, sessão por conversa, tags `teste`/`demo`, versão dos prompts e chat de terminal `python -m agentes.conversa`. Pendência operacional: cadastrar preço do `deepseek-flash` no LangFuse |
 | S3-01 (#28) | Tool de nota + porteiro no Inventário | Pedro, Ângelo | S2-07, S2-14, S2-06 | 04/12 (mínima) | [pendente] | **Escopo mínimo (corte aceito em 04/12):** `ler_nota` reaproveita o serviço de ingestão existente; porteiro por lista fixa de categorias do catálogo; sem confirmação de itens ambíguos no chat. Base pronta: Inventário com tools e rastreio |
 | S3-02 (#29) | Perfis prático/nutrição + endpoint de chat | Pedro, Ângelo | S2-14 (nutrição simulada até a S2-12) | 04/12 | [pendente] | Alvo é hoje. Base pronta: `conversar(...)` com memória, sessão, tags e marca `[imagem anexada]`; falta o endpoint `POST /chat`, perfis e a imagem da API conter `src/agents`, `src/rag` e o MiniLM |
 | S3-03 (#30) | Telas Chat e Perfil | Matheus (app, desde 04/12; antes Rodrigo) | S2-08, S3-02 | gate 05/12 à noite | [pendente] |  |
