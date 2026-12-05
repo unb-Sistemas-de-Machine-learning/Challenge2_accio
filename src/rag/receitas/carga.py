@@ -3,13 +3,15 @@ import os
 import sys
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 from receitas.baixar import DESTINO
 from receitas.esquema import aplicar_esquema
+from receitas.ingredientes import padronizar_ingredientes
 from receitas.limpeza import preparar_receita
 
 DUPLICADA = "duplicada"
@@ -23,6 +25,7 @@ COLUNAS = (
     "ingredientes_texto",
     "ner_texto",
     "instrucoes",
+    "ingredientes",
 )
 ATUALIZAVEIS = COLUNAS[1:]
 
@@ -30,7 +33,8 @@ UPSERT = f"""
     INSERT INTO receitas ({", ".join(COLUNAS)})
     VALUES ({", ".join(f"%({coluna})s" for coluna in COLUNAS)})
     ON CONFLICT (hash) DO UPDATE
-    SET {", ".join(f"{c} = EXCLUDED.{c}" for c in ATUALIZAVEIS)}
+    SET {", ".join(f"{c} = EXCLUDED.{c}" for c in ATUALIZAVEIS)},
+        enriquecido_em = NULL
     WHERE ({", ".join(f"receitas.{c}" for c in ATUALIZAVEIS)})
         IS DISTINCT FROM ({", ".join(f"EXCLUDED.{c}" for c in ATUALIZAVEIS)})
 """
@@ -53,11 +57,19 @@ class Relatorio:
             linhas.append(f"{nome}: {getattr(self, nome)}")
         return "\n".join(linhas)
 
+    def resumo(self) -> dict:
+        return asdict(self) | {"descartadas": dict(self.descartadas)}
+
 
 def ler_csv(caminho: Path) -> Iterable[dict[str, str]]:
     csv.field_size_limit(10**7)
     with caminho.open(encoding="utf-8", newline="") as arquivo:
         yield from csv.DictReader(arquivo, delimiter="\t", quotechar='"')
+
+
+def com_ingredientes_padronizados(receita: dict) -> dict:
+    itens = padronizar_ingredientes(receita["ingredientes_texto"], receita["ner_texto"])
+    return receita | {"ingredientes": Jsonb(itens)}
 
 
 def preparar_lote(linhas: Iterable[dict[str, str]]) -> tuple[list[dict], Relatorio]:
@@ -71,7 +83,7 @@ def preparar_lote(linhas: Iterable[dict[str, str]]) -> tuple[list[dict], Relator
         if motivo:
             relatorio.descartadas[motivo] += 1
         else:
-            receitas[receita["hash"]] = receita
+            receitas[receita["hash"]] = com_ingredientes_padronizados(receita)
     return list(receitas.values()), relatorio
 
 

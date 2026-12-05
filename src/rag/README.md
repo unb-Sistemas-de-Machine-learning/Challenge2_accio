@@ -48,7 +48,7 @@ Siga a ordem. Os passos podem ser repetidos.
 | Gerar embeddings novos ou desatualizados | à mão (passo 4) |
 | Remover linhas que a carga deixou de incluir | à mão, depois de conferir a lista (passo 6) |
 
-Ainda **não há DAG** que execute esses passos; a de ingestão é a issue S2-09.
+A DAG [`ingestao_receitas`](../airflow/dags/ingestao_receitas.py) executa o download, a validação, o esquema e a carga ([detalhes](../../docs/receitas.md#dag-ingestao_receitas-s2-09)). Os comandos abaixo continuam valendo para rodar sem o Airflow; embeddings e remoção de obsoletas ainda são manuais.
 
 ### 1. Ambiente
 Na raiz do repositório, com o `.env` preenchido, suba o banco e defina a conexão **sem exibir a senha**:

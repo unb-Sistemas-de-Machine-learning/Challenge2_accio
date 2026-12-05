@@ -10,7 +10,7 @@ Orquestração dos pipelines de dados com **Apache Airflow**.
 
 O **treino do OCR é manual** (Colab ou Kaggle), não é uma DAG.
 
-**Já existe:** Airflow no Compose e uma DAG de exemplo. **Ainda não:** as quatro DAGs acima. Como ligar e desligar está no [README da raiz](../../README.md#airflow-opcional).
+**Já existe:** Airflow no Compose, uma DAG de exemplo e a `ingestao_receitas` (S2-09). **Ainda não:** as outras três DAGs acima. Como ligar e desligar está no [README da raiz](../../README.md#airflow-opcional).
 
 ## Organização
 | Caminho | Conteúdo |
