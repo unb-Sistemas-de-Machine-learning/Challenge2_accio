@@ -28,9 +28,11 @@ UPSERT = """
     VALUES (%(id)s, %(nome)s, %(categoria)s, %(kcal)s, %(proteina_g)s, %(gordura_g)s,
             %(carboidrato_g)s)
     ON CONFLICT (id) DO UPDATE
-    SET nome = EXCLUDED.nome, categoria = EXCLUDED.categoria, kcal = EXCLUDED.kcal,
-        proteina_g = EXCLUDED.proteina_g, gordura_g = EXCLUDED.gordura_g,
-        carboidrato_g = EXCLUDED.carboidrato_g
+    SET nome = EXCLUDED.nome, categoria = EXCLUDED.categoria,
+        kcal = coalesce(EXCLUDED.kcal, alimentos_nutricao.kcal),
+        proteina_g = coalesce(EXCLUDED.proteina_g, alimentos_nutricao.proteina_g),
+        gordura_g = coalesce(EXCLUDED.gordura_g, alimentos_nutricao.gordura_g),
+        carboidrato_g = coalesce(EXCLUDED.carboidrato_g, alimentos_nutricao.carboidrato_g)
 """
 
 
