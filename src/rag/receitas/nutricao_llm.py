@@ -19,9 +19,13 @@ Brazilian food composition table TACO. Answer only in json.
 TACO foods, one per line as id|name (Portuguese):
 {alimentos}
 
+Names may contain quantities, brands or notes: consider only the main ingredient.
+
 For each ingredient give:
-- "taco_id": id of the TACO food closest in nutritional composition (prefer the raw form
-  for raw ingredients); null if no food is a reasonable match.
+- "taco_id": id of the TACO food that is the same ingredient (prefer the raw form when the
+  table has no processed version, e.g. canned diced tomatoes -> raw tomato). Never pick a
+  different food just because it shares the packaging or preparation. null if the table
+  has no food of the same kind.
 - "gramas_por_xicara": weight in grams of 1 US cup (240 ml) of the ingredient; null if it
   is never measured by volume.
 - "gramas_por_unidade": weight in grams of one unit as counted in recipes (1 egg, 1 clove,
@@ -120,7 +124,7 @@ def nomes_pendentes(conexao: psycopg.Connection) -> list[str]:
             """
             SELECT DISTINCT item->>'nome'
             FROM receitas, jsonb_array_elements(ingredientes) AS item
-            WHERE coalesce(item->>'nome', '') <> ''
+            WHERE item->>'nome' ~ '[a-z]'
               AND NOT EXISTS (SELECT 1 FROM mapa_ingredientes m
                               WHERE m.nome = item->>'nome')
             ORDER BY 1
