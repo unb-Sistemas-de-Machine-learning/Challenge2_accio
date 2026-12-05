@@ -121,7 +121,7 @@ def test_estimar_acucar_preenche_so_o_que_falta(conexao):
     assert estimar_acucar(conexao, llm) == 2
 
     linhas = conexao.execute(
-        "SELECT id, kcal, acucar_g, nutrientes_estimados FROM alimentos_nutricao ORDER BY id"
+        "SELECT id, kcal, acucar_g, kcal_estimada FROM alimentos_nutricao ORDER BY id"
     ).fetchall()
     assert [(i, float(k), float(a), e) for i, k, a, e in linhas] == [
         (1, 143, 0.4, False),

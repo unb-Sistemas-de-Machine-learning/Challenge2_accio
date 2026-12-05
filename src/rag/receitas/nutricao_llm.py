@@ -28,10 +28,11 @@ For each ingredient give:
   table has no processed version, e.g. canned diced tomatoes -> raw tomato). Never pick a
   different food just because it shares the packaging or preparation. null if the table
   has no food of the same kind.
-- "gramas_por_xicara": weight in grams of 1 US cup (240 ml) of the ingredient; null if it
-  is never measured by volume.
+- "gramas_por_xicara": weight in grams of 1 US cup (240 ml) of the ingredient, even for
+  spices and leaveners usually measured in teaspoons (e.g. baking powder 192).
 - "gramas_por_unidade": weight in grams of one unit as counted in recipes (1 egg, 1 clove,
-  1 slice, 1 can, 1 package); null if it is never counted.
+  1 zucchini, 1 sprig, 1 can, 1 package).
+  Always estimate both weights; never return null for them.
 - "por_100g": only when taco_id is null, your estimate per 100 g with keys kcal,
   proteina_g, gordura_g, carboidrato_g, acucar_g; otherwise null.
 
@@ -212,11 +213,8 @@ def estimar_acucar(conexao: psycopg.Connection, cliente: ClienteLLM) -> int:
                     """
                     UPDATE alimentos_nutricao SET
                         acucar_g = %(acucar_g)s,
-                        nutrientes_estimados = nutrientes_estimados
-                            OR (kcal IS NULL AND %(kcal)s::numeric IS NOT NULL)
-                            OR (proteina_g IS NULL AND %(proteina_g)s::numeric IS NOT NULL)
-                            OR (gordura_g IS NULL AND %(gordura_g)s::numeric IS NOT NULL)
-                            OR (carboidrato_g IS NULL AND %(carboidrato_g)s::numeric IS NOT NULL),
+                        kcal_estimada = kcal_estimada
+                            OR (kcal IS NULL AND %(kcal)s::numeric IS NOT NULL),
                         kcal = coalesce(kcal, %(kcal)s::numeric),
                         proteina_g = coalesce(proteina_g, %(proteina_g)s::numeric),
                         gordura_g = coalesce(gordura_g, %(gordura_g)s::numeric),

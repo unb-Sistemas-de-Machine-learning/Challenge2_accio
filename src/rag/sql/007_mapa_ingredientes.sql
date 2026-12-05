@@ -1,5 +1,5 @@
 ALTER TABLE alimentos_nutricao
-    ADD COLUMN IF NOT EXISTS nutrientes_estimados BOOLEAN NOT NULL DEFAULT false;
+    ADD COLUMN IF NOT EXISTS kcal_estimada BOOLEAN NOT NULL DEFAULT false;
 
 CREATE TABLE IF NOT EXISTS mapa_ingredientes (
     nome TEXT PRIMARY KEY,
