@@ -33,20 +33,21 @@ Partimos do [compose oficial](https://airflow.apache.org/docs/apache-airflow/sta
 | usuário da aplicação (`POSTGRES_USER`) | aplicação e `airflow-db-init` | tudo (é administrador na imagem padrão) |
 | `airflow` | o próprio Airflow | ser dono do banco `airflow`; não conecta ao banco da aplicação |
 | `airflow_leitura` | DAGs, pela conexão `despensa_db` | só ler as tabelas do esquema `public` da aplicação |
+| `airflow_receitas` | DAGs de receitas, pela conexão `receitas_db` | ser dono das tabelas de receitas e de enriquecimento (`receitas`, `alimentos_nutricao`, `mapa_ingredientes`, `classificacoes_llm`) e criar tabelas no esquema `public`; não toca em despensa nem em notas |
 
-Verificado conectando pela rede: `airflow` não conecta ao banco da aplicação nem cria bancos ou papéis. `airflow_leitura` teve negadas as tentativas de alterar, apagar e criar, mesmo com o modo somente leitura desligado na sessão.
+Verificado conectando pela rede: `airflow` não conecta ao banco da aplicação nem cria bancos ou papéis. `airflow_receitas` reaplicou as cinco migrações de `src/rag/sql` e leu as 6.405 receitas; as tabelas que ele cria ficam legíveis por `airflow_leitura`. `airflow_leitura` teve negadas as tentativas de alterar, apagar e criar, mesmo com o modo somente leitura desligado na sessão.
 
 **Atenção:**
 - A preparação **remove as permissões gerais (`PUBLIC`) do banco da aplicação**. Um novo usuário sem privilégios de administrador precisará de `GRANT CONNECT`.
 - A leitura vale também para tabelas que `POSTGRES_USER` criar depois, como despensa e notas. Revisar quando elas existirem.
 - `airflow` ainda conecta aos bancos padrão `postgres` e `template1`.
-- Tarefas que gravam, como a carga de receitas (S2-09), precisarão de outro usuário, com permissão só no que gravam.
+- O dono das tabelas de receitas é `airflow_receitas` porque as migrações (`CREATE INDEX`, `ALTER TABLE`) exigem ser dono. A preparação transfere a posse das tabelas que já existirem.
 
 ## DAG de exemplo
 [`exemplo_contar_receitas`](../src/airflow/dags/exemplo_contar_receitas.py) conta as receitas e falha com mensagem clara se a tabela estiver vazia. A DAG só orquestra; a lógica está em [`tarefas/exemplo.py`](../src/airflow/tarefas/exemplo.py).
 
 ## Segredos e manutenção
-- Os valores ficam só no `.env`. `AIRFLOW_DB_PASSWORD` e `AIRFLOW_LEITURA_PASSWORD` vão em URLs: use letras, números, `_` e `-`.
+- Os valores ficam só no `.env`. `AIRFLOW_DB_PASSWORD`, `AIRFLOW_LEITURA_PASSWORD` e `AIRFLOW_RECEITAS_PASSWORD` vão em URLs: use letras, números, `_` e `-`.
 - A preparação redefine as senhas do painel e dos usuários do banco a cada execução, a partir do `.env`. Para trocá-las, mude o `.env` e ligue o perfil de novo (a troca por um valor diferente ainda não foi testada).
 - **Não troque `AIRFLOW_FERNET_KEY`** sem o procedimento de rotação: credenciais já cifradas pelo Airflow podem ficar ilegíveis.
 - Uma biblioteca nova para as tarefas entra em [`requirements.txt`](../src/airflow/requirements.txt), seguida de `up --build`.

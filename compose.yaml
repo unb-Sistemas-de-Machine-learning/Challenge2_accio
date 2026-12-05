@@ -16,11 +16,13 @@ x-airflow: &airflow
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg://airflow:${AIRFLOW_DB_PASSWORD:-}@db:5432/airflow
     AIRFLOW_CONN_DESPENSA_DB: postgresql://airflow_leitura:${AIRFLOW_LEITURA_PASSWORD:-}@db:5432/${POSTGRES_DB}
+    AIRFLOW_CONN_RECEITAS_DB: postgresql://airflow_receitas:${AIRFLOW_RECEITAS_PASSWORD:-}@db:5432/${POSTGRES_DB}
     PYTHONPATH: /opt/airflow/src/rag:/opt/airflow/src/airflow
   volumes:
     - ./src/airflow/dags:/opt/airflow/dags:ro
     - ./src/airflow/tarefas:/opt/airflow/src/airflow/tarefas:ro
     - ./src/rag/receitas:/opt/airflow/src/rag/receitas:ro
+    - ./src/rag/sql:/opt/airflow/src/rag/sql:ro
     - airflow-logs:/opt/airflow/logs
   restart: on-failure
   depends_on: &airflow-depends-on
@@ -75,6 +77,7 @@ services:
       AIRFLOW_API_SECRET_KEY: ${AIRFLOW_API_SECRET_KEY:-}
       AIRFLOW_ADMIN_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-}
       AIRFLOW_LEITURA_PASSWORD: ${AIRFLOW_LEITURA_PASSWORD:-}
+      AIRFLOW_RECEITAS_PASSWORD: ${AIRFLOW_RECEITAS_PASSWORD:-}
     volumes:
       - ./src/airflow/scripts:/scripts:ro
     depends_on:
