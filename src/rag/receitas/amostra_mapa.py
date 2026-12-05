@@ -7,17 +7,16 @@ import psycopg
 
 TAMANHO = 50
 ARQUIVO = Path(__file__).resolve().parents[1] / "avaliacao" / "amostra_mapa_taco.csv"
-COLUNAS = (
+COLUNAS_SORTEADAS = (
     "nome",
     "ocorrencias",
     "alimento_taco",
     "kcal_100g",
     "gramas_por_xicara",
     "gramas_por_unidade",
-    "alimento_correto",
-    "pesos_plausiveis",
-    "observacao",
 )
+COLUNAS_DE_CONFERENCIA = ("alimento_correto", "pesos_plausiveis", "observacao")
+COLUNAS = COLUNAS_SORTEADAS + COLUNAS_DE_CONFERENCIA
 
 SORTEIO = """
     WITH itens AS (
@@ -41,7 +40,9 @@ SORTEIO = """
 
 def sortear_amostra(conexao: psycopg.Connection, tamanho: int = TAMANHO) -> list[dict]:
     return [
-        dict(zip(COLUNAS, linha)) | {"alimento_taco": linha[2] or "(estimativa do LLM)"}
+        dict(zip(COLUNAS_SORTEADAS, linha, strict=True))
+        | {"alimento_taco": linha[2] or "(estimativa do LLM)"}
+        | dict.fromkeys(COLUNAS_DE_CONFERENCIA, "")
         for linha in conexao.execute(SORTEIO, (tamanho,))
     ]
 
