@@ -3,7 +3,7 @@ import os
 import sys
 from collections import Counter
 from collections.abc import Iterable
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 import psycopg
@@ -56,6 +56,9 @@ class Relatorio:
         for nome in ("inseridas", "atualizadas", "inalteradas", "total_no_banco"):
             linhas.append(f"{nome}: {getattr(self, nome)}")
         return "\n".join(linhas)
+
+    def resumo(self) -> dict:
+        return asdict(self) | {"descartadas": dict(self.descartadas)}
 
 
 def ler_csv(caminho: Path) -> Iterable[dict[str, str]]:

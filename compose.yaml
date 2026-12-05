@@ -23,6 +23,7 @@ x-airflow: &airflow
     - ./src/airflow/tarefas:/opt/airflow/src/airflow/tarefas:ro
     - ./src/rag/receitas:/opt/airflow/src/rag/receitas:ro
     - ./src/rag/sql:/opt/airflow/src/rag/sql:ro
+    - ./data/raw:/opt/airflow/data/raw
     - airflow-logs:/opt/airflow/logs
   restart: on-failure
   depends_on: &airflow-depends-on

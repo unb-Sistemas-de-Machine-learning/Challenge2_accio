@@ -31,6 +31,16 @@ def test_lote_conta_descartes_e_duplicadas():
     assert relatorio.descartadas == {DUPLICADA: 1, "sem_ingredientes": 1}
 
 
+def test_resumo_vira_dicionario_simples():
+    _, relatorio = preparar_lote([linha(), linha()])
+
+    resumo = relatorio.resumo()
+
+    assert resumo["lidas"] == 2
+    assert type(resumo["descartadas"]) is dict
+    assert resumo["descartadas"] == {DUPLICADA: 1}
+
+
 def test_carregar_duas_vezes_nao_duplica(conexao):
     aplicar_esquema(conexao)
     linhas = [linha("a"), linha("b")]
