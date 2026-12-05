@@ -21,9 +21,9 @@ class LLMFalso:
         return self.resposta
 
 
-def item(nome="egg", taco_id=1, **campos):
+def item(i=0, taco_id=1, **campos):
     return {
-        "nome": nome,
+        "i": i,
         "taco_id": taco_id,
         "gramas_por_xicara": 243,
         "gramas_por_unidade": 50,
@@ -47,7 +47,7 @@ def test_mapa_com_correspondencia_ignora_estimativa():
 
 def test_mapa_sem_correspondencia_guarda_estimativa_plausivel():
     estimativa = {"kcal": 288, "proteina_g": 0, "gordura_g": 0, "carboidrato_g": 2000}
-    resposta = {"itens": [item("vanilla", taco_id=None, por_100g=estimativa)]}
+    resposta = {"itens": [item(0, taco_id=None, por_100g=estimativa)]}
 
     [linha] = interpretar_mapa(resposta, ["vanilla"], {1})
 
@@ -56,8 +56,8 @@ def test_mapa_sem_correspondencia_guarda_estimativa_plausivel():
     assert linha["carboidrato_g"] is None
 
 
-def test_mapa_descarta_nome_nao_pedido_e_id_inexistente():
-    resposta = {"itens": [item("intruso"), item("egg", taco_id=999), "lixo"]}
+def test_mapa_usa_o_indice_e_descarta_indice_ou_id_invalido():
+    resposta = {"itens": [item(5), item(True), item(0, taco_id=999), "lixo"]}
 
     [linha] = interpretar_mapa(resposta, ["egg"], {1})
 
@@ -93,7 +93,7 @@ def preparar_banco(conexao):
 
 def test_mapear_grava_e_nao_repete_nomes_ja_mapeados(conexao):
     preparar_banco(conexao)
-    llm = LLMFalso({"itens": [item("egg"), item("vanilla", taco_id=None)]})
+    llm = LLMFalso({"itens": [item(0), item(1, taco_id=None)]})
 
     primeiro = mapear_ingredientes(conexao, llm)
     segundo = mapear_ingredientes(conexao, llm)

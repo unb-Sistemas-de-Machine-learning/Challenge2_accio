@@ -21,6 +21,8 @@ TACO foods, one per line as id|name (Portuguese):
 
 Names may contain quantities, brands or notes: consider only the main ingredient.
 
+Each ingredient comes with an index "i"; repeat it in the answer.
+
 For each ingredient give:
 - "taco_id": id of the TACO food that is the same ingredient (prefer the raw form when the
   table has no processed version, e.g. canned diced tomatoes -> raw tomato). Never pick a
@@ -34,7 +36,7 @@ For each ingredient give:
   proteina_g, gordura_g, carboidrato_g, acucar_g; otherwise null.
 
 EXAMPLE JSON OUTPUT:
-{{"itens": [{{"nome": "egg", "taco_id": 488, "gramas_por_xicara": 243,
+{{"itens": [{{"i": 0, "taco_id": 488, "gramas_por_xicara": 243,
 "gramas_por_unidade": 50, "por_100g": null}}]}}"""
 
 SISTEMA_ACUCAR = """You estimate nutrients per 100 g of foods from the Brazilian table
@@ -76,18 +78,21 @@ def numero_plausivel(valor, limite: float) -> float | None:
 def interpretar_mapa(
     resposta: dict, nomes: list[str], ids_validos: set[int]
 ) -> list[dict]:
-    pedidos = set(nomes)
     linhas = {}
     for item in resposta.get("itens") or []:
-        if not isinstance(item, dict) or item.get("nome") not in pedidos:
+        indice = item.get("i") if isinstance(item, dict) else None
+        if isinstance(indice, bool) or not isinstance(indice, int):
             continue
+        if not 0 <= indice < len(nomes):
+            continue
+        nome = nomes[indice]
         alimento_id = item.get("taco_id")
         if alimento_id not in ids_validos:
             alimento_id = None
         estimativa = item.get("por_100g") if alimento_id is None else None
         estimativa = estimativa if isinstance(estimativa, dict) else {}
-        linhas[item["nome"]] = {
-            "nome": item["nome"],
+        linhas[nome] = {
+            "nome": nome,
             "alimento_id": alimento_id,
             "gramas_por_xicara": numero_plausivel(
                 item.get("gramas_por_xicara"), LIMITE_DE_GRAMAS
@@ -150,7 +155,12 @@ def mapear_ingredientes(
 
     def mapear_lote(lote: list[str]) -> list[dict]:
         try:
-            resposta = cliente.pedir_json(sistema, json.dumps({"ingredientes": lote}))
+            resposta = cliente.pedir_json(
+                sistema,
+                json.dumps(
+                    {"ingredientes": [{"i": i, "nome": n} for i, n in enumerate(lote)]}
+                ),
+            )
         except RespostaInvalida:
             return []
         return interpretar_mapa(resposta, lote, ids_validos)
