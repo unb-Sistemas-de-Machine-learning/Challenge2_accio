@@ -70,6 +70,7 @@ def argumentos():
         help="com --esquema: carrega a despensa de exemplo das conversas de teste",
     )
     parser.add_argument("--ambiente", choices=["teste", "demo"], default="teste")
+    parser.add_argument("--perfil", choices=["pratico", "nutricao"], default="pratico")
     parser.add_argument("--conversa-id", default=None)
     parser.add_argument("--sem-rastreio", action="store_true")
     parser.add_argument("--silencioso", action="store_true", help="não mostra as tools")
@@ -126,9 +127,12 @@ def main() -> None:
                 ambiente=args.ambiente,
                 callbacks=(acompanhante,) if acompanhante else (),
                 usuario_id=args.usuario_id,
+                perfil=args.perfil,
             )
             print(f"\nagente> {saida['resposta']}")
             detalhe = f"rota: {saida['rota'] or 'resposta direta'}"
+            if saida["receitas_citadas"]:
+                detalhe += f" | receitas citadas: {saida['receitas_citadas']}"
             if saida["erro"]:
                 detalhe += f" | ERRO: {saida['erro']} (veja o log)"
             if rastreador and rastreador.last_trace_id:

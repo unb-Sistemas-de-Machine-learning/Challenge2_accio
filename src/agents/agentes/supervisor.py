@@ -10,6 +10,8 @@ from langgraph.graph import END, START, MessagesState, StateGraph
 from pydantic import BaseModel, Field
 
 from agentes.prompts import carregar_prompt
+from agentes.receitas import receitas_citadas_validas
+from agentes.usuario import PERFIL_PADRAO
 
 NOME = "supervisor"
 LIMITE_DE_PASSOS = 30
@@ -39,6 +41,7 @@ class Decisao(BaseModel):
 class Estado(MessagesState):
     rota: list[str]
     etapas: list[str]
+    receitas_citadas: list[int]
 
 
 def criar_supervisor(
@@ -53,16 +56,31 @@ def criar_supervisor(
     def supervisor(estado: Estado) -> dict:
         decisao = roteador.invoke([SystemMessage(prompt), *estado["messages"]])
         if decisao.etapas:
-            return {"rota": decisao.etapas, "etapas": decisao.etapas}
+            return {
+                "rota": decisao.etapas,
+                "etapas": decisao.etapas,
+                "receitas_citadas": [],
+            }
         texto = decisao.resposta or RESPOSTA_SEM_DECISAO
-        return {"rota": [], "etapas": [], "messages": [AIMessage(texto)]}
+        return {
+            "rota": [],
+            "etapas": [],
+            "receitas_citadas": [],
+            "messages": [AIMessage(texto)],
+        }
 
     def como_no(agente):
         def no(estado: Estado) -> dict:
             resultado = agente.invoke({"messages": estado["messages"]})
+            saida = {"etapas": estado["etapas"][1:]}
+            estruturada = resultado.get("structured_response")
+            if estruturada is None:
+                return {**saida, "messages": [resultado["messages"][-1]]}
+            citadas = receitas_citadas_validas(estruturada, resultado["messages"])
             return {
-                "messages": [resultado["messages"][-1]],
-                "etapas": estado["etapas"][1:],
+                **saida,
+                "messages": [AIMessage(estruturada.resposta)],
+                "receitas_citadas": citadas,
             }
 
         return no
@@ -85,6 +103,7 @@ def criar_supervisor(
         "supervisor": versao,
         "inventario": getattr(inventario, "versao_do_prompt", None),
         "receitas": getattr(receitas, "versao_do_prompt", None),
+        **getattr(receitas, "versoes_dos_perfis", {}),
     }
     return compilado
 
@@ -99,6 +118,7 @@ def conversar(
     tags: tuple[str, ...] = (),
     callbacks: tuple = (),
     usuario_id: UUID | str | None = None,
+    perfil: str = PERFIL_PADRAO,
 ) -> dict:
     """Um turno da conversa: devolve a resposta, a rota seguida e o estado.
 
@@ -108,13 +128,17 @@ def conversar(
     if com_imagem:
         texto = f"{MARCA_DE_IMAGEM}\n{texto}"
     config = {
-        "configurable": {"thread_id": conversa_id, "usuario_id": usuario_id},
+        "configurable": {
+            "thread_id": conversa_id,
+            "usuario_id": usuario_id,
+            "perfil": perfil,
+        },
         "recursion_limit": LIMITE_DE_PASSOS,
         "run_name": "turno",
         "callbacks": [*([rastreador] if rastreador else []), *callbacks],
         "metadata": {
             "langfuse_session_id": conversa_id,
-            "langfuse_tags": [ambiente, *tags],
+            "langfuse_tags": [ambiente, f"perfil:{perfil}", *tags],
             "versoes_dos_prompts": getattr(grafo, "versoes_dos_prompts", {}),
         },
     }
@@ -125,6 +149,7 @@ def conversar(
         return {
             "resposta": RESPOSTA_DE_FALHA,
             "rota": [],
+            "receitas_citadas": [],
             "estado": None,
             "erro": type(erro).__name__,
         }
@@ -141,6 +166,7 @@ def conversar(
     return {
         "resposta": "\n\n".join(reversed(do_turno)),
         "rota": estado["rota"],
+        "receitas_citadas": estado.get("receitas_citadas", []),
         "estado": estado,
         "erro": None,
     }

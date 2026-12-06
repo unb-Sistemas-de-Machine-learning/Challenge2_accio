@@ -18,6 +18,8 @@ CAMPOS_DA_BUSCA = (
     "kcal",
     "gordura_g",
     "acucar_g",
+    "carboidrato_g",
+    "proteina_g",
     "nutricao_estimada",
     "link",
 )
