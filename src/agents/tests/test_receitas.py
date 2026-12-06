@@ -1,7 +1,7 @@
 import json
 
 import pytest
-from conftest import id_da_receita
+from conftest import CONFIG_DO_USUARIO, USUARIO, id_da_receita
 from falsos import ModeloFalso, chamada, codificar_falso
 from langchain_core.messages import AIMessage, ToolMessage
 
@@ -24,7 +24,7 @@ def criar(receitas, abrir_conexao):
 def test_o_prompt_declara_a_versao_e_pede_a_busca_em_ingles():
     texto, versao = carregar_prompt("receitas")
 
-    assert versao == "receitas-v3"
+    assert versao == "receitas-v4"
     assert "inglês" in texto
     assert "{hoje}" in texto
 
@@ -39,7 +39,9 @@ def test_laco_consulta_busca_e_responde(criar):
     )
     agente = criar(modelo)
 
-    resultado = agente.invoke({"messages": [("user", "algo com frango e arroz")]})
+    resultado = agente.invoke(
+        {"messages": [("user", "algo com frango e arroz")]}, CONFIG_DO_USUARIO
+    )
 
     assert _ferramentas_usadas(resultado) == ["consultar_despensa", "buscar_receitas"]
     busca = next(
@@ -70,8 +72,9 @@ def test_o_que_posso_cozinhar_usa_a_despensa_real_a_busca_e_o_cruzamento(
     criar, receitas
 ):
     receitas.execute(
-        "INSERT INTO itens_despensa (nome, quantidade, unidade, origem) VALUES "
-        "('arroz', 1, 'KG', 'manual'), ('ovos', 6, 'UN', 'manual')"
+        "INSERT INTO itens_despensa (nome, quantidade, unidade, origem, usuario_id) "
+        "VALUES ('arroz', 1, 'KG', 'manual', %(u)s), ('ovos', 6, 'UN', 'manual', %(u)s)",
+        {"u": USUARIO},
     )
     alvo = id_da_receita(receitas, "chicken fried rice")
     modelo = ModeloFalso(
@@ -88,7 +91,9 @@ def test_o_que_posso_cozinhar_usa_a_despensa_real_a_busca_e_o_cruzamento(
     )
     agente = criar(modelo)
 
-    resultado = agente.invoke({"messages": [("user", "o que posso cozinhar hoje?")]})
+    resultado = agente.invoke(
+        {"messages": [("user", "o que posso cozinhar hoje?")]}, CONFIG_DO_USUARIO
+    )
 
     por_ferramenta = {
         m.name: m.content for m in resultado["messages"] if isinstance(m, ToolMessage)

@@ -1,19 +1,21 @@
-from datetime import date, timedelta
-
 import pytest
+from conftest import CONFIG_DO_USUARIO
 
 from agentes.ferramentas.inventario import criar_ferramentas_de_inventario
+from agentes.usuario import UsuarioAusente
 
 
 @pytest.fixture
 def ferramentas(abrir_conexao):
-    return {t.name: t for t in criar_ferramentas_de_inventario(abrir_conexao)}
+    return {
+        t.name: t.with_config(CONFIG_DO_USUARIO)
+        for t in criar_ferramentas_de_inventario(abrir_conexao)
+    }
 
 
 def test_cada_ferramenta_tem_descricao_para_o_modelo(ferramentas):
     assert set(ferramentas) == {
         "consultar_despensa",
-        "listar_vencimentos",
         "adicionar_item",
         "atualizar_item",
         "remover_item",
@@ -85,21 +87,34 @@ def test_remover_tira_da_despensa(ferramentas):
     assert ferramentas["consultar_despensa"].invoke({}) == []
 
 
-def test_vencimentos_trazem_vencidos_e_proximos_mas_nao_os_distantes(ferramentas):
-    hoje = date.today()
-    for nome, dias in (("iogurte", -2), ("leite", 2), ("arroz", 90)):
-        ferramentas["adicionar_item"].invoke(
-            {
-                "nome": nome,
-                "quantidade": 1,
-                "unidade": "UN",
-                "validade": (hoje + timedelta(days=dias)).isoformat(),
-            }
+def test_o_modelo_nao_ve_nem_escolhe_o_usuario(abrir_conexao):
+    for ferramenta in criar_ferramentas_de_inventario(abrir_conexao):
+        assert "config" not in ferramenta.tool_call_schema.model_json_schema().get(
+            "properties", {}
         )
 
-    nomes = [i["nome"] for i in ferramentas["listar_vencimentos"].invoke({"dias": 3})]
 
-    assert nomes == ["iogurte", "leite"]
+def test_sem_usuario_na_execucao_a_ferramenta_recusa(abrir_conexao):
+    consultar = criar_ferramentas_de_inventario(abrir_conexao)[0]
+
+    with pytest.raises(UsuarioAusente):
+        consultar.invoke({})
+
+
+def test_cada_usuario_ve_e_altera_so_a_propria_despensa(
+    abrir_conexao, ferramentas, outro_usuario
+):
+    do_outro = {
+        t.name: t.with_config({"configurable": {"usuario_id": outro_usuario}})
+        for t in criar_ferramentas_de_inventario(abrir_conexao)
+    }
+    item = ferramentas["adicionar_item"].invoke(
+        {"nome": "arroz", "quantidade": 2, "unidade": "KG"}
+    )
+
+    assert do_outro["consultar_despensa"].invoke({}) == []
+    assert "erro" in do_outro["remover_item"].invoke({"item_id": item["id"]})
+    assert ferramentas["consultar_despensa"].invoke({}) == [item]
 
 
 def test_nome_em_branco_volta_como_erro_para_o_modelo(ferramentas):

@@ -4,8 +4,8 @@
       "AtualizacaoDeItemDespensa": {
         "examples": [
           {
-            "quantidade": 1.5,
-            "validade": "2026-12-15"
+            "nome_tbca": "Leite, de vaca, integral",
+            "quantidade": 1.5
           }
         ],
         "properties": {
@@ -20,6 +20,18 @@
               }
             ],
             "title": "Nome"
+          },
+          "nome_tbca": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Tbca"
           },
           "quantidade": {
             "anyOf": [
@@ -43,18 +55,6 @@
                 "type": "null"
               }
             ]
-          },
-          "validade": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validade"
           }
         },
         "title": "AtualizacaoDeItemDespensa",
@@ -99,8 +99,7 @@
                 "descricao": "LEITE INTEGRAL 1L",
                 "item_id": 31,
                 "quantidade": 2,
-                "unidade": "UN",
-                "validade": "2026-12-10"
+                "unidade": "UN"
               }
             ]
           }
@@ -147,6 +146,47 @@
         "title": "ConfirmacaoDeNota",
         "type": "object"
       },
+      "ContaPublica": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email"
+        ],
+        "title": "ContaPublica",
+        "type": "object"
+      },
+      "CredenciaisDeConta": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "senha": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Senha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "CredenciaisDeConta",
+        "type": "object"
+      },
       "Erro": {
         "examples": [
           {
@@ -171,14 +211,32 @@
         "title": "Erro",
         "type": "object"
       },
+      "IngredienteReceita": {
+        "properties": {
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "quantidade": {
+            "description": "Quantidade e unidade culinária, por exemplo '200 g' ou 'a gosto'",
+            "title": "Quantidade",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "quantidade"
+        ],
+        "title": "IngredienteReceita",
+        "type": "object"
+      },
       "ItemConfirmado": {
         "examples": [
           {
             "descricao": "LEITE INTEGRAL 1L",
             "item_id": 31,
             "quantidade": 2,
-            "unidade": "UN",
-            "validade": "2026-12-10"
+            "unidade": "UN"
           }
         ],
         "properties": {
@@ -207,18 +265,6 @@
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
-          },
-          "validade": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validade"
           }
         },
         "required": [
@@ -239,8 +285,7 @@
             "nome_tbca": "Leite, de vaca, integral",
             "origem": "nota",
             "quantidade": 2,
-            "unidade": "UN",
-            "validade": "2026-12-10"
+            "unidade": "UN"
           }
         ],
         "properties": {
@@ -291,18 +336,6 @@
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
-          },
-          "validade": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validade"
           }
         },
         "required": [
@@ -327,6 +360,24 @@
             "origem": "ocr",
             "quantidade": 2,
             "unidade": "UN"
+          },
+          {
+            "alimento": true,
+            "descricao": "ARROZ 5Kg",
+            "id": 32,
+            "ordem": 2,
+            "origem": "ocr",
+            "quantidade": 1,
+            "unidade": "UN"
+          },
+          {
+            "alimento": true,
+            "descricao": "Peito de frango congelado",
+            "id": 33,
+            "ordem": 3,
+            "origem": "ocr",
+            "quantidade": 1,
+            "unidade": "KG"
           }
         ],
         "properties": {
@@ -343,9 +394,17 @@
             "title": "Alimento"
           },
           "descricao": {
-            "description": "Como impressa na nota",
-            "title": "Descricao",
-            "type": "string"
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Como impressa na nota; nula se não lida",
+            "title": "Descricao"
           },
           "id": {
             "title": "Id",
@@ -365,10 +424,17 @@
             "type": "string"
           },
           "quantidade": {
-            "description": "Maior que zero",
-            "exclusiveMinimum": 0.0,
-            "title": "Quantidade",
-            "type": "number"
+            "anyOf": [
+              {
+                "description": "Maior que zero",
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantidade"
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
@@ -377,8 +443,6 @@
         "required": [
           "id",
           "ordem",
-          "descricao",
-          "quantidade",
           "unidade",
           "origem"
         ],
@@ -388,22 +452,35 @@
       "ItemOcr": {
         "properties": {
           "descricao": {
-            "title": "Descricao",
-            "type": "string"
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Descricao"
           },
           "quantidade": {
-            "description": "Maior que zero",
-            "exclusiveMinimum": 0.0,
-            "title": "Quantidade",
-            "type": "number"
+            "anyOf": [
+              {
+                "description": "Maior que zero",
+                "exclusiveMinimum": 0.0,
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quantidade"
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
           }
         },
         "required": [
-          "descricao",
-          "quantidade",
           "unidade"
         ],
         "title": "ItemOcr",
@@ -422,8 +499,7 @@
                 "nome_tbca": "Leite, de vaca, integral",
                 "origem": "nota",
                 "quantidade": 2,
-                "unidade": "UN",
-                "validade": "2026-12-10"
+                "unidade": "UN"
               }
             ],
             "nota_id": 12,
@@ -542,8 +618,7 @@
           {
             "nome": "arroz",
             "quantidade": 1,
-            "unidade": "KG",
-            "validade": "2027-03-01"
+            "unidade": "KG"
           }
         ],
         "properties": {
@@ -551,6 +626,18 @@
             "minLength": 1,
             "title": "Nome",
             "type": "string"
+          },
+          "nome_tbca": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nome Tbca"
           },
           "quantidade": {
             "description": "Maior que zero",
@@ -560,18 +647,6 @@
           },
           "unidade": {
             "$ref": "#/components/schemas/Unidade"
-          },
-          "validade": {
-            "anyOf": [
-              {
-                "format": "date",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Validade"
           }
         },
         "required": [
@@ -638,6 +713,30 @@
         "title": "Perfil",
         "type": "string"
       },
+      "PerfilDoUsuario": {
+        "properties": {
+          "aversoes_alergias": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aversoes Alergias",
+            "type": "array"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil",
+            "default": "pratico"
+          },
+          "preferencias": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Preferencias",
+            "type": "array"
+          }
+        },
+        "title": "PerfilDoUsuario",
+        "type": "object"
+      },
       "RascunhoDeNota": {
         "examples": [
           {
@@ -652,6 +751,24 @@
                 "origem": "ocr",
                 "quantidade": 2,
                 "unidade": "UN"
+              },
+              {
+                "alimento": true,
+                "descricao": "ARROZ 5Kg",
+                "id": 32,
+                "ordem": 2,
+                "origem": "ocr",
+                "quantidade": 1,
+                "unidade": "UN"
+              },
+              {
+                "alimento": true,
+                "descricao": "Peito de frango congelado",
+                "id": 33,
+                "ordem": 3,
+                "origem": "ocr",
+                "quantidade": 1,
+                "unidade": "KG"
               }
             ],
             "nota_id": 12,
@@ -729,39 +846,69 @@
       "ReceitaCitada": {
         "examples": [
           {
+            "descricao": "Uma refeição rápida com arroz e ovos, finalizada com shoyu.",
             "id": 1504,
             "ingredientes_que_faltam": [
-              "soy sauce"
+              {
+                "nome": "shoyu",
+                "quantidade": "1 colher de sopa"
+              }
             ],
-            "kcal": 520,
+            "ingredientes_que_tenho": [
+              {
+                "nome": "arroz cozido",
+                "quantidade": "2 xícaras (300 g)"
+              },
+              {
+                "nome": "ovos",
+                "quantidade": "2 unidades"
+              }
+            ],
             "link": "https://exemplo.com/receita/1504",
-            "nutricao_estimada": true,
-            "titulo": "Chicken fried rice"
+            "modo_preparo": [
+              "Aqueça 1 colher de chá de óleo em uma frigideira.",
+              "Quebre 2 ovos e mexa até ficarem cozidos.",
+              "Acrescente 2 xícaras (300 g) de arroz cozido e misture por 3 minutos.",
+              "Junte 1 colher de sopa de shoyu, misture e sirva."
+            ],
+            "porcoes": 2,
+            "tempo_preparo_min": 20,
+            "titulo": "Arroz frito com ovo",
+            "valores_nutricionais": {
+              "acucares_g": 2.1,
+              "calorias_kcal": 420,
+              "carboidratos_g": 62,
+              "estimada": true,
+              "fibras_g": 2.4,
+              "gorduras_saturadas_g": 3.2,
+              "gorduras_totais_g": 12,
+              "proteinas_g": 14,
+              "sodio_mg": 680
+            }
           }
         ],
         "properties": {
+          "descricao": {
+            "title": "Descricao",
+            "type": "string"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
           },
           "ingredientes_que_faltam": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/IngredienteReceita"
             },
             "title": "Ingredientes Que Faltam",
             "type": "array"
           },
-          "kcal": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Só no perfil nutrição",
-            "title": "Kcal"
+          "ingredientes_que_tenho": {
+            "items": {
+              "$ref": "#/components/schemas/IngredienteReceita"
+            },
+            "title": "Ingredientes Que Tenho",
+            "type": "array"
           },
           "link": {
             "anyOf": [
@@ -774,27 +921,42 @@
             ],
             "title": "Link"
           },
-          "nutricao_estimada": {
-            "anyOf": [
-              {
-                "type": "boolean"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Verdadeiro quando os valores são estimativa do LLM",
-            "title": "Nutricao Estimada"
+          "modo_preparo": {
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Modo Preparo",
+            "type": "array"
+          },
+          "porcoes": {
+            "exclusiveMinimum": 0.0,
+            "title": "Porcoes",
+            "type": "integer"
+          },
+          "tempo_preparo_min": {
+            "exclusiveMinimum": 0.0,
+            "title": "Tempo Preparo Min",
+            "type": "integer"
           },
           "titulo": {
             "title": "Titulo",
             "type": "string"
+          },
+          "valores_nutricionais": {
+            "$ref": "#/components/schemas/ValoresNutricionaisReceita"
           }
         },
         "required": [
           "id",
           "titulo",
-          "ingredientes_que_faltam"
+          "descricao",
+          "ingredientes_que_tenho",
+          "ingredientes_que_faltam",
+          "porcoes",
+          "tempo_preparo_min",
+          "modo_preparo",
+          "valores_nutricionais"
         ],
         "title": "ReceitaCitada",
         "type": "object"
@@ -805,14 +967,45 @@
             "conversa_id": "c-7f3a",
             "receitas_citadas": [
               {
+                "descricao": "Uma refeição rápida com arroz e ovos, finalizada com shoyu.",
                 "id": 1504,
                 "ingredientes_que_faltam": [
-                  "soy sauce"
+                  {
+                    "nome": "shoyu",
+                    "quantidade": "1 colher de sopa"
+                  }
                 ],
-                "kcal": 520,
+                "ingredientes_que_tenho": [
+                  {
+                    "nome": "arroz cozido",
+                    "quantidade": "2 xícaras (300 g)"
+                  },
+                  {
+                    "nome": "ovos",
+                    "quantidade": "2 unidades"
+                  }
+                ],
                 "link": "https://exemplo.com/receita/1504",
-                "nutricao_estimada": true,
-                "titulo": "Chicken fried rice"
+                "modo_preparo": [
+                  "Aqueça 1 colher de chá de óleo em uma frigideira.",
+                  "Quebre 2 ovos e mexa até ficarem cozidos.",
+                  "Acrescente 2 xícaras (300 g) de arroz cozido e misture por 3 minutos.",
+                  "Junte 1 colher de sopa de shoyu, misture e sirva."
+                ],
+                "porcoes": 2,
+                "tempo_preparo_min": 20,
+                "titulo": "Arroz frito com ovo",
+                "valores_nutricionais": {
+                  "acucares_g": 2.1,
+                  "calorias_kcal": 420,
+                  "carboidratos_g": 62,
+                  "estimada": true,
+                  "fibras_g": 2.4,
+                  "gorduras_saturadas_g": 3.2,
+                  "gorduras_totais_g": 12,
+                  "proteinas_g": 14,
+                  "sodio_mg": 680
+                }
               }
             ],
             "resposta": "Com arroz e ovos dá para fazer um arroz frito rápido. Falta só o shoyu."
@@ -886,6 +1079,34 @@
         "title": "Saude",
         "type": "object"
       },
+      "SessaoDeConta": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/ContaPublica"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "usuario"
+        ],
+        "title": "SessaoDeConta",
+        "type": "object"
+      },
       "StatusDaNota": {
         "enum": [
           "rascunho",
@@ -907,6 +1128,122 @@
         ],
         "title": "Unidade",
         "type": "string"
+      },
+      "ValoresNutricionaisReceita": {
+        "properties": {
+          "acucares_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Acucares G"
+          },
+          "calorias_kcal": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção, em quilocalorias",
+            "title": "Calorias Kcal"
+          },
+          "carboidratos_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Carboidratos G"
+          },
+          "estimada": {
+            "description": "Verdadeiro quando os valores não vêm de análise laboratorial",
+            "title": "Estimada",
+            "type": "boolean"
+          },
+          "fibras_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Fibras G"
+          },
+          "gorduras_saturadas_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Gorduras Saturadas G"
+          },
+          "gorduras_totais_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Gorduras Totais G"
+          },
+          "proteinas_g": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Proteinas G"
+          },
+          "sodio_mg": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Estimativa por porção",
+            "title": "Sodio Mg"
+          }
+        },
+        "required": [
+          "estimada"
+        ],
+        "title": "ValoresNutricionaisReceita",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
       }
     }
   },
@@ -917,6 +1254,260 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/auth/cadastro": {
+      "post": {
+        "operationId": "cadastrar_conta_auth_cadastro_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredenciaisDeConta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDeConta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Cadastrar Conta",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "entrar_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredenciaisDeConta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDeConta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Entrar",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "conta_atual_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaPublica"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conta Atual",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
     "/chat": {
       "post": {
         "description": "Uma mensagem do usuário ao supervisor. Resposta síncrona, sem streaming.",
@@ -942,6 +1533,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -993,6 +1594,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Conversar",
         "tags": [
           "chat"
@@ -1017,6 +1623,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1068,6 +1684,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Listar Despensa",
         "tags": [
           "despensa"
@@ -1098,6 +1719,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1149,6 +1780,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Adicionar Item",
         "tags": [
           "despensa"
@@ -1173,6 +1809,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1224,6 +1870,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Remover Item",
         "tags": [
           "despensa"
@@ -1263,6 +1914,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1314,6 +1975,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Atualizar Item",
         "tags": [
           "despensa"
@@ -1354,6 +2020,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1405,6 +2081,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Listar Vencimentos",
         "tags": [
           "despensa"
@@ -1467,6 +2148,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1518,6 +2209,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Enviar Nota",
         "tags": [
           "notas"
@@ -1549,6 +2245,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1600,6 +2306,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Consultar Nota",
         "tags": [
           "notas"
@@ -1642,6 +2353,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1693,6 +2414,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Confirmar Nota",
         "tags": [
           "notas"
@@ -1724,6 +2450,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1775,6 +2511,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Descartar Nota",
         "tags": [
           "notas"
@@ -1806,6 +2547,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1857,9 +2608,194 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Ler Imagem",
         "tags": [
           "ocr"
+        ]
+      }
+    },
+    "/perfil": {
+      "get": {
+        "operationId": "consultar_perfil_perfil_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilDoUsuario"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Consultar Perfil",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "put": {
+        "operationId": "atualizar_perfil_perfil_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerfilDoUsuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilDoUsuario"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Atualizar Perfil",
+        "tags": [
+          "perfil"
         ]
       }
     }

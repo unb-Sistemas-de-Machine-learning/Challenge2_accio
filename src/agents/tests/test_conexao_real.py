@@ -1,5 +1,5 @@
 import pytest
-from conftest import id_da_receita
+from conftest import CONFIG_DO_USUARIO, id_da_receita
 from falsos import codificar_falso
 
 from agentes.ferramentas.inventario import criar_ferramentas_de_inventario
@@ -10,7 +10,8 @@ def test_o_item_adicionado_fica_confirmado_para_outra_conexao(
     abrir_conexao_real, conexao
 ):
     ferramentas = {
-        t.name: t for t in criar_ferramentas_de_inventario(abrir_conexao_real)
+        t.name: t.with_config(CONFIG_DO_USUARIO)
+        for t in criar_ferramentas_de_inventario(abrir_conexao_real)
     }
 
     ferramentas["adicionar_item"].invoke(
@@ -23,7 +24,8 @@ def test_o_item_adicionado_fica_confirmado_para_outra_conexao(
 
 def test_erro_do_servico_nao_deixa_alteracao_pela_metade(abrir_conexao_real, conexao):
     ferramentas = {
-        t.name: t for t in criar_ferramentas_de_inventario(abrir_conexao_real)
+        t.name: t.with_config(CONFIG_DO_USUARIO)
+        for t in criar_ferramentas_de_inventario(abrir_conexao_real)
     }
 
     resultado = ferramentas["remover_item"].invoke({"item_id": 999})

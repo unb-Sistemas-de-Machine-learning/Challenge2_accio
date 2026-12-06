@@ -19,6 +19,7 @@ flowchart TD
 - **Especialistas.** Cada um é um agente ReAct (`create_agent`): o modelo decide qual tool chamar, lê o resultado e repete até responder sem chamar nada. Eles não conversam entre si. Para o estado da conversa, cada um devolve **só a resposta final**, sem as chamadas de tool.
 - **Memória.** `MemorySaver` do LangGraph, uma conversa por `thread_id`. O histórico some quando o processo reinicia; trocar por `PostgresSaver` é uma linha, se for preciso.
 - **Limite.** `recursion_limit` de 30 passos por turno, contra laços.
+- **Dono da despensa.** Desde 06/12 a API tem contas (D14 revertida na `feat/app`) e cada serviço de despensa recebe o `usuario_id`. O `conversar` coloca o usuário em `config["configurable"]["usuario_id"]`, e as tools o leem do parâmetro `config: RunnableConfig`, que o LangChain injeta e **não mostra ao modelo**. Assim o LLM não consegue consultar nem alterar a despensa de outra pessoa, mesmo que o texto do usuário peça. Sem usuário na execução, a tool falha (`UsuarioAusente`) em vez de usar um padrão silencioso. O chat de terminal usa a conta inicial criada pela migração 003 (`--usuario-id` troca).
 
 ### Por que um plano e não um laço
 
@@ -30,10 +31,9 @@ Todas importam os **mesmos serviços** que a API usa (decisão D9), em processo,
 
 | Agente | Tool | O que faz |
 |---|---|---|
-| Inventário | `consultar_despensa` | Lista os itens com id, quantidade, unidade e validade |
-| Inventário | `listar_vencimentos` | Itens vencidos ou que vencem em N dias |
+| Inventário | `consultar_despensa` | Lista os itens do usuário com id, quantidade e unidade |
 | Inventário | `adicionar_item` | Cria um item (origem `chat`) |
-| Inventário | `atualizar_item` | Muda a quantidade total e/ou a validade |
+| Inventário | `atualizar_item` | Muda a quantidade total |
 | Inventário | `remover_item` | Remove um item |
 | Receitas | `consultar_despensa` | A mesma tool de leitura do Inventário |
 | Receitas | `buscar_receitas` | Busca híbrida (RRF) do RAG, 5 melhores, com filtros |
@@ -47,7 +47,7 @@ Um dado inválido (unidade fora das sete aceitas, quantidade negativa, item inex
 - **D7, idioma.** O acervo de receitas está em inglês e o usuário fala português. O agente de Receitas reescreve o pedido em inglês, extrai os filtros pedidos e responde em português, traduzindo título e ingredientes e mantendo o título original entre parênteses.
 - **D8, vocabulário (provisória).** A despensa tem nomes em português ("arroz") e as receitas, em inglês ("rice"). O **modelo traduz** os nomes da despensa ao chamar `cruzar_com_despensa`; a comparação e a lista do que falta são determinísticas, com busca de texto em inglês do Postgres (ignora plural e caixa). Água e sal são presumidos e não entram em "falta". A solução definitiva, com o nome da TBCA como chave dos dois lados, depende da S2-10.
 - **D9, tools em processo.** Importar os serviços evita rede interna e duplicação de regra. A API e os agentes compartilham o código e os testes dele.
-- **Prompts versionados.** Ficam em `agentes/prompts/*.md`, com a versão na primeira linha (`supervisor-v2`, `inventario-v3`, `receitas-v3`). A versão fica disponível em `agente.versao_do_prompt`, para ir ao metadado do trace (S2-15).
+- **Prompts versionados.** Ficam em `agentes/prompts/*.md`, com a versão na primeira linha (`supervisor-v3`, `inventario-v4`, `receitas-v4`; a última troca, em 06/12, tirou o vencimento). A versão fica disponível em `agente.versao_do_prompt`, para ir ao metadado do trace (S2-15).
 - **Anti-alucinação.** O agente de Receitas só sugere receitas que a busca devolveu, cita título e id, e só afirma o que a pessoa consegue fazer depois de `cruzar_com_despensa`. O modo de preparo é a tradução do texto de `ver_receita`, sem passos acrescentados.
 
 ## Rastreio no LangFuse (S2-15)
@@ -87,7 +87,7 @@ Experimentos para entender o desenho:
 2. **Plano misto.** "comprei 6 ovos, o que faço pro jantar?" roda `['inventario', 'receitas']`, nessa ordem. Compare com `acabou o feijão`.
 3. **Memória.** Peça receitas e depois "como faço a segunda?". Reinicie o comando e repita: sem a memória, ele não sabe de qual receita você fala.
 4. **D7 e D8.** Observe nas tools `buscar_receitas` e `cruzar_com_despensa` que o modelo reescreve o pedido e traduz a despensa para o inglês.
-5. **Fora do escopo e erro.** Pergunte "qual a capital da França?" (o supervisor responde sozinho, sem tools). Tente "adiciona 2 kg de arroz com validade 31/02" e veja o `{"erro": ...}` voltar ao modelo.
+5. **Fora do escopo e erro.** Pergunte "qual a capital da França?" (o supervisor responde sozinho, sem tools). Tente "adiciona 0 kg de arroz" e veja o `{"erro": ...}` voltar ao modelo.
 6. **Traço.** Abra o link do traço e compare com o que o terminal mostrou: o LangFuse tem as mesmas tools e também os prompts completos, os tokens e o tempo.
 
 ## Como testamos
@@ -106,7 +106,7 @@ Há dois níveis, e os dois são necessários.
 
 O número que vale como estimativa é o **90% da primeira versão**. A avaliação final (S3-12) deve usar conversas novas, escritas depois de o prompt estar fechado. A foto é sinalizada ao supervisor pela marca `[imagem anexada]` no texto; o endpoint de chat (S3-02) precisa incluí-la e **remover essa marca do texto digitado pelo usuário**, para ela não ser forjada.
 
-**O gabarito também foi mexido.** Ao rodar o agente real, o comportamento correto diferiu do que eu tinha escrito em `tools_esperadas` em quatro conversas: `a04` e `d05` (alterar quantidade exige consultar antes), `a05` (remover exige consultar antes) e `a07` (a mensagem trocou "tomate" por "queijo minas", porque o tomate já está na despensa-base e o caso deixava de testar "adicionar item novo"). As rotas esperadas não mudaram, só as tools. Mesmo assim, o resultado do roteamento é evidência manual, reproduzível apenas rodando o LLM real; o CI não o mede.
+**O gabarito também foi mexido.** Ao rodar o agente real, o comportamento correto diferiu do que eu tinha escrito em `tools_esperadas` em quatro conversas: `a04` e `d05` (alterar quantidade exige consultar antes), `a05` (remover exige consultar antes) e `a07` (a mensagem trocou "tomate" por "queijo minas", porque o tomate já está na despensa-base e o caso deixava de testar "adicionar item novo"). As rotas esperadas não mudaram, só as tools. Na versão 2 do conjunto (06/12), com o vencimento fora do produto, `a03` e `a08` continuam no Inventário sem tool (a resposta deve dizer que o app não acompanha validade) e `d03` virou outro pedido misto ("usei os 4 tomates..."); a medição de 31/31 é da versão 1. Mesmo assim, o resultado do roteamento é evidência manual, reproduzível apenas rodando o LLM real; o CI não o mede.
 
 ## Limitações conhecidas
 
@@ -121,6 +121,7 @@ O número que vale como estimativa é o **90% da primeira versão**. A avaliaç�
 - **Sem re-rank.** As 5 receitas são as 5 primeiras do RRF; o cross-encoder entra na S2-13.
 - **Sem leitura de nota e sem perfis.** `ler_nota` e o porteiro são a S3-01; os perfis prático e nutrição e o endpoint de chat são a S3-02.
 - **Memória em processo.** Reiniciar a API apaga as conversas.
+- **Sem vencimento.** Decisão de 06/12: o app não registra validade (a nota fiscal não traz essa data, e o cadastro manual foi retirado das telas). A coluna `validade` e o `GET /despensa/vencimentos` continuam na API, sem uso. Avisar o que está para vencer fica como trabalho futuro.
 - **Um turno, um plano.** O supervisor não reavalia o plano no meio do turno: se um especialista falhar, o seguinte ainda roda.
 
 ## Como rodar

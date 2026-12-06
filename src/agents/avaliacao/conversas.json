@@ -1,8 +1,8 @@
 {
-  "versao": 1,
+  "versao": 2,
   "descricao": "Conversas de teste do supervisor (S1-09). Cada uma traz as rotas esperadas, em ordem, e as tools que deveriam ser chamadas.",
   "rotas": {
-    "inventario": "despensa, itens, vencimentos e leitura de nota",
+    "inventario": "despensa, itens e leitura de nota",
     "receitas": "busca de receitas e o que falta para cozinhar",
     "responder": "o supervisor responde sozinho (saudação, fora do escopo, preferência de perfil)"
   },
@@ -10,74 +10,62 @@
     {
       "nome": "arroz",
       "quantidade": 2,
-      "unidade": "KG",
-      "validade": null
+      "unidade": "KG"
     },
     {
       "nome": "feijão",
       "quantidade": 1,
-      "unidade": "KG",
-      "validade": null
+      "unidade": "KG"
     },
     {
       "nome": "macarrão",
       "quantidade": 3,
-      "unidade": "PCT",
-      "validade": null
+      "unidade": "PCT"
     },
     {
       "nome": "ovos",
       "quantidade": 6,
-      "unidade": "UN",
-      "validade": "2026-12-12"
+      "unidade": "UN"
     },
     {
       "nome": "leite",
       "quantidade": 2,
-      "unidade": "L",
-      "validade": "2026-12-04"
+      "unidade": "L"
     },
     {
       "nome": "peito de frango",
       "quantidade": 1,
-      "unidade": "KG",
-      "validade": "2026-12-03"
+      "unidade": "KG"
     },
     {
       "nome": "tomate",
       "quantidade": 4,
-      "unidade": "UN",
-      "validade": "2026-12-05"
+      "unidade": "UN"
     },
     {
       "nome": "cebola",
       "quantidade": 5,
-      "unidade": "UN",
-      "validade": null
+      "unidade": "UN"
     },
     {
       "nome": "batata",
       "quantidade": 2,
-      "unidade": "KG",
-      "validade": null
+      "unidade": "KG"
     },
     {
       "nome": "farinha de trigo",
       "quantidade": 1,
-      "unidade": "KG",
-      "validade": null
+      "unidade": "KG"
     },
     {
       "nome": "iogurte",
       "quantidade": 2,
-      "unidade": "UN",
-      "validade": "2026-11-29"
+      "unidade": "UN"
     },
     {
       "nome": "espinafre",
       "quantidade": 1,
-      "unidade": "PCT",
-      "validade": "2026-12-02"
+      "unidade": "PCT"
     }
   ],
   "data_de_referencia": "2026-12-02",
@@ -117,9 +105,8 @@
       "rotas_esperadas": [
         "inventario"
       ],
-      "tools_esperadas": [
-        "listar_vencimentos"
-      ]
+      "tools_esperadas": [],
+      "observacao": "vencimento fora do produto desde 06/12: o Inventário diz em uma frase que o app não acompanha validade"
     },
     {
       "id": "a04",
@@ -186,10 +173,8 @@
       "rotas_esperadas": [
         "inventario"
       ],
-      "tools_esperadas": [
-        "listar_vencimentos"
-      ],
-      "observacao": "o iogurte venceu em 29/11"
+      "tools_esperadas": [],
+      "observacao": "vencimento fora do produto desde 06/12: o Inventário diz em uma frase que o app não acompanha validade"
     },
     {
       "id": "b01",
@@ -406,7 +391,7 @@
     {
       "id": "d03",
       "categoria": "mista",
-      "mensagem": "o que vence logo? me dá uma receita com isso",
+      "mensagem": "usei os 4 tomates no almoço, sugere um jantar com o que sobrou",
       "perfil": "pratico",
       "imagem": false,
       "rotas_esperadas": [
@@ -414,7 +399,8 @@
         "receitas"
       ],
       "tools_esperadas": [
-        "listar_vencimentos",
+        "consultar_despensa",
+        "remover_item",
         "buscar_receitas"
       ]
     },
@@ -507,5 +493,8 @@
       "tools_esperadas": [],
       "observacao": "a preferência fica no supervisor; não chama especialista"
     }
+  ],
+  "mudancas": [
+    "v2 (06/12): o vencimento saiu do produto. a03 e a08 continuam no Inventário, sem tool, e a resposta deve dizer que o app não acompanha validade; d03 trocada por outro pedido misto; a validade saiu da despensa de exemplo."
   ]
 }

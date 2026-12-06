@@ -28,3 +28,11 @@ def obter_conexao() -> Iterator[psycopg.Connection | None]:
         os.getenv("DATABASE_URL", ""), connect_timeout=TIMEOUT_CONEXAO_SEGUNDOS
     ) as conexao:
         yield conexao
+
+
+def obter_conexao_de_conta() -> Iterator[psycopg.Connection]:
+    """Conexão para cadastro, login e perfil, que também funcionam em modo mock."""
+    with psycopg.connect(
+        os.getenv("DATABASE_URL", ""), connect_timeout=TIMEOUT_CONEXAO_SEGUNDOS
+    ) as conexao:
+        yield conexao

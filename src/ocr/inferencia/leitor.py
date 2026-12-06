@@ -17,7 +17,12 @@ from treino.donut import (
     preparar_imagem,
 )
 from treino.entrada import ler_entrada
-from treino.formato import motivo_da_invalidez, validar_saida
+from treino.formato import (
+    NotaIncompleta,
+    motivo_da_invalidez,
+    validar_saida,
+    validar_saida_incompleta,
+)
 
 
 class ImagemInvalida(Exception):
@@ -26,7 +31,7 @@ class ImagemInvalida(Exception):
 
 @dataclass(frozen=True)
 class Leitura:
-    nota: Nota | None
+    nota: Nota | NotaIncompleta | None
     texto: str
     motivo_da_invalidez: str | None
     segundos: float
@@ -59,9 +64,10 @@ class LeitorDeNotas:
         inicio = time.perf_counter()
         texto = gerar_de_pixels(self.donut, pixels)[0]
         segundos = time.perf_counter() - inicio
+        nota = validar_saida(texto) or validar_saida_incompleta(texto)
         return Leitura(
-            nota=validar_saida(texto),
+            nota=nota,
             texto=texto,
-            motivo_da_invalidez=motivo_da_invalidez(texto),
+            motivo_da_invalidez=None if nota else motivo_da_invalidez(texto),
             segundos=segundos,
         )

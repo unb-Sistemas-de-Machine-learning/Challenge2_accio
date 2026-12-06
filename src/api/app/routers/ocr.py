@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, File, Response, UploadFile
 from app.erros import RESPOSTAS_DE_ERRO
 from app.mock import exemplo, modo_mock
 from app.modelos import NotaLida
+from app.seguranca import UsuarioAtual
 from app.servicos.ocr import (
     ServicoDeOcr,
     exigir_imagem,
@@ -22,6 +23,7 @@ def ler_imagem(
     imagem: Annotated[UploadFile, File(description="Foto da nota (JPEG, PNG ou WebP)")],
     response: Response,
     servico: Annotated[ServicoDeOcr | None, Depends(obter_servico_de_ocr)],
+    usuario_id: UsuarioAtual,
 ) -> NotaLida:
     """Só lê a imagem e devolve o JSON do OCR. Não grava nada; serve para testes.
 
