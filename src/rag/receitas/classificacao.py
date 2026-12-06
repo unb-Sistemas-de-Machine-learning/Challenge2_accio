@@ -32,8 +32,9 @@ Each recipe comes with an index "i"; repeat it in the answer. For each recipe gi
 - "categoria": one of {", ".join(CATEGORIAS)}. The main moment of the day the dish is
   eaten; sweets, cakes and pies are "dessert"; dips, drinks and appetizers are "snack";
   main dishes default to "dinner".
-- "tempo_min": total time in minutes (preparation plus cooking, including baking,
-  chilling or marinating stated in the instructions), as an integer.
+- "tempo_min": time in minutes to prepare and cook (including baking and slow
+  cooking), as an integer. Do not count waiting time such as chilling, refrigerating,
+  freezing, marinating, resting, soaking or letting dough rise.
 - "porcoes": number of servings the recipe yields, as an integer. When not stated,
   estimate from the quantities (e.g. a 9x13 pan of lasagna serves 8, a batch of
   cookies serves the number of cookies divided by 2).
