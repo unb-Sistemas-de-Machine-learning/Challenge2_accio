@@ -16,14 +16,13 @@ from treino.donut import (
     preparar_base,
     preparar_imagem,
 )
+from treino.entrada import ler_entrada
 from treino.formato import (
     NotaIncompleta,
     motivo_da_invalidez,
     validar_saida,
     validar_saida_incompleta,
 )
-from treino.entrada import ler_entrada
-
 
 
 class ImagemInvalida(Exception):

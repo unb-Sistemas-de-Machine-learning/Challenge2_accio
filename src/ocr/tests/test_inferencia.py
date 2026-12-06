@@ -58,10 +58,10 @@ def test_saida_invalida_devolve_o_motivo_e_o_texto_bruto(leitor, monkeypatch):
     assert leitura.motivo_da_invalidez
 
 
-def test_saida_sem_nome_do_item_pode_ser_completada_na_revisao(
-    leitor, monkeypatch
-):
-    monkeypatch.setattr(modulo, "gerar_de_pixels", lambda donut, pixels: [TEXTO_SEM_NOME])
+def test_saida_sem_nome_do_item_pode_ser_completada_na_revisao(leitor, monkeypatch):
+    monkeypatch.setattr(
+        modulo, "gerar_de_pixels", lambda donut, pixels: [TEXTO_SEM_NOME]
+    )
 
     leitura = leitor.ler(_png())
 

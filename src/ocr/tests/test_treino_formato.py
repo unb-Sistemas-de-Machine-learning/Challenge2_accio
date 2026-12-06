@@ -11,8 +11,8 @@ from treino.formato import (
     motivo_da_invalidez,
     nota_para_tokens,
     tokens_especiais,
-    validar_saida_incompleta,
     validar_saida,
+    validar_saida_incompleta,
 )
 
 CHAVE = "5325" * 11

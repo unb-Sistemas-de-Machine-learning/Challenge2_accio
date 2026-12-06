@@ -121,9 +121,7 @@ def validar_saida_incompleta(texto: str) -> NotaIncompleta | None:
         quantidade_texto = _extrair(bloco, "quantidade")
         try:
             quantidade = (
-                float(quantidade_texto.replace(",", "."))
-                if quantidade_texto
-                else None
+                float(quantidade_texto.replace(",", ".")) if quantidade_texto else None
             )
         except ValueError:
             quantidade = None
