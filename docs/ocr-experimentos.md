@@ -134,6 +134,99 @@ Feita a partir dos textos gerados (`textos.json`) contra os rótulos; os número
 - **Chave de acesso:** das notas em que o modelo gerou uma chave com 44 dígitos, ele acertou em média 41,8 (R4) e 42,3 (R5) dígitos. A chave "exata" acerta só 30% a 33%, mas **quase todas erram por um ou dois dígitos**. Isso permite a detecção de nota repetida por chave aproximada (tolerância de poucos dígitos) na S2-07.
 - **Saídas inválidas** (R4: 15 de 250; R5: 10 de 250): na maioria, estrutura incompleta (o texto termina antes de fechar as tags) ou data impossível.
 
+## R6: terceiro ponto da curva (2.000 notas, 5 épocas)
+
+- **Código:** commit `4d96222`, mesmo notebook, T4.
+- **O que mudou em relação à R5:** o dobro de notas (as 2.000 de `train`) e metade das épocas, com os mesmos 5.000 passos. Validação igual (250 notas).
+- **Resultado:** 93,8 min de treino e 5,5 min de avaliação, 4,6 GB de memória. Perda de 13,15 para 0,379. JSON válido 97% (estrito 60%), **itens lidos 56%**, itens próximos 69%, data 79%, chave de acesso 37%.
+
+### Curva de aprendizado (mesmos 5.000 passos e mesma validação)
+
+| Notas de treino | JSON válido | Itens lidos | Itens próximos | Data | Chave |
+|---|---|---|---|---|---|
+| 500 (R4) | 94% | 49% | 62% | 77% | 30% |
+| 1.000 (R5) | 96% | 54% | 67% | 52% | 33% |
+| 2.000 (R6) | 97% | 56% | 69% | 79% | 37% |
+
+- **Mais dados ajudam cada vez menos:** +5 pontos de 500 para 1.000 notas e +2 de 1.000 para 2.000 (a margem de erro com 250 notas é de uns 3 pontos). Dobrar de novo não deve passar de 58% a 60%. O ganho que falta não está na quantidade de notas.
+- **A data voltou a 79%** (o problema do dia da R5 sumiu), e só 5 notas saíram inválidas (R5: 10).
+
+## Análise de erros da R6 e a causa das notas longas
+
+| Grupo | R5 | R6 |
+|---|---|---|
+| 1 a 5 itens | 80% | 82% |
+| 6 a 10 itens | 64% | 67% |
+| 11 a 20 itens | 50% | 53% |
+| 21 itens ou mais | 4% | 4% |
+| Degradação leve / média / forte | 77% / 66% / 27% | 79% / 70% / 27% |
+
+- **A hipótese "faltam exemplos longos" caiu.** A R6 viu 60 notas de 21 itens ou mais (o dobro da R5) e a leitura dessas notas continuou em 4%.
+- **Causa provável: o tamanho do texto na foto.** O gerador encaixa o cupom inteiro na foto de 900 × 1600. Um cupom de 3 itens ocupa cerca de 80% da largura da foto; um de 22 itens, cerca de 50%, então o texto fica uns 40% menor. Na entrada do modelo (1280 × 960) esse texto fica com poucos pixels por letra. É coerente com os números por tamanho, sem a degradação forte (itens lidos): até 10 itens, 92% (leve) e 80% (média); 11 a 15 itens, 84% e 74%; 16 itens ou mais, 23% e 30%. Nas notas longas o primeiro item já sai errado, então não é um problema de "cansar" no fim da sequência.
+- **A degradação forte continua em 27%** em qualquer tamanho (3% nas notas longas). A conta é a mesma: o texto pequeno e borrado perde a legibilidade.
+- **Quantidade e unidade** seguem como na R5 (quantidade certa em 86% dos itens com descrição exata, unidade em 100%). **Chave:** 41,8 de 44 dígitos certos em média, então a chave aproximada serve para detectar nota repetida.
+- **Nota:** esta causa é uma inferência (a imagem e os números apontam para ela), ainda sem teste direto. O teste é treinar com resolução maior e comparar por tamanho de nota.
+
+## R7: resolução de entrada maior (1792 × 1344)
+
+- **Código:** commit `c8b5a2c`, mesmo notebook (`RODADA = "R7"`), T4. O tamanho de entrada é um parâmetro da rodada, gravado no `run.json` e em `entrada.json` ao lado do adaptador, e a inferência o lê de lá ([`ocr-treino.md`](ocr-treino.md)).
+- **O que mudou em relação à R6:** só a resolução de entrada, de 1280 × 960 para 1792 × 1344 (altura × largura). Mesmas 2.000 notas, 5 épocas, lote 2, semente e validação (250 notas). O encoder passa a gerar 2.352 vetores (56 × 42) em vez de 1.200 (40 × 30).
+- **Resultado:** 185,9 min de treino (R6: 93,8) e 6,9 min de avaliação; 8,6 GB de memória na T4 (R6: 4,6). Perda de 12,61 para 0,072.
+
+| Métrica (250 notas de validação) | R6 (1280 × 960) | R7 (1792 × 1344) |
+|---|---|---|
+| JSON válido | 97% | 98% |
+| JSON estrito | 60% | 85% |
+| Itens lidos | 56% | **72%** |
+| Itens próximos | 69% | 82% |
+| Quantidade certa (itens com descrição exata) | 85% | 94% |
+| Data | 79% | 92% |
+| Chave de acesso exata | 37% | 70% |
+| Notas com todos os itens e a data certos | 36% (90) | 59% (148) |
+
+### Análise por grupo (itens lidos, R6 para R7)
+
+| Grupo | R6 | R7 | Notas |
+|---|---|---|---|
+| 1 a 5 itens | 82% | 91% | 96 |
+| 6 a 10 itens | 67% | 81% | 91 |
+| 11 a 15 itens | 57% | 74% | 45 |
+| 16 a 20 itens | 37% | 64% | 7 |
+| 21 itens ou mais | 4% | 23% | 11 |
+| **16 itens ou mais** | **14%** | **35%** | 18 (420 itens) |
+| Degradação leve | 79% | 90% | 57 |
+| Degradação média | 70% | 90% | 116 |
+| Degradação forte | 27% | 40% | 77 |
+| Layout A / B / C | 62% / 47% / 58% | 74% / 63% / 76% | 95 / 75 / 80 |
+
+Por posição na nota, a leitura passou de 66% para 79% (itens 1 a 5), 54% para 72% (6 a 10), 35% para 60% (11 a 15), 5% para 30% (16 a 20) e 0% para 16% (21 em diante).
+
+### A causa se confirmou?
+
+- **Em boa parte, sim.** O critério era levar os itens lidos nas notas de 16 itens ou mais a 30% ou mais, sem piorar as curtas. Nesse grupo a leitura foi de 14% para **35%**, e as curtas melhoraram em vez de piorar. O "4%" citado no plano da R7 era o do grupo de **21 itens ou mais**; nele a R7 chegou a **23%**, abaixo dos 30%. O critério passa para 16 ou mais e não passa para 21 ou mais.
+- **O ganho não ficou só nas notas longas.** Todos os grupos subiram (curtas +9 pontos, médias +14, 16 a 20 itens +27), e a data e a chave também. Mais pixels por letra ajudam o modelo em geral; as notas longas, que tinham o texto menor, ganham mais em termos relativos. A resolução, portanto, explica boa parte da perda nas notas longas, mas não toda: nas de 21 itens ou mais, 77% dos itens continuam errados, e a degradação forte segue em 40%.
+- **Notas com ganho:** por nota, 120 melhoraram, 6 pioraram e 124 ficaram iguais, o que torna o ganho global (+15,5 pontos em itens lidos) bem acima do acaso. O resultado por grupo de notas longas, em compensação, tem só 18 notas e vale como indicação.
+- **Chave de acesso:** a chave exata foi de 93 para 176 notas; as sem chave (leitura de tamanho errado, descartada) caíram de 93 para 33. Entre as 35 com 44 dígitos e algum errado, 24 (69%) estão a até 4 dígitos da certa (R6: 58%), então a tolerância de 4 da nota repetida (S2-07) continua adequada.
+- **Saídas inválidas:** 6 de 250 (R6: 7), a maioria por estrutura incompleta.
+- **Limites:** uma rodada por configuração, com uma só semente; sem repetir, não dá para separar o efeito da resolução da variação do treino. A R7 ainda não foi medida em fotos reais (S2-04 e S2-05).
+
+### Custo no deploy (CPU do Mac M4, 6 notas da validação)
+
+| | R6 | R7 |
+|---|---|---|
+| Tempo por nota (3 notas curtas) | 1,7 a 2,0 s | 2,7 a 3,6 s |
+| Tempo por nota (3 notas de 16 a 22 itens) | 3,6 a 4,5 s | 4,7 a 5,9 s |
+| Média das 6 | 3,0 s | 4,2 s |
+| Memória com o modelo carregado | 1,8 GB | 1,8 GB |
+| Memória depois de ler notas | 3,2 GB | 4,0 a 4,2 GB |
+
+- **A R7 custa cerca de 40% mais tempo e 1 GB a mais de memória** (os pesos são do mesmo tamanho; o que cresce são as ativações do encoder). Limitar a 2 threads não mudou o tempo no Mac (4,4 s).
+- **Consequência para a D11:** uma EC2 de 4 GB não comporta a R7 (4,2 GB só do OCR) e já não comportaria a R6 (3,2 GB mais API, Postgres e cross-encoder). O tempo em uma CPU de 2 vCPU x86 será maior que o do Mac; isso é uma estimativa e será medido na S3-11.
+
+### Decisão proposta
+
+Adotar a **R7 como modelo final do OCR** e usar uma **EC2 de 8 GB** (por exemplo `t3.large`) nos testes e na demonstração, desligada no resto do tempo. Alternativa que não recomendo: manter a R6 e a EC2 de 4 GB, o que não resolve a memória e perde 16 pontos de itens lidos. Decisão de arquitetura, a registrar no Docs depois da confirmação do grupo.
+
 ## Plano da curva de aprendizado: R4, R5 e R6 (S2-03)
 
 - **O que muda:** o treino passa para o dataset v1 da S2-01 ([`ocr-dataset.md`](ocr-dataset.md)): fotos em 9:16 (900 × 1600), perfis de degradação (leve, médio e forte) e divisão com 250 notas de validação e 250 de teste, sem sobreposição. A validação passa de 20 para 250 notas, o que reduz a incerteza dos números.

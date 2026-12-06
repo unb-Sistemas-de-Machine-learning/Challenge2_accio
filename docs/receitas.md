@@ -51,11 +51,64 @@ SELECT count(*) FROM receitas WHERE ner_texto ILIKE '%chicken%';
 ```
 É uma busca por trecho de texto, só para mostrar que os dados são consultáveis por SQL. A busca usada pela aplicação está em [Busca híbrida](#busca-híbrida).
 
+## Padronização dos ingredientes (S2-09)
+Cada item da lista vira um objeto com o texto original, a quantidade, a unidade e o nome, gravado na coluna `ingredientes` (JSONB, [`005_ingredientes.sql`](../src/rag/sql/005_ingredientes.sql)). O código está em [`ingredientes.py`](../src/rag/receitas/ingredientes.py).
+
+| Campo | Como sai |
+|---|---|
+| `quantidade` | número no início do item; aceita frações (`1 1/2`, `½`) e faixas (`2-3` vira a média, 2,5) |
+| `unidade` | nome canônico em inglês de uma tabela de 27 unidades com sinônimos (`tbsp`, `T` → `tablespoon`); embalagem com tamanho (`2 (8 oz) cans`) vira o total na unidade de medida (16 `ounce`) |
+| `nome` | o nome limpo que o próprio RecipeNLG traz na coluna `ner`, em minúsculas; se o número de nomes não bater com o de itens, fica vazio em vez de arriscar um nome trocado |
+
+Exemplo real: `2.0 package marshmallows` → `{"quantidade": 2.0, "unidade": "package", "nome": "marshmallows"}`.
+
+Cobertura medida nos 66.894 itens das 6.405 receitas:
+
+| Campo preenchido | Itens |
+|---|---|
+| nome | 100% |
+| quantidade | 85,8% |
+| unidade | 69,2% |
+
+Item sem unidade nem sempre é erro: `2 eggs` não tem unidade. Item sem quantidade costuma ser `salt to taste`.
+
+**Por que o nome vem da coluna `ner`:** ela já separa o ingrediente das quantidades e dos adjetivos; um parser próprio de nomes daria menos acerto e mais código. É esse nome que a S2-10 vai ligar à tabela de nutrição.
+
+Quando uma receita muda na carga, `enriquecido_em` volta a ficar vazio, e a DAG de enriquecimento (S2-12) a processa de novo.
+
+## DAG `ingestao_receitas` (S2-09)
+Arquivo: [`ingestao_receitas.py`](../src/airflow/dags/ingestao_receitas.py). Roda sob demanda (sem agenda) e encadeia quatro tarefas, que só chamam as funções testadas de `src/rag`:
+
+1. `baixar`: baixa o pacote, confere o SHA-256 e extrai o CSV em `data/raw` (fora do Git). Se o pacote já existe com o hash certo, não baixa de novo. Tem 2 novas tentativas, porque depende de rede.
+2. `validar`: confere as colunas e falha se menos de 80% das receitas forem válidas, com mensagem que diz o que falta ou os motivos dos descartes ([`validacao.py`](../src/rag/receitas/validacao.py)).
+3. `aplicar_esquema`: reaplica os SQL numerados (todos idempotentes).
+4. `carregar`: limpa, padroniza e grava com `ON CONFLICT`, e devolve o relatório.
+
+Entre as tarefas passam só o caminho do arquivo e as contagens, não os dados. A DAG grava com o usuário `airflow_receitas` ([Airflow](airflow.md#usuários-do-banco)).
+
+Para rodar: ligar o perfil do Airflow, abrir o painel em `http://localhost:8080`, ativar `ingestao_receitas` e disparar. Pelo terminal:
+```bash
+docker compose exec airflow-scheduler airflow dags trigger ingestao_receitas
+```
+
+### Resultado no Airflow local (04/12)
+| | 1ª execução | 2ª execução |
+|---|---|---|
+| Lidas | 7.198 | 7.198 |
+| Descartadas | 793 | 793 |
+| Inseridas | 0 | 0 |
+| Atualizadas | 6.405 | 0 |
+| Inalteradas | 0 | 6.405 |
+| Total no banco | 6.405 | 6.405 |
+
+A primeira execução atualizou as 6.405 receitas porque elas ganharam a coluna `ingredientes`. A segunda não mudou nada: a DAG pode ser repetida sem duplicar receitas. Cada execução levou cerca de 20 s.
+
 ## Riscos e limitações
 - Os filtros são heurísticas calibradas nesta base. A conferência não foi exaustiva: podem restar textos em outros idiomas ou preparos incompletos, e pode haver receita descartada indevidamente.
 - A receita `beef and mushroom ragu with spaghetti squash` foi mantida, mas parte do preparo remete a outro lugar.
 - A carga não apaga do banco uma receita que uma regra nova passe a descartar. A remoção é manual: o comando [`receitas.obsoletas`](../src/rag/receitas/obsoletas.py) lista as linhas e só apaga com a quantidade confirmada ([passo a passo](../src/rag/README.md#preparar-e-atualizar-as-receitas)).
-- Os ingredientes continuam como texto. A separação em quantidade, unidade e nome é a S2-09.
+- A unidade fica vazia em 30,8% dos itens. Parte é correta (`2 eggs`), parte são unidades fora da tabela ou escritas de forma rara. A nutrição (S2-10) precisa tratar o item sem unidade.
+- A validação só confere colunas e a proporção de receitas válidas. Um arquivo com o formato certo e conteúdo diferente do esperado passa.
 - A tabela foi criada antes das migrações da S1-04 e precisa ser alinhada com elas.
 
 ## Embeddings

@@ -3,7 +3,7 @@ from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 Quantidade = Annotated[float, Field(gt=0, description="Maior que zero")]
 ChaveDeAcesso = Annotated[
@@ -101,10 +101,12 @@ class ItemDespensa(BaseModel):
     atualizado_em: datetime
 
 
+NomeDeItem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+
+
 class NovoItemDespensa(BaseModel):
     model_config = _exemplos({"nome": "arroz", "quantidade": 1, "unidade": "KG"})
-
-    nome: str = Field(min_length=1)
+    nome: NomeDeItem
     nome_tbca: str | None = Field(None, min_length=1)
     quantidade: Quantidade
     unidade: Unidade
@@ -117,8 +119,7 @@ class AtualizacaoDeItemDespensa(BaseModel):
             "nome_tbca": "Leite, de vaca, integral",
         }
     )
-
-    nome: str | None = Field(None, min_length=1)
+    nome: NomeDeItem | None = None
     nome_tbca: str | None = Field(None, min_length=1)
     quantidade: Quantidade | None = None
     unidade: Unidade | None = None

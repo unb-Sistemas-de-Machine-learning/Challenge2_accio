@@ -68,3 +68,12 @@ Com a API de pé e `OCR_REVISAO=r3` (adaptador baixado do Hugging Face na subida
 
 - Uma foto por vez, sem fila: duas notas simultâneas disputam a CPU.
 - Os números de tempo são de um Mac; a memória e o tempo na nuvem ainda não foram medidos.
+
+## Medição com a R6 e a R7 (02/12/2026, CPU do Mac M4, 6 notas da validação)
+
+| Adaptador | Entrada | Tempo por nota | Memória (modelo carregado → depois de ler) |
+|---|---|---|---|
+| `r6` | 1280 × 960 | 1,7 a 2,0 s (curtas), 3,6 a 4,5 s (longas) | 1,8 GB → 3,2 GB |
+| `r7` | 1792 × 1344 | 2,7 a 3,6 s (curtas), 4,7 a 5,9 s (longas) | 1,8 GB → 4,2 GB |
+
+A resolução vem do arquivo `entrada.json` que acompanha o adaptador; pesos sem esse arquivo (r3 a r6) usam 1280 × 960. Com `OCR_REVISAO=r7` a API baixa o adaptador com o arquivo e prepara a imagem como no treino. A R7 não cabe numa EC2 de 4 GB; ver a decisão proposta em [`ocr-experimentos.md`](ocr-experimentos.md) (D11).

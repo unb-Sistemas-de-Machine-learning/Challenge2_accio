@@ -22,6 +22,8 @@ from treino.formato import (
     validar_saida,
     validar_saida_incompleta,
 )
+from treino.entrada import ler_entrada
+
 
 
 class ImagemInvalida(Exception):
@@ -48,10 +50,11 @@ class LeitorDeNotas:
         dispositivo: torch.device | None = None,
     ) -> "LeitorDeNotas":
         dispositivo = dispositivo or escolher_dispositivo()
-        base, processador, _ = preparar_base(checkpoint)
+        entrada = ler_entrada(adaptador)
+        base, processador, _ = preparar_base(checkpoint, entrada)
         modelo = PeftModel.from_pretrained(base, str(adaptador)).merge_and_unload()
         modelo.to(dispositivo).eval()
-        return cls(Donut(modelo, processador, dispositivo))
+        return cls(Donut(modelo, processador, dispositivo, entrada))
 
     def ler(self, conteudo: bytes) -> Leitura:
         try:

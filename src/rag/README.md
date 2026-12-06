@@ -2,7 +2,7 @@
 
 Camada de **dados de receitas e busca**: onde as receitas são carregadas, enriquecidas e buscadas.
 
-**Já existe:** carga, embeddings, índices e busca híbrida com RRF. **Ainda não:** padronização de ingredientes, enriquecimento, re-rank e conjunto de avaliação.
+**Já existe:** carga, embeddings, índices e busca híbrida com RRF. **Também:** conjunto de consultas de avaliação em `avaliacao/consultas.json` ([doc](../../docs/avaliacao-conjuntos.md)). **Ainda não:** padronização de ingredientes, enriquecimento e re-rank.
 
 ## O que esta camada cobre
 - **Carga do RecipeNLG Lite** no PostgreSQL (issue S1-06).
@@ -48,7 +48,7 @@ Siga a ordem. Os passos podem ser repetidos.
 | Gerar embeddings novos ou desatualizados | à mão (passo 4) |
 | Remover linhas que a carga deixou de incluir | à mão, depois de conferir a lista (passo 6) |
 
-Ainda **não há DAG** que execute esses passos; a de ingestão é a issue S2-09.
+A DAG [`ingestao_receitas`](../airflow/dags/ingestao_receitas.py) executa o download, a validação, o esquema e a carga ([detalhes](../../docs/receitas.md#dag-ingestao_receitas-s2-09)). Os comandos abaixo continuam valendo para rodar sem o Airflow; embeddings e remoção de obsoletas ainda são manuais.
 
 ### 1. Ambiente
 Na raiz do repositório, com o `.env` preenchido, suba o banco e defina a conexão **sem exibir a senha**:
