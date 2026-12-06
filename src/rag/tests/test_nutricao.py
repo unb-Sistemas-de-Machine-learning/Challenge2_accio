@@ -117,7 +117,7 @@ def test_calcula_total_e_valor_por_porcao_quando_ha_porcoes(conexao):
         "INSERT INTO mapa_ingredientes (nome, alimento_id, gramas_por_unidade, modelo)"
         " VALUES ('egg', 1, 50, 'teste')"
     )
-    for letra, porcoes in (("a", 2), ("b", None)):
+    for letra, porcoes in (("a", 2), ("b", None), ("c", 20)):
         conexao.execute(
             "INSERT INTO receitas (hash, uid_origem, fonte, titulo, ingredientes_texto,"
             " ner_texto, instrucoes, ingredientes, porcoes) VALUES"
@@ -126,7 +126,11 @@ def test_calcula_total_e_valor_por_porcao_quando_ha_porcoes(conexao):
             (letra, porcoes),
         )
 
-    assert calcular_nutricao(conexao) == {"receitas": 2, "estimadas": 0}
+    assert calcular_nutricao(conexao) == {
+        "receitas": 3,
+        "estimadas": 0,
+        "fora_da_faixa": 1,
+    }
 
     linhas = conexao.execute(
         "SELECT porcoes, (nutricao_total->>'kcal')::numeric, kcal FROM receitas"
@@ -134,5 +138,6 @@ def test_calcula_total_e_valor_por_porcao_quando_ha_porcoes(conexao):
     ).fetchall()
     assert [(p, float(t), k and float(k)) for p, t, k in linhas] == [
         (2, 286.0, 143.0),
+        (20, 286.0, None),
         (None, 286.0, None),
     ]

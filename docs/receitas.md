@@ -262,7 +262,7 @@ Para rodar fora do Airflow (precisa de `LLM_API_KEY` no ambiente):
 ```bash
 python -m receitas.taco                 # baixa e carrega a TACO
 ```
-O mapa e o cálculo serão tarefas da DAG `enriquecimento_receitas` (S2-12).
+O mapa e o cálculo são tarefas da [DAG `enriquecimento_receitas`](#dag-enriquecimento_receitas-s2-12).
 
 ### Acurácia conferida à mão
 Amostra de 50 ingredientes sorteada **por ocorrência** nas receitas (ingredientes frequentes pesam mais), de forma determinística: [`amostra_mapa_taco.csv`](../src/rag/avaliacao/amostra_mapa_taco.csv). Para cada linha, quem confere marca se o alimento está certo e se os pesos são plausíveis; `python -m receitas.amostra_mapa acuracia` calcula a taxa.
@@ -279,7 +279,7 @@ Os erros foram `pepper` (pimentão no lugar de pimenta-do-reino), `sun dried tom
 ### Riscos e limitações
 - O mapa e os pesos são decisões de um LLM. Erros vistos na amostra: `pepper` mapeado para pimentão (nas receitas americanas costuma ser pimenta-do-reino), `sun dried tomatoes` para tomate cru (calorias muito menores), `olive oil spray` com 216 g por unidade.
 - O açúcar é sempre estimado pelo LLM, inclusive para alimentos da TACO.
-- 65 receitas somam 0 kcal (todos os itens sem quantidade ou sem correspondência) e 142 passam de 10.000 kcal (receitas de rendimento grande ou conversões erradas, como óleo para fritura contado inteiro). A checagem de faixa por porção entra na DAG 2 (S2-12).
+- 65 receitas somam 0 kcal (todos os itens sem quantidade ou sem correspondência) e 142 passam de 10.000 kcal (receitas de rendimento grande ou conversões erradas, como óleo para fritura contado inteiro). A DAG `enriquecimento_receitas` esvazia o valor por porção fora de 20 a 1.500 kcal ([checagem de faixa](#dag-enriquecimento_receitas-s2-12)).
 - A coluna `ner` do RecipeNLG às vezes traz pedaços do texto em vez do ingrediente (`boneless`, `medium`), que não têm nutrição confiável.
 - As colunas por porção dependem das porções estimadas pelo LLM na S2-11; uma porção errada distorce as calorias por porção mesmo com o total certo.
 
@@ -355,4 +355,80 @@ Ou seja, cerca de 1 em cada 10 receitas tem culinária ambígua para o modelo. P
 - **Culinária brasileira quase ausente:** 9 receitas. O acervo é de sites americanos (RecipeNLG); o filtro `brazilian` quase nunca devolve resultado. Uma fonte brasileira de receitas seria trabalho futuro.
 - Quase metade das receitas é `american`, que mistura comida caseira americana com receitas genéricas (arroz, legumes assados).
 - A categoria é a refeição mais provável, não a única: um prato servido no almoço ou no jantar recebe só uma delas, e o filtro `lunch` pode esconder receitas marcadas como `dinner`.
-- Porções são estimadas quando a receita não informa; é a coluna menos estável (80% de concordância) e afeta as calorias por porção. 183 receitas passam de 1.500 kcal por porção e 128 ficam abaixo de 20; a checagem de faixa entra na DAG `enriquecimento_receitas` (S2-12).
+- Porções são estimadas quando a receita não informa; é a coluna menos estável (80% de concordância) e afeta as calorias por porção. Antes da checagem de faixa, 183 receitas passavam de 1.500 kcal por porção e 128 ficavam abaixo de 20; a DAG `enriquecimento_receitas` esvazia o valor por porção delas.
+
+## DAG `enriquecimento_receitas` (S2-12)
+Arquivo: [`enriquecimento_receitas.py`](../src/airflow/dags/enriquecimento_receitas.py). Encadeia no Airflow tudo o que transforma uma receita carregada em uma receita pronta para a busca e para os agentes: nutrição, classificação, embeddings e uma verificação de qualidade no fim. Como na DAG 1, as tarefas só chamam funções testadas de `src/rag`.
+
+### Quando roda
+A tarefa `carregar` da `ingestao_receitas` publica o **Asset** `receitas` ([`ativos.py`](../src/airflow/tarefas/ativos.py)), e a `enriquecimento_receitas` tem esse Asset como agenda: roda sozinha sempre que a ingestão termina. O painel do Airflow mostra as duas DAGs ligadas pelo Asset. Também pode ser disparada à mão:
+```bash
+docker compose exec airflow-scheduler airflow dags trigger enriquecimento_receitas
+```
+
+### Tarefas
+```
+aplicar_esquema ─┬─ carregar_taco ─┬─ estimar_acucar ──────┐
+                 │                 └─ mapear_ingredientes ─┤
+                 ├─ classificar ───────────────────────────┴─ calcular_nutricao ─┐
+                 └─ gerar_embeddings ────────────────────────────────────────────┴─ verificar ─ marcar_enriquecidas
+```
+
+| Tarefa | O que faz | Processa |
+|---|---|---|
+| `aplicar_esquema` | reaplica os SQL numerados (idempotentes) | — |
+| `carregar_taco` | baixa a TACO (hash conferido) e grava com `ON CONFLICT` | 597 alimentos, sem LLM |
+| `estimar_acucar` | LLM estima açúcar e lacunas por alimento | só alimentos sem açúcar |
+| `mapear_ingredientes` | LLM mapeia ingrediente → TACO e pesos | só nomes fora do cache |
+| `classificar` | LLM classifica culinária, categoria, tempo e porções | só receitas fora do cache (por `hash`) |
+| `calcular_nutricao` | soma a nutrição e divide pelas porções, com checagem de faixa | todas (cerca de 6 s, sem LLM) |
+| `gerar_embeddings` | MiniLM em CPU | só receitas sem vetor ou com texto alterado |
+| `verificar` | confere preenchimento e faixa; **falha a DAG** se algo estiver fora | todas |
+| `marcar_enriquecidas` | grava `enriquecido_em` nas receitas completas | só as pendentes |
+
+As tarefas que dependem de rede (TACO e LLM) têm 2 novas tentativas. A classificação e os embeddings correm em paralelo com a nutrição.
+
+**Por que tudo incremental:** cada etapa com custo (LLM ou modelo) consulta o próprio cache antes de trabalhar, então repetir a DAG não paga o LLM de novo. A nutrição é recalculada inteira porque é barata e porque um mapa novo de ingrediente pode mudar receitas antigas.
+
+### Checagem de faixa por porção
+Calorias por porção fora de **20 a 1.500 kcal** quase sempre indicam erro de porções ou de conversão (uma ave inteira contada pela unidade, óleo de fritura contado inteiro). Nesses casos as colunas por porção (`kcal`, `gordura_g`, `acucar_g`, ...) ficam **vazias**: a receita continua na busca, mas sai dos filtros de nutrição, e o perfil nutrição nunca mostra um número absurdo. O total (`nutricao_total`) é mantido. Decisão do Yan, 06/12.
+
+### Verificação de qualidade
+A tarefa `verificar` ([`enriquecimento.py`](../src/rag/receitas/enriquecimento.py)) falha a DAG, e nada é marcado como enriquecido, se houver:
+- receita sem nutrição total ou sem embedding;
+- valor por porção fora da faixa (não deveria acontecer depois da checagem);
+- mais de 1% das receitas sem classificação completa;
+- menos de 90% das receitas com calorias por porção.
+
+### Resultado no Airflow local (06/12)
+| | 1ª execução (disparada pela ingestão) | 2ª execução (5 receitas novas simuladas) |
+|---|---|---|
+| Receitas classificadas pelo LLM | 0 (tudo no cache) | 5 |
+| Nomes mapeados pelo LLM | 0 | 0 |
+| Embeddings gerados | 0 | 5 |
+| Receitas com kcal por porção | 6.094 (95,1%) | 6.093 |
+| Valor por porção esvaziado (fora da faixa) | 311 (4,9%) | 312 |
+| Receitas sem classificação completa | 8 (0,1%) | 8 |
+| Receitas marcadas como enriquecidas | 6.405 | 5 |
+| Duração | 17 s | 24 s |
+
+Na 2ª execução, a classificação e o embedding de 5 receitas foram retirados do banco para simular receitas novas. Só elas foram para o LLM e para o modelo, a partir do container do Airflow.
+
+A busca híbrida usa as colunas novas como filtros. Exemplo no container, com o modelo já carregado:
+
+| Consulta | Filtros | Primeiros resultados |
+|---|---|---|
+| `pasta with chicken` | `italian`, até 30 min, até 500 kcal | pasta with italian chicken sausage (30 min, 423 kcal); italian pasta salad with grilled chicken (30 min, 490 kcal) |
+| `chocolate cake` | `dessert`, até 300 kcal | super chocolate cake (204 kcal); homemade skinny chocolate cake (269 kcal) |
+| `chicken curry` | `indian` | chicken curry with coconut milk; wok madras chicken curry |
+
+Cada busca levou de 0,02 a 0,05 s.
+
+### Imagem do Airflow
+Os embeddings exigem `torch` e `sentence-transformers` dentro da imagem do Airflow. O `torch` é a versão só de CPU (índice `download.pytorch.org/whl/cpu`), que somou cerca de 1,1 GB à imagem (4,6 GB no total, dos quais 3 GB são a imagem base). O modelo fica num volume (`airflow-hf-cache`) e não é baixado a cada execução.
+
+### Riscos e limitações
+- Uma receita com porções erradas, mas dentro da faixa, passa: `kit kat chocolate cake` aparece com 37 kcal por porção.
+- A faixa de 20 a 1.500 kcal foi escolhida olhando a distribuição desta base, não vem de uma referência nutricional.
+- A DAG roda a cada carga, mesmo quando a ingestão não mudou nada; nesse caso só a nutrição e a verificação trabalham (cerca de 17 s).
+- A CI importa a DAG, mas não a executa: a execução foi validada no Airflow local.

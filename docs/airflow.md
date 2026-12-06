@@ -62,7 +62,7 @@ Baixa, valida e carrega as receitas de forma idempotente. Detalhes e resultado e
 - A CI valida o Compose, constrói a imagem e importa as DAGs. **Ela não sobe o Airflow, não executa DAGs nem testa o script do banco** (só a sintaxe).
 
 ## Recursos
-A documentação oficial pede pelo menos 4 GB de memória para o Docker. Logo após uma execução da DAG de exemplo, os três serviços ativos somavam cerca de 930 MiB; é uma única medição e não vale para DAGs pesadas. A imagem tem cerca de 3,2 GB.
+A documentação oficial pede pelo menos 4 GB de memória para o Docker. Logo após uma execução da DAG de exemplo, os três serviços ativos somavam cerca de 930 MiB; é uma única medição e não vale para DAGs pesadas. A imagem tinha cerca de 3,2 GB; com o `torch` de CPU e o `sentence-transformers` para os embeddings da `enriquecimento_receitas` (S2-12), passou a 4,6 GB.
 
 ## Limitações
 - Não testado em macOS nem em Windows.
