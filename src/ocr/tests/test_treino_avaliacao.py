@@ -171,3 +171,57 @@ def test_um_item_previsto_so_casa_com_um_esperado():
     previsto = nota_para_tokens(_nota("OLEO SOJ"))
 
     assert avaliar([previsto], [esperado]).itens_proximos == 0.5
+
+
+def test_quantidade_e_unidade_sao_medidas_so_nos_itens_com_descricao_certa():
+    esperado = {
+        "data": "2026-01-21",
+        "itens": [
+            {"descricao": "A", "quantidade": 2.0, "unidade": "UN"},
+            {"descricao": "B", "quantidade": 0.5, "unidade": "KG"},
+            {"descricao": "C", "quantidade": 1.0, "unidade": "UN"},
+        ],
+    }
+    previsto = nota_para_tokens(
+        {
+            "data": "2026-01-21",
+            "itens": [
+                {"descricao": "A", "quantidade": 3.0, "unidade": "UN"},
+                {"descricao": "B", "quantidade": 0.5, "unidade": "G"},
+                {"descricao": "X", "quantidade": 1.0, "unidade": "UN"},
+            ],
+        }
+    )
+
+    metricas = avaliar([previsto], [esperado])
+
+    assert metricas.itens_lidos == pytest.approx(2 / 3)
+    assert metricas.quantidade_correta == 0.5
+    assert metricas.unidade_correta == 0.5
+    assert metricas.notas_corretas == 0.0
+
+
+def test_nota_toda_correta_exige_itens_quantidade_unidade_e_data():
+    certa = _nota("A", "B")
+    com_data_errada = _nota("A", "B", data="2026-02-01")
+    com_quantidade_errada = {**certa, "itens": [_item("A", 2.0), _item("B")]}
+
+    metricas = avaliar(
+        [nota_para_tokens(n) for n in (certa, com_data_errada, com_quantidade_errada)],
+        [certa, certa, certa],
+    )
+
+    assert metricas.notas_corretas == pytest.approx(1 / 3)
+
+
+def test_foto_so_de_itens_nao_tem_data_esperada_e_a_data_sai_da_conta():
+    so_itens = {"itens": [_item("A"), _item("B")]}
+    com_data = _nota("C")
+
+    metricas = avaliar(
+        [nota_para_tokens(_nota("A", "B")), nota_para_tokens(com_data)],
+        [so_itens, com_data],
+    )
+
+    assert metricas.data_correta == 1.0
+    assert metricas.notas_corretas == 1.0

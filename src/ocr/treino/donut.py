@@ -1,14 +1,20 @@
 import random
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 
 import torch
 from peft import LoraConfig, get_peft_model
 from PIL import Image
 from torch.utils.data import DataLoader, Dataset
-from transformers import DonutProcessor, VisionEncoderDecoderModel
+from transformers import (
+    DonutProcessor,
+    VisionEncoderDecoderConfig,
+    VisionEncoderDecoderModel,
+)
 
 from treino.dados import Amostra
+from treino.entrada import ENTRADA_PADRAO, Entrada, gravar_entrada
 from treino.formato import TOKEN_DE_TAREFA, nota_para_tokens, tokens_especiais
 
 CHECKPOINT_CORD_V2 = "naver-clova-ix/donut-base-finetuned-cord-v2"
@@ -31,6 +37,7 @@ class Donut:
     modelo: torch.nn.Module
     processador: DonutProcessor
     dispositivo: torch.device
+    entrada: Entrada = ENTRADA_PADRAO
 
     @property
     def tokenizador(self):
@@ -56,12 +63,17 @@ def _desamarrar_saida_da_entrada(decoder: torch.nn.Module) -> None:
     decoder.config.tie_word_embeddings = False
 
 
-def preparar_base(checkpoint: str = CHECKPOINT_CORD_V2) -> tuple:
+def preparar_base(
+    checkpoint: str = CHECKPOINT_CORD_V2, entrada: Entrada = ENTRADA_PADRAO
+) -> tuple:
     processador = DonutProcessor.from_pretrained(checkpoint)
+    processador.image_processor.size = entrada.tamanho
     tokenizador = processador.tokenizer
     novos = [t for t in tokens_especiais() if t not in tokenizador.get_vocab()]
     tokenizador.add_tokens(novos, special_tokens=True)
-    modelo = VisionEncoderDecoderModel.from_pretrained(checkpoint)
+    configuracao = VisionEncoderDecoderConfig.from_pretrained(checkpoint)
+    configuracao.encoder.image_size = [entrada.altura, entrada.largura]
+    modelo = VisionEncoderDecoderModel.from_pretrained(checkpoint, config=configuracao)
     modelo.decoder.resize_token_embeddings(len(tokenizador))
     _desamarrar_saida_da_entrada(modelo.decoder)
     return modelo, processador, tokenizador.convert_tokens_to_ids(novos)
@@ -71,9 +83,10 @@ def carregar(
     checkpoint: str = CHECKPOINT_CORD_V2,
     lora: ConfigLora = ConfigLora(),
     dispositivo: torch.device | None = None,
+    entrada: Entrada = ENTRADA_PADRAO,
 ) -> Donut:
     dispositivo = dispositivo or escolher_dispositivo()
-    modelo, processador, ids_novos = preparar_base(checkpoint)
+    modelo, processador, ids_novos = preparar_base(checkpoint, entrada)
     configuracao = LoraConfig(
         r=lora.posto,
         lora_alpha=lora.alfa,
@@ -85,7 +98,12 @@ def carregar(
     modelo.gradient_checkpointing_enable(
         gradient_checkpointing_kwargs={"use_reentrant": False}
     )
-    return Donut(modelo_lora, processador, dispositivo)
+    return Donut(modelo_lora, processador, dispositivo, entrada)
+
+
+def salvar_adaptador(donut: Donut, pasta: Path) -> None:
+    donut.modelo.save_pretrained(pasta)
+    gravar_entrada(pasta, donut.entrada)
 
 
 def _ids_do_alvo(donut: Donut, amostra: Amostra, limite: int) -> list[int]:

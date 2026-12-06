@@ -28,7 +28,7 @@ Você é desenvolvedor mobile sênior. A frente é do Rodrigo; o Ângelo integra
 - Cliente da API num só arquivo (`src/api/cliente.ts`), tipos gerados do `openapi.json` (`openapi-typescript`), base URL em `EXPO_PUBLIC_API_URL`:
   - simulador de iPhone: `http://localhost:8000`;
   - celular com Expo Go: `http://<IP do notebook na rede>:8000` (mesma Wi-Fi);
-  - demo na AWS: `http://<IP da EC2>:8000` (muda a cada start sem Elastic IP).
+  - demo na Azure: `http://<IP público da VM>:8000` (muda a cada desalocação sem IP estático).
 - Estado do servidor com TanStack Query (cache, recarregar, loading/erro prontos) ou `fetch` simples se o Rodrigo preferir.
 - Perfil salvo localmente (`AsyncStorage`) e enviado em cada chamada de chat.
 - Estados de carregamento e erro em todas as telas (o OCR pode levar segundos; o LLM também).
@@ -46,4 +46,4 @@ Você é desenvolvedor mobile sênior. A frente é do Rodrigo; o Ângelo integra
 - TypeScript (recomendado) ou JavaScript?
 - expo-router ou React Navigation?
 - Mock local no app ou a API com `MOCK=1` rodando no Mac do Ângelo/na nuvem?
-- Quem roda a demo no simulador e com qual backend (local ou AWS)?
+- Quem roda a demo no simulador e com qual backend (local ou Azure)?

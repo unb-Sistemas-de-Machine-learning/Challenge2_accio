@@ -1,5 +1,6 @@
+import argparse
 import os
-import sys
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 import psycopg
@@ -8,6 +9,13 @@ from psycopg.rows import dict_row
 from receitas.embeddings import Codificador, carregar_codificador, para_vetor_sql
 from receitas.filtros import Filtros, montar_filtros
 from receitas.fusao import fundir_rrf
+from receitas.rerank import (
+    LIMITE_REORDENADO,
+    Reordenador,
+    carregar_reordenador,
+    ranquear,
+    texto_para_rerank,
+)
 
 CANDIDATOS_POR_LISTA = 50
 LIMITE_PADRAO = 20
@@ -48,7 +56,7 @@ VETORIAL = """
 LISTAS = {"lexical": LEXICAL, "trigrama": TRIGRAMA, "vetorial": VETORIAL}
 
 DETALHES = """
-    SELECT id, titulo, ner_texto, ingredientes_texto, instrucoes, link,
+    SELECT id, hash, titulo, ner_texto, ingredientes_texto, instrucoes, link,
            culinaria, categoria, tempo_min, kcal, gordura_g, acucar_g,
            carboidrato_g, proteina_g, nutricao_estimada
     FROM receitas WHERE id = ANY(%s)
@@ -62,45 +70,106 @@ class Candidata:
     posicoes: dict[str, int]
 
 
+def _resolver_listas(listas: Sequence[str] | None) -> list[str]:
+    if listas is None:
+        return list(LISTAS)
+    nomes = list(dict.fromkeys(listas))
+    if not nomes:
+        raise ValueError("Informe ao menos uma lista de busca")
+    desconhecidas = [nome for nome in nomes if nome not in LISTAS]
+    if desconhecidas:
+        raise ValueError(f"Listas desconhecidas: {', '.join(desconhecidas)}")
+    return nomes
+
+
 def buscar(
     conexao: psycopg.Connection,
     consulta: str,
     codificar: Codificador,
     filtros: Filtros | None = None,
-    limite: int = LIMITE_PADRAO,
+    limite: int | None = None,
+    reordenar: Reordenador | None = None,
+    candidatos_rerank: int = LIMITE_PADRAO,
+    listas: Sequence[str] | None = None,
 ) -> list[Candidata]:
     consulta = consulta.strip()
     if not consulta:
         raise ValueError("A consulta não pode ser vazia")
+    nomes_das_listas = _resolver_listas(listas)
+    limite_final = (
+        limite
+        if limite is not None
+        else (LIMITE_REORDENADO if reordenar is not None else LIMITE_PADRAO)
+    )
+    if limite_final < 0:
+        raise ValueError("O limite não pode ser negativo")
+    if limite_final == 0:
+        return []
+    limite_rrf = (
+        max(candidatos_rerank, limite_final) if reordenar is not None else limite_final
+    )
+
     condicao, parametros = montar_filtros(filtros or Filtros())
     parametros |= {
         "consulta": consulta,
-        "vetor": para_vetor_sql(codificar([consulta])[0]),
         "por_lista": CANDIDATOS_POR_LISTA,
     }
+    if "vetorial" in nomes_das_listas:
+        parametros["vetor"] = para_vetor_sql(codificar([consulta])[0])
 
     with conexao.transaction():
         for nome, valor in AJUSTES_DA_BUSCA.items():
             conexao.execute("SELECT set_config(%s, %s, true)", (nome, valor))
-        listas = {
+        resultados = {
             nome: [
                 id_
-                for (id_,) in conexao.execute(sql.format(filtros=condicao), parametros)
+                for (id_,) in conexao.execute(
+                    LISTAS[nome].format(filtros=condicao), parametros
+                )
             ]
-            for nome, sql in LISTAS.items()
+            for nome in nomes_das_listas
         }
-        melhores = fundir_rrf(listas)[:limite]
+        melhores = fundir_rrf(resultados)[:limite_rrf]
         with conexao.cursor(row_factory=dict_row) as cursor:
             cursor.execute(DETALHES, ([f.id for f in melhores],))
             receitas = {linha["id"]: linha for linha in cursor}
 
-    return [Candidata(receitas[f.id], f.pontuacao, f.posicoes) for f in melhores]
+    if reordenar is None:
+        return [Candidata(receitas[f.id], f.pontuacao, f.posicoes) for f in melhores]
+
+    posicoes_por_id = {
+        f.id: {**f.posicoes, "rrf": posicao}
+        for posicao, f in enumerate(melhores, start=1)
+    }
+    itens = [
+        (
+            f.id,
+            texto_para_rerank(receitas[f.id]["titulo"], receitas[f.id]["ner_texto"]),
+        )
+        for f in melhores
+    ]
+    reordenadas = ranquear(consulta, itens, reordenar, limite=limite_final)
+    return [
+        Candidata(receitas[id_], pontuacao, posicoes_por_id[id_])
+        for id_, pontuacao in reordenadas
+    ]
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Busca receitas no banco.")
+    parser.add_argument("consulta", nargs="+")
+    parser.add_argument("--rerank", action="store_true")
+    parser.add_argument("--limite", type=int, default=None)
+    argumentos = parser.parse_args()
+
+    reordenador = carregar_reordenador() if argumentos.rerank else None
     with psycopg.connect(os.environ["DATABASE_URL"]) as conexao:
         for candidata in buscar(
-            conexao, " ".join(sys.argv[1:]), carregar_codificador()
+            conexao,
+            " ".join(argumentos.consulta),
+            carregar_codificador(),
+            limite=argumentos.limite,
+            reordenar=reordenador,
         ):
             print(
                 f"{candidata.pontuacao:.4f}  {candidata.receita['titulo']}  "

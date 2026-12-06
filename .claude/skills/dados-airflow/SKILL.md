@@ -15,7 +15,7 @@ Orquestrador: executa tarefas Python na ordem certa, com agenda, retentativa e p
 - Airflow em Docker, **por perfil do Compose**, só no Mac do Ângelo e no Windows do Matheus.
 - O LLM da DAG 3 é chamada em lote, não agente. O treino do OCR é manual; a DAG 3 termina publicando a versão do dataset.
 - Tarefas idempotentes. Sem segredos nas DAGs (variáveis e conexões do Airflow, ou variáveis de ambiente).
-- Airflow **não** vai para a AWS: roda local; o resultado (receitas enriquecidas) vai para a nuvem por dump do Postgres.
+- Airflow **não** vai para a nuvem (Azure): roda local; o resultado (receitas enriquecidas) vai para a nuvem por dump do Postgres.
 
 ## Issues
 | Issue | Entrega | Depende de |

@@ -13,7 +13,7 @@ Você é AI Engineer sênior em sistemas multiagente. O Ângelo já tem experiê
 - **Leitura de nota é tool do Inventário**, que age como **porteiro**: separa o que é alimento (entra na despensa) do que deve ser descartado ou confirmado (nota de farmácia, restaurante).
 - **Preferências de perfil** (prático ou nutrição, tempo, esforço, humor, culinária) ficam no supervisor e são passadas ao especialista. Só viram agente se ficarem complexas.
 - Regra: o que não exige raciocínio e é sempre a mesma ação é **tool**, não agente.
-- LLM por **API** (OpenAI; o ChatGPT Plus não inclui API: crédito a confirmar em S1-03). O modelo treinado pelo grupo é o OCR.
+- LLM por **API**: DeepSeek (`LLM_BASE_URL`, `LLM_MODEL`, D1). Tarifa com pico e fora do pico. O modelo treinado pelo grupo é o OCR.
 - Tools usam **os mesmos serviços** que o app usa (sem duplicar regra de negócio). O usuário **sempre valida** os itens da nota antes de entrar na despensa.
 
 ## Tools previstas
@@ -54,7 +54,7 @@ Imagem chega pelo endpoint de chat → supervisor roteia para Inventário → `l
 - Versionados em arquivos (`src/agents/prompts/*.md` ou `.txt`), separados da lógica, com versão no nome ou no cabeçalho. Registrar a versão do prompt no metadado do trace.
 
 ## LangFuse (S1-03, S2-15)
-- SDK atual (v3): `from langfuse.langchain import CallbackHandler`; passar em `config={"callbacks": [handler]}` na invocação do grafo. Variáveis: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST`. Confira a doc da versão instalada.
+- SDK instalado (v5, baseado em OpenTelemetry): `from langfuse.langchain import CallbackHandler`; passar em `config={"callbacks": [handler]}` na invocação do grafo. Variáveis: `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`, `LANGFUSE_HOST`. Confira a doc da versão instalada.
 - Metadados por trace: `langfuse_session_id` (id da conversa), `langfuse_tags` (`teste`, `demo`), perfil, versão do prompt.
 - Custo e latência vêm prontos no painel; exporte para a tabela do Docs.
 

@@ -142,7 +142,7 @@ CI v2 (app), com filtro de caminho por job:
 FROM python:3.11-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 WORKDIR /app
-# PyTorch só CPU: imagem muito menor; a EC2 não tem GPU
+# PyTorch só CPU: imagem muito menor; a VM não tem GPU
 RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 # Dependências antes do código: a camada fica em cache enquanto o requirements não muda
 COPY src/api/requirements.txt .
@@ -154,71 +154,56 @@ EXPOSE 8000
 CMD ["uvicorn", "src.api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 ```
 
-## 4. CD v1: build e push no ECR (`.github/workflows/cd.yml`)
+## 4. CD manual na VM Azure (`.github/workflows/deploy.yml`, S3-10)
+
+Corte aceito em 04/12: sem registry. A VM clona o repo uma vez em `/opt/despensa`; o deploy faz checkout da tag e constrói a imagem lá mesmo.
 
 ```yaml
-name: CD
+name: Deploy
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
+  workflow_dispatch:            # só quando alguém aperta o botão (a VM fica desalocada no resto do tempo)
+    inputs:
+      ref:
+        description: Tag ou branch a publicar
+        default: v1.0.0
+      host:
+        description: IP público da VM (muda a cada desalocação)
+        required: true
 
 permissions:
   contents: read
-  id-token: write               # necessário para o OIDC (o GitHub emite um token que a AWS aceita)
+
+concurrency:                    # nunca dois deploys ao mesmo tempo
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
-  imagem:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}   # papel IAM que confia no repo; sem chave fixa
-          aws-region: ${{ secrets.AWS_REGION }}
-      - id: ecr
-        uses: aws-actions/amazon-ecr-login@v2
-      - name: Build e push
-        env:
-          REGISTRY: ${{ steps.ecr.outputs.registry }}
-          REPO: ${{ secrets.ECR_REPOSITORY }}
-        run: |
-          docker build -f src/api/Dockerfile -t $REGISTRY/$REPO:${{ github.sha }} -t $REGISTRY/$REPO:latest .
-          docker push --all-tags $REGISTRY/$REPO
-```
-
-## 5. CD v2: deploy manual na EC2 via SSM
-
-```yaml
   deploy:
-    if: github.event_name == 'workflow_dispatch'   # só quando alguém aperta o botão
-    needs: imagem
     runs-on: ubuntu-latest
+    environment: producao       # permite exigir aprovação manual nas configurações do repo
     steps:
-      - uses: aws-actions/configure-aws-credentials@v4
-        with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ secrets.AWS_REGION }}
-      - name: Atualizar contêineres na EC2
+      - name: Chave SSH
         run: |
-          aws ssm send-command \
-            --instance-ids "${{ secrets.EC2_INSTANCE_ID }}" \
-            --document-name "AWS-RunShellScript" \
-            --parameters 'commands=["cd /opt/despensa && aws ecr get-login-password | docker login --username AWS --password-stdin ${{ secrets.ECR_REGISTRY }} && docker compose pull && docker compose up -d"]'
+          install -m 700 -d ~/.ssh
+          echo "${{ secrets.VM_SSH_KEY }}" > ~/.ssh/id_ed25519 && chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "${{ inputs.host }}" >> ~/.ssh/known_hosts
+      - name: Atualizar e subir
+        run: |
+          ssh ${{ secrets.VM_USER }}@${{ inputs.host }} \
+            "cd /opt/despensa && git fetch --tags --prune && git checkout --force ${{ inputs.ref }} \
+             && docker compose -f compose.prod.yaml up -d --build --remove-orphans"
       - name: Teste de fumaça
-        run: |
-          sleep 30
-          curl --fail --retry 5 --retry-delay 10 "http://${{ secrets.EC2_HOST }}:8000/health"
+        run: curl --fail --retry 10 --retry-delay 15 --retry-all-errors "http://${{ inputs.host }}:8000/health"
 ```
-O IP muda a cada start sem Elastic IP: atualize o segredo `EC2_HOST` (ou passe como input do `workflow_dispatch`).
+O `.env` de produção é criado à mão na VM e nunca passa pelo workflow. A porta 22 do NSG precisa aceitar o runner do GitHub durante o deploy (IPs variáveis): libere temporariamente ou rode o mesmo script por SSH do Mac.
 
-## 6. Checklist AWS (S3-11)
-1. Budgets: alerta em US$ 1 e US$ 3.
-2. IAM: provedor OIDC `token.actions.githubusercontent.com`; papel com condição `repo:unb-Sistemas-de-Machine-learning/Challenge2_accio:ref:refs/heads/main`; políticas: push no ECR e `ssm:SendCommand` na instância.
-3. ECR: repositório + política de ciclo de vida (manter 3 imagens).
-4. EC2: Amazon Linux 2023, 4 GB+ de RAM, gp3 20 a 30 GB, papel de instância com `AmazonSSMManagedInstanceCore` e leitura no ECR; *user data* instala Docker e o plugin do Compose.
-5. Security Group: entrada só na 8000 (fechar depois da demo); sem porta 22.
-6. `/opt/despensa/compose.yaml` de produção (API + Postgres) e `.env` criado na máquina.
-7. Dados: `pg_dump` local das receitas enriquecidas → `pg_restore` na EC2.
-8. EventBridge Scheduler: parar a instância às 23h.
-9. README de deploy: ligar, pegar o IP, rodar o workflow, testar, desligar.
+## 5. Checklist Azure (S3-11)
+1. Assinatura Azure for Students: conferir saldo e **cota de vCPU** da região (família B).
+2. Cost Management: **orçamento** com alerta por e-mail (por exemplo 25%, 50% e 80% do valor reservado para o projeto).
+3. Grupo de recursos único (`rg-despensa`), para apagar tudo de uma vez no fim.
+4. VM: Ubuntu 24.04 LTS, `Standard_B2ms` (2 vCPU, 8 GB, D11), disco de 30 GB, autenticação só por chave SSH; *cloud-init* instala Docker e o plugin do Compose.
+5. NSG: porta 22 só do seu IP; 8000 aberta só durante testes e demo.
+6. **Auto-shutdown** às 23h (na própria VM) e **desalocar** (`az vm deallocate` ou Stop no portal) quando não estiver em uso; desligar pelo sistema operacional continua cobrando.
+7. `/opt/despensa`: clone do repo, `compose.prod.yaml` (API + Postgres) e `.env` criado na máquina.
+8. Dados: `pg_dump` local das receitas enriquecidas → `pg_restore` na VM.
+9. README de deploy: ligar, pegar o IP, rodar o workflow, testar, desalocar.

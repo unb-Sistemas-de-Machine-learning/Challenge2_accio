@@ -13,8 +13,10 @@ from treino.donut import (
     carregar,
     gerar_textos,
     medir_tokens,
+    salvar_adaptador,
     treinar,
 )
+from treino.entrada import ENTRADA_PADRAO, Entrada
 
 ARQUIVO_DO_REGISTRO = "run.json"
 ARQUIVO_DOS_TEXTOS = "textos.json"
@@ -75,6 +77,7 @@ def executar_rodada(
     taxa_de_aprendizado: float = 2e-4,
     semente: int = 0,
     avaliar_a_cada: int = 0,
+    entrada: Entrada = ENTRADA_PADRAO,
 ) -> dict:
     descricao = json.loads((dataset / "dataset.json").read_text(encoding="utf-8"))
     treino = ler_lote(dataset / "train")[:notas_de_treino]
@@ -83,7 +86,7 @@ def executar_rodada(
         raise ValueError(
             f"o dataset tem {len(treino)} notas de treino, e a rodada pede {notas_de_treino}"
         )
-    donut = carregar()
+    donut = carregar(entrada=entrada)
     maior_alvo = max(medir_tokens(donut, treino + validacao))
     if maior_alvo >= LIMITE_DE_POSICOES_DO_DECODER:
         raise ValueError(
@@ -99,7 +102,7 @@ def executar_rodada(
             return
         parcial = avaliar(gerar_textos(donut, validacao), esperadas)
         curva.append({"epoca": epoca, **asdict(parcial)})
-        donut.modelo.save_pretrained(saida)
+        salvar_adaptador(donut, saida)
         print(
             f"[época {epoca}] itens lidos {parcial.itens_lidos:.0%} | "
             f"JSON válido {parcial.json_valido:.0%}"
@@ -116,7 +119,7 @@ def executar_rodada(
         depois_da_epoca=medir_no_meio,
     )
     tempo_de_treino = time.time() - inicio
-    donut.modelo.save_pretrained(saida)
+    salvar_adaptador(donut, saida)
 
     inicio = time.time()
     textos = gerar_textos(donut, validacao)
@@ -136,6 +139,7 @@ def executar_rodada(
             "tamanho_do_lote": tamanho_do_lote,
             "taxa_de_aprendizado": taxa_de_aprendizado,
             "semente": semente,
+            "entrada": {"altura": entrada.altura, "largura": entrada.largura},
         },
         metricas=metricas,
         curva=curva,

@@ -192,3 +192,40 @@ def test_ajustes_da_busca_nao_vazam_da_transacao(banco):
 def test_recusa_consulta_vazia(banco):
     with pytest.raises(ValueError, match="vazia"):
         buscar(banco, "   ", codificar_falso)
+
+
+def test_rerank_reordena_20_candidatas_e_devolve_5(banco):
+    recebidos = []
+
+    def reordenar_falso(consulta, textos):
+        recebidos.append((consulta, list(textos)))
+        return [10.0 if "tomato pasta" in texto else 1.0 for texto in textos]
+
+    candidatas = buscar(
+        banco, "chicken rice", codificar_falso, reordenar=reordenar_falso
+    )
+
+    assert len(recebidos) == 1
+    assert recebidos[0][0] == "chicken rice"
+    assert len(recebidos[0][1]) == LIMITE_PADRAO == 20
+    assert len(candidatas) == 5
+    assert candidatas[0].receita["titulo"] == "tomato pasta"
+    assert candidatas[0].pontuacao == pytest.approx(10.0)
+    assert "rrf" in candidatas[0].posicoes
+    assert "hash" in candidatas[0].receita
+
+
+def test_busca_somente_vetorial_usa_apenas_lista_vetorial(banco):
+    candidatas = buscar(
+        banco, "chicken", codificar_falso, limite=5, listas=("vetorial",)
+    )
+
+    assert len(candidatas) == 5
+    assert all(set(c.posicoes) == {"vetorial"} for c in candidatas)
+
+
+def test_recusa_lista_desconhecida_ou_vazia(banco):
+    with pytest.raises(ValueError, match="desconhecidas"):
+        buscar(banco, "chicken", codificar_falso, listas=("inexistente",))
+    with pytest.raises(ValueError, match="ao menos uma"):
+        buscar(banco, "chicken", codificar_falso, listas=())
