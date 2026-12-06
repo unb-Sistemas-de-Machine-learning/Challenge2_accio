@@ -267,7 +267,14 @@ O mapa e o cálculo serão tarefas da DAG `enriquecimento_receitas` (S2-12).
 ### Acurácia conferida à mão
 Amostra de 50 ingredientes sorteada **por ocorrência** nas receitas (ingredientes frequentes pesam mais), de forma determinística: [`amostra_mapa_taco.csv`](../src/rag/avaliacao/amostra_mapa_taco.csv). Para cada linha, quem confere marca se o alimento está certo e se os pesos são plausíveis; `python -m receitas.amostra_mapa acuracia` calcula a taxa.
 
-**Pendente:** resultado da conferência.
+Resultado da conferência (06/12):
+
+| Critério | Acertos | Acurácia | Intervalo de 95% (Wilson) |
+|---|---|---|---|
+| Alimento da TACO correto | 48 de 50 | 96% | 86,5% a 98,9% |
+| Pesos (xícara e unidade) plausíveis | 49 de 50 | 98% | 89,5% a 99,6% |
+
+Os erros foram `pepper` (pimentão no lugar de pimenta-do-reino), `sun dried tomatoes` (tomate cru no lugar de tomate seco) e o peso de `olive oil spray`. Com 50 itens o intervalo ainda é largo: a acurácia real pode ficar perto de 87%. Os itens que o LLM estimou (sem correspondência na TACO) foram contados como corretos quando o valor estimado era plausível.
 
 ### Riscos e limitações
 - O mapa e os pesos são decisões de um LLM. Erros vistos na amostra: `pepper` mapeado para pimentão (nas receitas americanas costuma ser pimenta-do-reino), `sun dried tomatoes` para tomate cru (calorias muito menores), `olive oil spray` com 216 g por unidade.
