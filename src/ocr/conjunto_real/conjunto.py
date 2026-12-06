@@ -1,12 +1,12 @@
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Literal
 
 from PIL import Image, UnidentifiedImageError
-from pydantic import ConfigDict, ValidationError, model_validator
+from pydantic import ConfigDict, Field, ValidationError, model_validator
 
 from gerador.esquema import Nota
 from treino.dados import Amostra
@@ -26,9 +26,9 @@ class Anotacao(Nota):
 
     data: date | None = None
     enquadramento: Literal["inteira", "so_itens"] = "inteira"
-    anotado_por: str
-    conferido_por: str
-    dados_pessoais_borrados: Literal[True]
+    anotado_por: str = Field(min_length=1)
+    conferido_por: str | None = None
+    dados_pessoais_borrados: bool
 
     @model_validator(mode="after")
     def exigir_data_na_nota_inteira(self) -> "Anotacao":
@@ -50,12 +50,25 @@ class Problema:
     mensagem: str
 
 
+AVISO_SEM_BORRAR = "foto com dados pessoais visíveis: fica só nesta máquina"
+AVISO_SEM_CONFERENCIA = "anotação sem conferência por uma segunda pessoa"
+
+
 @dataclass(frozen=True)
 class Resultado:
     amostras: list[Amostra]
     problemas: list[Problema]
     itens: int
     enquadramentos: list[str]
+    avisos: list[Problema] = field(default_factory=list)
+
+    def contar_avisos(self) -> dict[str, int]:
+        return {
+            "sem_borrar": sum(a.mensagem == AVISO_SEM_BORRAR for a in self.avisos),
+            "sem_conferencia": sum(
+                a.mensagem == AVISO_SEM_CONFERENCIA for a in self.avisos
+            ),
+        }
 
     @property
     def valido(self) -> bool:
@@ -105,7 +118,7 @@ def _ler_anotacao(arquivo: Path) -> tuple[Anotacao | None, list[str]]:
     except ValidationError as erro:
         return None, [_descrever(erro)]
     problemas = []
-    mesma_pessoa = (
+    mesma_pessoa = anotacao.conferido_por is not None and (
         anotacao.anotado_por.strip().casefold()
         == anotacao.conferido_por.strip().casefold()
     )
@@ -124,6 +137,7 @@ def validar_pasta(pasta: Path) -> Resultado:
     }
     anotacoes = {arquivo.stem: arquivo for arquivo in sorted(pasta.glob("*.json"))}
     problemas: list[Problema] = []
+    avisos: list[Problema] = []
     amostras: list[Amostra] = []
     enquadramentos: list[str] = []
     chaves: dict[str, str] = {}
@@ -147,7 +161,44 @@ def validar_pasta(pasta: Path) -> Resultado:
             amostras.append(Amostra(imagens[nome], anotacao.rotulo()))
             enquadramentos.append(anotacao.enquadramento)
             itens += len(anotacao.itens)
-    return Resultado(amostras, problemas, itens, enquadramentos)
+            avisos += [
+                Problema(anotacoes[nome].name, texto) for texto in _avisos(anotacao)
+            ]
+    return Resultado(amostras, problemas, itens, enquadramentos, avisos)
+
+
+def _avisos(anotacao: Anotacao) -> list[str]:
+    avisos = []
+    if not anotacao.dados_pessoais_borrados:
+        avisos.append(AVISO_SEM_BORRAR)
+    if anotacao.conferido_por is None:
+        avisos.append(AVISO_SEM_CONFERENCIA)
+    return avisos
+
+
+def esqueleto(anotado_por: str) -> dict:
+    return {
+        "data": "AAAA-MM-DD",
+        "enquadramento": "inteira",
+        "itens": [{"descricao": "", "quantidade": 1, "unidade": "UN"}],
+        "chave_acesso": None,
+        "anotado_por": anotado_por,
+        "conferido_por": None,
+        "dados_pessoais_borrados": False,
+    }
+
+
+def criar_esqueletos(pasta: Path, anotado_por: str) -> list[Path]:
+    criados = []
+    for imagem in sorted(pasta.iterdir()):
+        destino = imagem.with_suffix(".json")
+        if imagem.suffix.lower() in EXTENSOES_DE_IMAGEM and not destino.exists():
+            destino.write_text(
+                json.dumps(esqueleto(anotado_por), indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            criados.append(destino)
+    return criados
 
 
 def carregar_conjunto_real(pasta: Path) -> Resultado:

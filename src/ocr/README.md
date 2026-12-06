@@ -11,7 +11,7 @@ Modelo que lê a foto da notinha e devolve os itens em **JSON** (imagem para JSO
 - **Inferência** (`inferencia/`): `python -m inferencia --adaptador ... --imagens ...` lê fotos com o adaptador treinado e mede o tempo ([doc](../../docs/ocr-inferencia.md)).
 - **Treino do Donut com LoRA** (`treino/`), avaliador e os notebooks do Colab (S1-11) e do Kaggle (curva da S2-03) ([doc](../../docs/ocr-treino.md)). Decisão da S1-11: seguir com o Donut.
 - **Dataset e pesos fora do Git**: `python -m artefatos` publica e baixa no Hugging Face Hub privado, com versão por tag e verificação de hash ([doc](../../docs/ocr-artefatos.md)).
-- **Notas reais de teste** (`conjunto_real/`): `python -m conjunto_real validar` confere as anotações das ~20 notas reais contra o esquema, lendo `NOTAS_REAIS_DIR` ([doc](../../docs/ocr-notas-reais.md)).
+- **Notas reais de teste** (`conjunto_real/`): `python -m conjunto_real esqueleto` cria o JSON em branco de cada foto e `python -m conjunto_real validar` confere as anotações das ~20 notas reais contra o esquema, lendo `NOTAS_REAIS_DIR` ([doc](../../docs/ocr-notas-reais.md)).
 - **Avaliação final** (`medicao/`): `python -m medicao --adaptador ... sintetico|real` mede itens, quantidade, unidade, data, chave e notas 100% corretas, separando o conjunto sintético das notas reais ([doc](../../docs/ocr-avaliacao.md)).
 - **Registro dos experimentos**: cada rodada de treino, o que mudou e o resultado, em [`docs/ocr-experimentos.md`](../../docs/ocr-experimentos.md).
 

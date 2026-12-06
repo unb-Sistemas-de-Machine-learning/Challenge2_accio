@@ -5,9 +5,12 @@ from PIL import Image
 
 from conjunto_real.__main__ import main
 from conjunto_real.conjunto import (
+    AVISO_SEM_BORRAR,
+    AVISO_SEM_CONFERENCIA,
     VARIAVEL_DA_PASTA,
     ErroDeConfiguracao,
     carregar_conjunto_real,
+    criar_esqueletos,
     pasta_das_notas_reais,
     validar_pasta,
 )
@@ -83,7 +86,7 @@ def test_chave_com_espacos_e_normalizada_e_chave_nula_some_do_rotulo(tmp_path):
         ({"itens": []}, "itens"),
         ({"data": "20/11/2026"}, "data"),
         ({"chave_acesso": CHAVE[:-1]}, "chave_acesso"),
-        ({"dados_pessoais_borrados": False}, "dados_pessoais_borrados"),
+        ({"anotado_por": ""}, "anotado_por"),
         ({"preco_total": 10}, "preco_total"),
     ],
 )
@@ -95,17 +98,27 @@ def test_anotacao_fora_do_esquema_e_recusada(tmp_path, mudanca, trecho):
     assert len(mensagens) == 1 and trecho in mensagens[0]
 
 
-def test_sem_campos_de_controle_a_nota_e_recusada(tmp_path):
-    sem_controle = {
-        k: v
-        for k, v in _anotacao().items()
-        if k not in ("conferido_por", "dados_pessoais_borrados")
+def test_sem_declarar_se_borrou_a_nota_e_recusada(tmp_path):
+    sem_declaracao = {
+        k: v for k, v in _anotacao().items() if k != "dados_pessoais_borrados"
     }
-    _criar(tmp_path, anotacao=sem_controle)
+    _criar(tmp_path, anotacao=sem_declaracao)
 
-    mensagens = _mensagens(tmp_path)
+    assert "dados_pessoais_borrados" in _mensagens(tmp_path)[0]
 
-    assert "conferido_por" in mensagens[0] and "dados_pessoais_borrados" in mensagens[0]
+
+def test_foto_sem_borrar_e_sem_conferencia_entra_com_aviso(tmp_path):
+    _criar(tmp_path, "a", _anotacao(dados_pessoais_borrados=False, chave_acesso=None))
+    _criar(tmp_path, "b", _anotacao(conferido_por=None))
+
+    resultado = validar_pasta(tmp_path)
+
+    assert resultado.valido and len(resultado.amostras) == 2
+    assert [(a.arquivo, a.mensagem) for a in resultado.avisos] == [
+        ("a.json", AVISO_SEM_BORRAR),
+        ("b.json", AVISO_SEM_CONFERENCIA),
+    ]
+    assert resultado.contar_avisos() == {"sem_borrar": 1, "sem_conferencia": 1}
 
 
 @pytest.mark.parametrize("conferente", ["Ana", " ana "])
@@ -188,7 +201,10 @@ def test_comando_devolve_o_codigo_de_saida_e_nao_imprime_o_conteudo(
     monkeypatch.setenv(VARIAVEL_DA_PASTA, str(tmp_path))
     _criar(tmp_path, "boa", _anotacao(chave_acesso=None))
     assert main(["validar"]) == 0
-    assert "1 nota(s) válida(s), 2 itens, 0 problema(s)" in capsys.readouterr().out
+    assert (
+        "1 nota(s) válida(s), 2 itens, 0 problema(s), 0 aviso(s)"
+        in capsys.readouterr().out
+    )
 
     _criar(tmp_path, "ruim", _anotacao(data="ontem"))
     assert main(["validar"]) == 1
@@ -197,6 +213,34 @@ def test_comando_devolve_o_codigo_de_saida_e_nao_imprime_o_conteudo(
 
     monkeypatch.delenv(VARIAVEL_DA_PASTA)
     assert main(["validar"]) == 2
+
+
+def test_esqueleto_so_cria_o_que_falta_e_continua_invalido_ate_ser_preenchido(
+    tmp_path,
+):
+    _criar(tmp_path, "pronta")
+    _criar(tmp_path, "nova", com_json=False)
+    anotacao_original = (tmp_path / "pronta.json").read_text(encoding="utf-8")
+
+    criados = criar_esqueletos(tmp_path, "Ana")
+
+    assert criados == [tmp_path / "nova.json"]
+    assert (tmp_path / "pronta.json").read_text(encoding="utf-8") == anotacao_original
+    assert json.loads(criados[0].read_text(encoding="utf-8"))["anotado_por"] == "Ana"
+    mensagens = _mensagens(tmp_path)
+    assert (
+        len(mensagens) == 1 and "data" in mensagens[0] and "descricao" in mensagens[0]
+    )
+    assert criar_esqueletos(tmp_path, "Ana") == []
+
+
+def test_comando_esqueleto_usa_a_pasta_do_ambiente(tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv(VARIAVEL_DA_PASTA, str(tmp_path))
+    _criar(tmp_path, "nova", com_json=False)
+
+    assert main(["esqueleto", "--anotado-por", "Ana"]) == 0
+    assert "1 esqueleto(s) criado(s)" in capsys.readouterr().out
+    assert (tmp_path / "nova.json").exists()
 
 
 def test_foto_so_de_itens_pode_ficar_sem_data_e_vira_rotulo_sem_data(tmp_path):
