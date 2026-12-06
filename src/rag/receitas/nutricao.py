@@ -24,6 +24,7 @@ GRAMAS_POR_UNIDADE_DE_MASSA = {
     "dash": 0.6,
 }
 LIMITE_DE_ESTIMATIVA = 0.10
+FAIXA_DE_KCAL_POR_PORCAO = (20, 1500)
 
 
 @dataclass(frozen=True)
@@ -110,8 +111,13 @@ def calcular_nutricao(conexao: psycopg.Connection) -> dict[str, int]:
         atualizacoes.append(
             {"id": receita_id, "totais": Jsonb(totais), "estimada": estimada}
         )
+    minimo, maximo = FAIXA_DE_KCAL_POR_PORCAO
+    na_faixa = (
+        f"(%(totais)s::jsonb->>'kcal')::numeric / porcoes BETWEEN {minimo} AND {maximo}"
+    )
     por_porcao = ", ".join(
-        f"{nutriente} = round((%(totais)s::jsonb->>'{nutriente}')::numeric / porcoes, 1)"
+        f"{nutriente} = CASE WHEN {na_faixa} THEN round("
+        f"(%(totais)s::jsonb->>'{nutriente}')::numeric / porcoes, 1) END"
         for nutriente in NUTRIENTES
     )
     with conexao.transaction(), conexao.cursor() as cursor:
@@ -123,9 +129,13 @@ def calcular_nutricao(conexao: psycopg.Connection) -> dict[str, int]:
             """,
             atualizacoes,
         )
+        fora_da_faixa = conexao.execute(
+            "SELECT count(*) FROM receitas WHERE porcoes IS NOT NULL AND kcal IS NULL"
+        ).fetchone()[0]
     return {
         "receitas": len(atualizacoes),
         "estimadas": sum(1 for a in atualizacoes if a["estimada"]),
+        "fora_da_faixa": fora_da_faixa,
     }
 
 
