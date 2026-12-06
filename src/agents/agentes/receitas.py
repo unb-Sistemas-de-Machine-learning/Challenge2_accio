@@ -1,7 +1,12 @@
 import re
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import ModelRequest, dynamic_prompt
+from langchain.agents.middleware import (
+    ModelCallLimitMiddleware,
+    ModelRequest,
+    ToolCallLimitMiddleware,
+    dynamic_prompt,
+)
 from langchain.agents.structured_output import ToolStrategy
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import BaseMessage, ToolMessage
@@ -17,6 +22,8 @@ from agentes.usuario import PERFIS, perfil_da_execucao
 
 NOME = "receitas"
 MAXIMO_DE_RECEITAS = 3
+CHAMADAS_AO_MODELO_POR_TURNO = 10
+CHAMADAS_POR_TOOL_POR_TURNO = {"buscar_receitas": 3, "cruzar_com_despensa": 4}
 ID_NA_BUSCA = re.compile(r"[\"']id[\"']:\s*(\d+)")
 
 
@@ -63,7 +70,14 @@ def criar_agente_de_receitas(
             criar_consulta_da_despensa(abrir_conexao),
             *criar_ferramentas_de_receitas(abrir_conexao, codificar),
         ],
-        middleware=[prompt_do_dia],
+        middleware=[
+            prompt_do_dia,
+            *(
+                ToolCallLimitMiddleware(tool_name=nome, run_limit=limite)
+                for nome, limite in CHAMADAS_POR_TOOL_POR_TURNO.items()
+            ),
+            ModelCallLimitMiddleware(run_limit=CHAMADAS_AO_MODELO_POR_TURNO),
+        ],
         response_format=ToolStrategy(RespostaDeReceitas),
         name=NOME,
     )

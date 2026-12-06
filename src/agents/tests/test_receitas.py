@@ -7,6 +7,7 @@ from langchain_core.messages import AIMessage, ToolMessage
 
 from agentes.prompts import carregar_prompt
 from agentes.receitas import (
+    CHAMADAS_POR_TOOL_POR_TURNO,
     RespostaDeReceitas,
     criar_agente_de_receitas,
     receitas_citadas_validas,
@@ -61,6 +62,32 @@ def test_laco_consulta_busca_e_responde(criar):
     )
     assert "chicken fried rice" in busca.content
     assert "chicken fried rice" in resultado["structured_response"].resposta
+
+
+def test_a_busca_alem_do_limite_do_turno_volta_como_erro_e_nao_roda(criar):
+    limite = CHAMADAS_POR_TOOL_POR_TURNO["buscar_receitas"]
+    modelo = ModeloFalso(
+        respostas=[
+            *(
+                chamada("buscar_receitas", consulta="chicken")
+                for _ in range(limite + 1)
+            ),
+            chamada("RespostaDeReceitas", resposta="Não achei.", receitas_citadas=[]),
+        ]
+    )
+
+    resultado = criar(modelo).invoke(
+        {"messages": [("user", "jantar com frango")]}, CONFIG_DO_USUARIO
+    )
+
+    buscas = [
+        m
+        for m in resultado["messages"]
+        if isinstance(m, ToolMessage) and m.name == "buscar_receitas"
+    ]
+    assert len(buscas) == limite + 1
+    assert "limit" in buscas[-1].content
+    assert resultado["structured_response"].resposta == "Não achei."
 
 
 def test_o_modelo_recebe_as_quatro_ferramentas_e_o_prompt(criar):

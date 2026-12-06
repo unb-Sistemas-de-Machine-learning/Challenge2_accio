@@ -18,6 +18,10 @@ LIMITE_DE_PASSOS = 30
 MARCA_DE_IMAGEM = "[imagem anexada]"
 RESPOSTA_SEM_DECISAO = "Não entendi o pedido. Pode reformular?"
 RESPOSTA_DE_FALHA = "Não consegui atender agora. Tente de novo em instantes."
+RESPOSTA_NO_LIMITE = (
+    "Não consegui concluir o pedido desta vez. Pode reformular, com menos restrições?"
+)
+MARCA_DO_LIMITE = "Model call limits exceeded"
 
 logger = logging.getLogger(__name__)
 
@@ -75,7 +79,11 @@ def criar_supervisor(
             saida = {"etapas": estado["etapas"][1:]}
             estruturada = resultado.get("structured_response")
             if estruturada is None:
-                return {**saida, "messages": [resultado["messages"][-1]]}
+                ultima = resultado["messages"][-1]
+                if str(ultima.content).startswith(MARCA_DO_LIMITE):
+                    logger.warning("especialista atingiu o limite: %s", ultima.content)
+                    ultima = AIMessage(RESPOSTA_NO_LIMITE)
+                return {**saida, "messages": [ultima]}
             citadas = receitas_citadas_validas(estruturada, resultado["messages"])
             return {
                 **saida,

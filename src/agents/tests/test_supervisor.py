@@ -9,6 +9,7 @@ from agentes.prompts import carregar_prompt
 from agentes.receitas import RespostaDeReceitas
 from agentes.supervisor import (
     RESPOSTA_DE_FALHA,
+    RESPOSTA_NO_LIMITE,
     Decisao,
     conversar,
     criar_supervisor,
@@ -136,6 +137,17 @@ def test_falha_de_infraestrutura_vira_mensagem_amigavel_e_nao_derruba_o_turno(ca
     assert saida["resposta"] == RESPOSTA_DE_FALHA
     assert saida["erro"] == "ConnectionError"
     assert "c1" in caplog.text
+
+
+def test_especialista_que_estoura_o_teto_de_chamadas_vira_mensagem_amigavel():
+    modelo = ModeloFalso(decisoes=[Decisao(etapas=["receitas"])])
+    receitas = AgenteFalso("Model call limits exceeded: run limit (10/10)")
+    grafo = criar_supervisor(modelo, AgenteFalso("-"), receitas)
+
+    saida = conversar(grafo, "jantar com frango", "c1")
+
+    assert saida["resposta"] == RESPOSTA_NO_LIMITE
+    assert saida["receitas_citadas"] == []
 
 
 def test_falha_do_llm_no_supervisor_tambem_e_tratada():
