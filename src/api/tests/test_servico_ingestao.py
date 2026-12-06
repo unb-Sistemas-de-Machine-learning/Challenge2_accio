@@ -1,4 +1,5 @@
 from datetime import date
+from uuid import UUID
 
 import pytest
 
@@ -8,6 +9,7 @@ from app.modelos import ConfirmacaoDeNota, ItemConfirmado, NotaLida, StatusDaNot
 from app.servicos import despensa, ingestao
 
 CHAVE = "35261112345678000190650010000123410001234512"
+USUARIO_TESTE = UUID("00000000-0000-0000-0000-000000000001")
 
 
 @pytest.fixture
@@ -36,7 +38,19 @@ def _nota(chave=CHAVE, data="2026-11-20", itens=None) -> NotaLida:
 
 
 def _registrar(banco, nota=None, imagem=b"foto-1"):
-    return ingestao.registrar_leitura(banco, imagem, nota or _nota())
+    return ingestao.registrar_leitura(banco, USUARIO_TESTE, imagem, nota or _nota())
+
+
+def _consultar(banco, nota_id):
+    return ingestao.consultar(banco, nota_id, USUARIO_TESTE)
+
+
+def _confirmar(banco, nota_id, confirmacao):
+    return ingestao.confirmar(banco, nota_id, USUARIO_TESTE, confirmacao)
+
+
+def _descartar(banco, nota_id):
+    return ingestao.descartar(banco, nota_id, USUARIO_TESTE)
 
 
 def _contar(banco, tabela: str) -> int:
@@ -63,7 +77,7 @@ def test_registrar_cria_rascunho_com_os_itens_e_nada_na_despensa(banco):
     assert rascunho.repetida is False
     assert [i.descricao for i in rascunho.itens] == ["LEITE INT 1L", "ARROZ 5KG"]
     assert [i.ordem for i in rascunho.itens] == [1, 2]
-    assert despensa.listar(banco) == []
+    assert despensa.listar(banco, USUARIO_TESTE) == []
     json_ocr = banco.execute("SELECT json_ocr FROM notas").fetchone()[0]
     assert json_ocr["itens"][0]["descricao"] == "LEITE INT 1L"
 
@@ -79,9 +93,9 @@ def test_confirmar_completa_campos_ocr_ausentes_e_remove_item_nao_selecionado(ba
 
     assert rascunho.itens[0].descricao is None
     assert rascunho.itens[0].quantidade is None
-    assert despensa.listar(banco) == []
+    assert despensa.listar(banco, USUARIO_TESTE) == []
 
-    resultado = ingestao.confirmar(
+    resultado = _confirmar(
         banco,
         rascunho.nota_id,
         ConfirmacaoDeNota(
@@ -103,9 +117,9 @@ def test_confirmar_completa_campos_ocr_ausentes_e_remove_item_nao_selecionado(ba
 def test_consultar_devolve_o_rascunho_e_nota_inexistente_da_404(banco):
     criado = _registrar(banco)
 
-    assert ingestao.consultar(banco, criado.nota_id) == criado
+    assert _consultar(banco, criado.nota_id) == criado
     with pytest.raises(ErroDeApi) as erro:
-        ingestao.consultar(banco, 999)
+        _consultar(banco, 999)
     assert erro.value.status_http == 404
 
 
@@ -194,7 +208,7 @@ def test_data_igual_com_itens_diferentes_nao_e_repetida(banco):
 
 def test_nota_descartada_pode_ser_enviada_de_novo(banco):
     primeira = _registrar(banco)
-    ingestao.descartar(banco, primeira.nota_id)
+    _descartar(banco, primeira.nota_id)
 
     segunda = _registrar(banco)
 
@@ -204,7 +218,7 @@ def test_nota_descartada_pode_ser_enviada_de_novo(banco):
 
 def test_nota_confirmada_continua_contando_como_repetida(banco):
     primeira = _registrar(banco)
-    ingestao.confirmar(banco, primeira.nota_id, _confirmacao(primeira))
+    _confirmar(banco, primeira.nota_id, _confirmacao(primeira))
 
     segunda = _registrar(banco)
 
@@ -226,7 +240,7 @@ def test_quantidade_que_o_banco_nao_guarda_rejeita_a_nota(banco, quantidade):
 def test_confirmar_sem_mudancas_grava_na_despensa_e_nenhuma_correcao(banco):
     rascunho = _registrar(banco)
 
-    resultado = ingestao.confirmar(banco, rascunho.nota_id, _confirmacao(rascunho))
+    resultado = _confirmar(banco, rascunho.nota_id, _confirmacao(rascunho))
 
     assert resultado.status == StatusDaNota.CONFIRMADA
     assert resultado.correcoes_registradas == 0
@@ -234,7 +248,7 @@ def test_confirmar_sem_mudancas_grava_na_despensa_e_nenhuma_correcao(banco):
         ("LEITE INT 1L", "nota"),
         ("ARROZ 5KG", "nota"),
     ]
-    assert len(despensa.listar(banco)) == 2
+    assert len(despensa.listar(banco, USUARIO_TESTE)) == 2
     assert _contar(banco, "correcoes") == 0
     vinculados = banco.execute(
         "SELECT count(*) FROM itens_despensa WHERE item_nota_id IS NOT NULL"
@@ -259,7 +273,7 @@ def test_confirmar_registra_cada_tipo_de_correcao(banco):
         ],
     )
 
-    resultado = ingestao.confirmar(banco, rascunho.nota_id, confirmacao)
+    resultado = _confirmar(banco, rascunho.nota_id, confirmacao)
 
     linhas = banco.execute(
         "SELECT campo, valor_ocr, valor_usuario, item_nota_id FROM correcoes ORDER BY id"
@@ -274,7 +288,7 @@ def test_confirmar_registra_cada_tipo_de_correcao(banco):
     assert por_campo["chave_acesso"] == (CHAVE, "1" * 44, None)
     nota = banco.execute("SELECT data, chave_acesso FROM notas").fetchone()
     assert nota == (date(2026, 11, 21), "1" * 44)
-    assert sorted(i.nome for i in despensa.listar(banco)) == [
+    assert sorted(i.nome for i in despensa.listar(banco, USUARIO_TESTE)) == [
         "LEITE INTEGRAL 1L",
         "PAO",
     ]
@@ -287,7 +301,7 @@ def test_item_adicionado_vira_item_da_nota_com_origem_usuario(banco):
         ItemConfirmado(descricao="PAO", quantidade=1, unidade="UN")
     )
 
-    ingestao.confirmar(banco, rascunho.nota_id, confirmacao)
+    _confirmar(banco, rascunho.nota_id, confirmacao)
 
     assert banco.execute(
         "SELECT ordem, origem FROM itens_nota WHERE descricao = 'PAO'"
@@ -296,23 +310,23 @@ def test_item_adicionado_vira_item_da_nota_com_origem_usuario(banco):
 
 def test_confirmar_duas_vezes_da_409_e_nao_duplica_a_despensa(banco):
     rascunho = _registrar(banco)
-    ingestao.confirmar(banco, rascunho.nota_id, _confirmacao(rascunho))
+    _confirmar(banco, rascunho.nota_id, _confirmacao(rascunho))
 
     with pytest.raises(ErroDeApi) as erro:
-        ingestao.confirmar(banco, rascunho.nota_id, _confirmacao(rascunho))
+        _confirmar(banco, rascunho.nota_id, _confirmacao(rascunho))
 
     assert erro.value.status_http == 409
-    assert len(despensa.listar(banco)) == 2
+    assert len(despensa.listar(banco, USUARIO_TESTE)) == 2
 
 
 def test_confirmar_nota_descartada_ou_inexistente(banco):
     rascunho = _registrar(banco)
-    ingestao.descartar(banco, rascunho.nota_id)
+    _descartar(banco, rascunho.nota_id)
 
     with pytest.raises(ErroDeApi) as descartada:
-        ingestao.confirmar(banco, rascunho.nota_id, _confirmacao(rascunho))
+        _confirmar(banco, rascunho.nota_id, _confirmacao(rascunho))
     with pytest.raises(ErroDeApi) as inexistente:
-        ingestao.confirmar(banco, 999, ConfirmacaoDeNota(itens=[]))
+        _confirmar(banco, 999, ConfirmacaoDeNota(itens=[]))
 
     assert descartada.value.status_http == 409
     assert inexistente.value.status_http == 404
@@ -327,9 +341,9 @@ def test_item_de_outra_nota_ou_repetido_e_recusado(banco):
 
     for confirmacao in (estranho, duplicado):
         with pytest.raises(ErroDeApi) as erro:
-            ingestao.confirmar(banco, uma.nota_id, confirmacao)
+            _confirmar(banco, uma.nota_id, confirmacao)
         assert erro.value.status_http == 422
-    assert despensa.listar(banco) == []
+    assert despensa.listar(banco, USUARIO_TESTE) == []
 
 
 def test_chave_corrigida_que_ja_pertence_a_outra_nota_da_409_sem_gravar_nada(banco):
@@ -337,21 +351,21 @@ def test_chave_corrigida_que_ja_pertence_a_outra_nota_da_409_sem_gravar_nada(ban
     rascunho = _registrar(banco, _nota(chave=None, data="2026-11-02"), imagem=b"b")
 
     with pytest.raises(ErroDeApi) as erro:
-        ingestao.confirmar(
+        _confirmar(
             banco, rascunho.nota_id, _confirmacao(rascunho, chave_acesso="1" * 44)
         )
 
     assert erro.value.status_http == 409
-    assert despensa.listar(banco) == []
+    assert despensa.listar(banco, USUARIO_TESTE) == []
     assert _contar(banco, "correcoes") == 0
-    assert ingestao.consultar(banco, rascunho.nota_id).status == StatusDaNota.RASCUNHO
+    assert _consultar(banco, rascunho.nota_id).status == StatusDaNota.RASCUNHO
 
 
 def test_descartar_so_vale_para_rascunho(banco):
     rascunho = _registrar(banco)
-    assert ingestao.descartar(banco, rascunho.nota_id).status == StatusDaNota.DESCARTADA
+    assert _descartar(banco, rascunho.nota_id).status == StatusDaNota.DESCARTADA
 
     for nota_id, status in ((rascunho.nota_id, 409), (999, 404)):
         with pytest.raises(ErroDeApi) as erro:
-            ingestao.descartar(banco, nota_id)
+            _descartar(banco, nota_id)
         assert erro.value.status_http == status

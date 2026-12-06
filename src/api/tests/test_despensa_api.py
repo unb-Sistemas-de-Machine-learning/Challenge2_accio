@@ -2,16 +2,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
-from app.database import obter_conexao
+from app.database import obter_conexao, obter_conexao_de_conta
 from app.migracoes import aplicar_migracoes
 
 
 @pytest.fixture
-def cliente(conexao, monkeypatch):
+def cliente(conexao, monkeypatch, token_usuario_legado):
     monkeypatch.delenv("MOCK", raising=False)
     aplicar_migracoes(conexao)
     main.app.dependency_overrides[obter_conexao] = lambda: conexao
-    yield TestClient(main.app)
+    main.app.dependency_overrides[obter_conexao_de_conta] = lambda: conexao
+    yield TestClient(main.app, headers=token_usuario_legado)
     main.app.dependency_overrides.clear()
 
 

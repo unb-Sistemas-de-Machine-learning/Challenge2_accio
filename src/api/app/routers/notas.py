@@ -13,6 +13,7 @@ from app.modelos import (
     RascunhoDeNota,
     StatusDaNota,
 )
+from app.seguranca import UsuarioAtual
 from app.servicos import ingestao
 from app.servicos.ocr import (
     ServicoDeOcr,
@@ -44,6 +45,7 @@ def enviar_nota(
     response: Response,
     conexao: Conexao,
     servico: Annotated[ServicoDeOcr | None, Depends(obter_servico_de_ocr)],
+    usuario_id: UsuarioAtual,
 ) -> RascunhoDeNota:
     """Lê a nota com o OCR e cria um rascunho. Nada entra na despensa ainda."""
     exigir_imagem(imagem.content_type)
@@ -51,17 +53,19 @@ def enviar_nota(
         return exemplo(RascunhoDeNota)
     conteudo = imagem.file.read()
     nota, _ = ler_nota(servico, conteudo)
-    rascunho = ingestao.registrar_leitura(conexao, conteudo, nota)
+    rascunho = ingestao.registrar_leitura(conexao, usuario_id, conteudo, nota)
     if rascunho.repetida:
         response.status_code = 200
     return rascunho
 
 
 @router.get("/{nota_id}", response_model=RascunhoDeNota, responses=RESPOSTAS_DE_ERRO)
-def consultar_nota(nota_id: int, conexao: Conexao) -> RascunhoDeNota:
+def consultar_nota(
+    nota_id: int, conexao: Conexao, usuario_id: UsuarioAtual
+) -> RascunhoDeNota:
     if modo_mock():
         return exemplo(RascunhoDeNota).model_copy(update={"nota_id": nota_id})
-    return ingestao.consultar(conexao, nota_id)
+    return ingestao.consultar(conexao, nota_id, usuario_id)
 
 
 @router.post(
@@ -70,7 +74,10 @@ def consultar_nota(nota_id: int, conexao: Conexao) -> RascunhoDeNota:
     responses=RESPOSTAS_DE_ERRO,
 )
 def confirmar_nota(
-    nota_id: int, confirmacao: ConfirmacaoDeNota, conexao: Conexao
+    nota_id: int,
+    confirmacao: ConfirmacaoDeNota,
+    conexao: Conexao,
+    usuario_id: UsuarioAtual,
 ) -> NotaConfirmada:
     """Grava os itens finais na despensa e registra o que o usuário corrigiu."""
     if modo_mock():
@@ -94,7 +101,7 @@ def confirmar_nota(
                 "correcoes_registradas": 0,
             }
         )
-    return ingestao.confirmar(conexao, nota_id, confirmacao)
+    return ingestao.confirmar(conexao, nota_id, usuario_id, confirmacao)
 
 
 @router.post(
@@ -102,7 +109,9 @@ def confirmar_nota(
     response_model=NotaDescartada,
     responses=RESPOSTAS_DE_ERRO,
 )
-def descartar_nota(nota_id: int, conexao: Conexao) -> NotaDescartada:
+def descartar_nota(
+    nota_id: int, conexao: Conexao, usuario_id: UsuarioAtual
+) -> NotaDescartada:
     if modo_mock():
         return NotaDescartada(nota_id=nota_id, status=StatusDaNota.DESCARTADA)
-    return ingestao.descartar(conexao, nota_id)
+    return ingestao.descartar(conexao, nota_id, usuario_id)

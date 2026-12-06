@@ -60,3 +60,12 @@ MLOps soma ao ciclo: **versionar dados e modelos** (dataset sintético v1, v2; p
 - Para estudar: geração de dados sintéticos e domain gap; data leakage entre treino e teste; determinismo e sementes (`random.Random`, `numpy.random.Generator`); `ProcessPoolExecutor`; formato `metadata.jsonl` do ImageFolder do Hugging Face; minimização de dados (LGPD).
 - Arquivos: `src/ocr/gerador/` (esquema, catalogo, conteudo, cupom, desenho, degradacao, lote), `src/ocr/tests/`, `src/ocr/requirements*.txt`, `.github/workflows/ci.yml`, `docs/ocr-esquema.md`, `docs/ocr-catalogo.md`, `docs/ocr-gerador.md`
 - PR: a abrir (`feature/ocr` → `develop`, `Closes #11`)
+
+### 2026-12-05 · Autenticação própria · Contas e dados isolados
+- Fase(s) DevOps: Plan, Code, Test
+- O que fizemos: adicionamos cadastro/login na API com hash Argon2id e JWT HS256 de uma hora; cada conta tem despensa, notas e perfil isolados. A migração 003 atribui os dados legados a uma conta inicial inativa, que é ativada por comando. O app salva o token no Expo SecureStore e protege as rotas privadas.
+- Por quê assim: o grupo escolheu não depender do Cognito, evitando serviço gerenciado e mantendo custo zero no MVP. A chave JWT fica em variável de ambiente; HTTPS é obrigatório antes de expor a API.
+- Como o mercado costuma fazer: aplicações usam provedores OIDC gerenciados ou um serviço próprio com armazenamento seguro de senhas, sessões curtas e isolamento validado no servidor. Neste MVP não há recuperação de senha, limitação de tentativas nem renovação do token.
+- Para estudar: Argon2id e armazenamento de senha; JWT Bearer e expiração; autorização por proprietário; migrações de dados legados; TLS/HTTPS.
+- Arquivos: `src/api/app/seguranca.py`, `src/api/app/routers/auth.py`, `src/api/app/servicos/contas.py`, `src/api/migrations/003_contas_e_dados_por_usuario.sql`, `src/app/src/auth/`, `docs/api-contrato.md`, `docs/api-esquema.md`
+- PR: nenhum; alterações locais em `feat/app`. API: 106 passaram e 2 falharam em testes preexistentes de validade; 14 testes focados passaram. App: lint e `npx tsc --noEmit` passaram.

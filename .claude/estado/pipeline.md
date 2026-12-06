@@ -1,16 +1,17 @@
 # Pipeline do projeto (plano vivo)
 
 Mantido pelo Claude. A verdade é o repositório: ao começar cada sessão, sincronize este arquivo com issues, PRs e CI.
-Última sincronização: 30/11/2026 (S1-01 e S1-02 fechadas; CI v0 feita; `develop` verde; S1-10 pronta na `feature/ocr`, PR ainda não aberto).
+Última sincronização local: 05/12/2026 (`feat/app`; autenticação própria implementada localmente; sem commit ou PR).
 
 Status usados: `[feito]` `[andamento]` `[pendente]` `[bloqueado]` `[corte?]` (candidato a corte, decisão do grupo).
 
 ## Agora
 
-- **S1-10 (#11) pronta na `feature/ocr`** (10 commits, 70 testes, CI do OCR). Falta: Ângelo abrir o PR → `develop` (`Closes #11`), marcar na issue a aprovação do esquema pelo grupo e colar `docs/ocr-*.md` no Docs.
-- Próxima etapa: **S1-11 (#12)**, gate do Donut + LoRA em 50 notas no Colab. Gerar o lote com `python -m gerador.lote` (3,6 s para 40 notas).
-- Pendências pequenas: exigir os checks da CI no ruleset (agora com "OCR (lint e testes)") e colar `docs/` no Docs.
-- S1-03 (#4), S1-04 (#5) e S1-05 (#6) estão atrasadas e sem dono ativo: colegas só dão suporte. Rodar `/replanejar`.
+- **Autenticação própria** implementada localmente em `feat/app`: migração 003, Argon2id/JWT de 1 h, isolamento por conta e sessão Expo SecureStore.
+- Verificação: 106 testes da API passaram e 2 falharam em testes preexistentes de validade; 14 testes focados em autenticação/inicialização passaram; lint e TypeScript do app passaram.
+- Ainda sem commit/PR. Antes do teste manual: configurar `JWT_SECRET_KEY` no `.env`, aplicar migrações e executar `python -m app.preparar_conta_inicial` para preservar os dados antigos.
+- Não expor a API por HTTP; HTTPS é obrigatório em acesso público. A decisão de autenticação também precisa ser copiada para o Docs do grupo.
+- Próximo: validar cadastro/login pelo app contra a API local; manter os dois testes de validade como pendência separada.
 
 ## Fluxo de branches (decisão do Ângelo, 29/11)
 `main` (validada) ← `develop` (integração) ← `chore/geral` (DevOps), `feature/ocr`, `feature/agentes`, `feature/airflow`, `feature/rag`, `feature/api`, `feature/app`. Colegas só dão suporte; o avanço é Ângelo + Claude, uma etapa de cada vez com o porquê.
@@ -136,7 +137,7 @@ A ideia é *shift-left*: a CI nasce no primeiro PR com código e cresce a cada e
 | D11 | Tamanho da EC2 | S3-11 | Pelo menos 4 GB de RAM (Donut + cross-encoder + Postgres); ligada só em teste e demo | aberto |
 | D12 | Proteção da `main` e `develop` | S1-02 | Feito em 29/11: ruleset `proteger-main` ativo (sem bypass; bloqueia delete e force push; exige PR). Falta exigir o check da CI quando ela existir | parcial |
 | D13 | TBCA: licença e forma de obter | S2-10 | Plano B TACO se a TBCA não permitir uso ou download | aberto |
-| D14 | Usuário único no MVP (sem login) | S1-04 | Sim, registrado como limitação | aberto |
+| D14 | Contas no MVP (autenticação própria) | S1-04 / S3-03 | Cadastro e login na API, Argon2id, JWT de 1 h e token no SecureStore; sem e-mail ou renovação nesta etapa | decidido e implementado localmente em 05/12/2026; teste manual e Docs do grupo pendentes |
 | D15 | `Closes #n` só fecha issue em PR para a branch padrão | S1-02 | `develop` é a branch padrão desde 29/11 | decidido e feito |
 | D16 | Nome da branch de integração | S1-02 | `develop` (criada local); `chore/geral` criada pelo Ângelo para trabalho que não muda regra de negócio (propus usá-la como branch da frente DevOps) | `develop` e `chore/geral` publicadas; falta confirmar `chore/geral` como branch da frente DevOps |
 | D17 | Nutrientes mostrados no perfil nutrição | S1-04 / S2-10 | Quatro: calorias, gordura, carboidrato e proteína, além do açúcar já previsto. Colunas `carboidrato_g` e `proteina_g` no esquema de receitas | decidido em 29/11 (Ângelo); falta ele citar os nutrientes na issue #22 (eu não edito issues) |
@@ -153,6 +154,7 @@ A ideia é *shift-left*: a CI nasce no primeiro PR com código e cresce a cada e
 Nunca cortar: modelo treinado e medido, multiagente funcionando, Airflow (DAGs 1 e 2 no mínimo), busca híbrida com re-rank medida, deploy demonstrável, Docs com métricas.
 
 ## Histórico
+- 05/12: autenticação própria em `feat/app`: migração 003 preserva dados existentes na conta inicial; API com Argon2id, JWT HS256 e isolamento; app com cadastro/login, SecureStore e rotas protegidas. Suíte API: 106 passaram, 2 falharam em testes preexistentes de validade; 14 testes focados passaram; lint e TypeScript do app passaram. Sem commit/PR; falta teste manual e registrar a decisão no Docs.
 - 30/11 (tarde): S1-10 pronta em `feature/ocr`: esquema, catálogo, gerador de conteúdo, composição em 3 layouts, desenho, degradação e comando de lote; job `OCR (lint e testes)` na CI; `docs/ocr-esquema.md`, `ocr-catalogo.md`, `ocr-gerador.md`. Pendentes do Ângelo: PR, aprovação do esquema na issue, colar docs no Docs.
 - 30/11: Ângelo confirmou 4 nutrientes + açúcar (D17); notas reais sem desconto, cancelamento ou unidades fora das 7 (esquema do OCR mantido nesse ponto). S1-10 etapa 1 (esquema) pronta em `feature/ocr`.
 - 29/11 (noite): S1-02 fechada pelo PR #42 (`chore/geral` → `develop`); CI v0 verde nas duas execuções. Diário atualizado.

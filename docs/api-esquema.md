@@ -6,13 +6,31 @@ O banco é um único PostgreSQL 16 com pgvector ([`banco-de-dados.md`](banco-de-
 
 ```mermaid
 erDiagram
+    usuarios ||--o| perfis_usuario : "configura"
+    usuarios ||--o{ notas : "envia"
+    usuarios ||--o{ itens_despensa : "possui"
     notas ||--o{ itens_nota : "tem"
     notas ||--o{ correcoes : "registra"
     itens_nota ||--o{ correcoes : "sofre"
     itens_nota ||--o{ itens_despensa : "origina"
 
+    usuarios {
+        uuid id PK
+        text email UK
+        text senha_hash
+        boolean ativo
+        timestamptz criado_em
+    }
+    perfis_usuario {
+        uuid usuario_id PK, FK
+        text perfil "pratico ou nutricao"
+        jsonb aversoes_alergias
+        jsonb preferencias
+        timestamptz atualizado_em
+    }
     notas {
         bigint id PK
+        uuid usuario_id FK
         text status "rascunho, confirmada ou descartada"
         date data
         text chave_acesso "44 dígitos, opcional"
@@ -42,6 +60,7 @@ erDiagram
     }
     itens_despensa {
         bigint id PK
+        uuid usuario_id FK
         text nome
         text nome_tbca "chave para cruzar com receitas"
         numeric quantidade
@@ -79,7 +98,7 @@ Uma nota não pode ser enviada duas vezes. O serviço usa três sinais, e o banc
 | `hash_imagem` igual | índice único | Só pega a mesma foto, não outra foto da mesma nota |
 | `data` e `impressao_itens` iguais | índice de apoio; o serviço decide | A impressão é o SHA-256 das linhas `DESCRIÇÃO EM MAIÚSCULAS|quantidade|unidade`, com espaços repetidos removidos e as linhas em ordem alfabética. Se algum item estiver incompleto, esse sinal não é usado para evitar falso positivo |
 
-Os índices únicos ignoram notas `descartadas`: quem descartou um rascunho pode enviar a foto de novo. O serviço testa os sinais nessa ordem e para no primeiro que acertar. Se achar uma repetida, não cria rascunho novo: devolve `repetida = true` e o id da nota existente (S2-07). Se duas fotos da mesma nota chegarem ao mesmo tempo, o índice único barra a segunda e o serviço a trata como repetida.
+Os índices únicos são escopados por `usuario_id` e ignoram notas `descartadas`: a mesma foto pode existir em contas diferentes, e quem descartou um rascunho pode enviar a foto de novo. O serviço testa os sinais nessa ordem e para no primeiro que acertar. Se achar uma repetida, não cria rascunho novo: devolve `repetida = true` e o id da nota existente (S2-07). Se duas fotos da mesma nota chegarem ao mesmo tempo na mesma conta, o índice único barra a segunda e o serviço a trata como repetida.
 
 ### Por que 4 dígitos
 
@@ -92,7 +111,9 @@ Uma segunda foto da mesma nota tem hash diferente, e a leitura costuma errar a c
 ## Decisões
 
 - **Sem preços, total, mercado nem CNPJ** (D18): o OCR não os devolve, então o banco não os guarda (minimização de dados, LGPD).
-- **Usuário único no MVP** (D14): não há tabela de usuários nem login. É uma limitação registrada: dois aparelhos veem a mesma despensa.
+- **Contas próprias** (D14): cada conta tem e-mail único, senha derivada com Argon2id e perfil separado. A API emite JWT HS256 com validade de uma hora; o app guarda o token no Expo SecureStore e o envia como `Authorization: Bearer`. Não há verificação/recuperação por e-mail nem renovação automática nesta etapa: após uma hora, a pessoa entra de novo.
+- **Isolamento no servidor**: despensa, notas, duplicatas e perfil são consultados ou alterados pelo `usuario_id` validado no JWT. IDs de outra conta respondem como inexistentes; o app não escolhe o proprietário enviando um ID no corpo.
+- **Dados anteriores à migração 003**: são atribuídos à conta inicial inativa. Uma única execução de `python -m app.preparar_conta_inicial` define o e-mail e a senha dessa conta, preservando a despensa e as notas; novas contas começam vazias.
 - **`nome_tbca` pode ser nulo** (D8): a ingestão preenche quando consegue casar o item com a TBCA; sem correspondência, o item entra só com o nome.
 - **Unidades fixas** (`UN`, `KG`, `G`, `L`, `ML`, `PCT`, `CX`), as mesmas do OCR, validadas no banco.
 - **Quantidade maior que zero**: item que acaba é removido, não fica com zero.
@@ -107,6 +128,18 @@ cd src/api
 DATABASE_URL=postgresql://... python -m app.migracoes
 ```
 
+A migração `003_contas_e_dados_por_usuario.sql` cria `usuarios` e `perfis_usuario`,
+atribui os registros existentes à conta inicial inativa e adiciona o proprietário
+às notas e à despensa. Configure `JWT_SECRET_KEY` com pelo menos 32 caracteres no
+ambiente da API. Depois da migração, execute uma vez:
+
+```bash
+python -m app.preparar_conta_inicial
+```
+
+O comando solicita e-mail e senha sem mostrar a senha no terminal. Em Compose,
+execute-o com um terminal interativo no serviço `api`.
+
 Banco novo, do zero: as extensões vêm do `01-extensoes.sql` do Compose, depois `python -m receitas.esquema` (em `src/rag`) e `python -m app.migracoes`. A ordem entre os dois não importa, porque não há chave estrangeira entre eles.
 
 ## Verificação
@@ -116,6 +149,7 @@ Os testes sobem o esquema num Postgres real (`TEST_DATABASE_URL`, também no CI)
 ## Limitações
 
 - A nota repetida pelo conjunto de itens pode dar falso positivo: duas compras iguais no mesmo dia (raro) seriam tratadas como a mesma.
+- O login próprio ainda não oferece confirmação ou recuperação de senha, limitação de tentativas nem refresh token. A validade do token é de uma hora; o usuário precisa autenticar novamente ao expirar.
 - Item com unidade ou quantidade que o OCR devolve fora das regras (unidade fora das sete, quantidade zero, ou que o banco não guarda, abaixo de 0,001 ou acima de 9.999.999) faz a nota inteira ser recusada com `nota_ilegivel` e nada é gravado. Na R6, 7 das 250 notas de validação não geraram nota válida (por qualquer motivo, não só por unidade ou quantidade).
 - Confirmar uma nota não junta o item com outro igual que já esteja na despensa: duas compras de leite viram duas linhas. `nome_tbca` e `alimento` ficam vazios até a normalização (D8) e o porteiro (S3-01).
 - Sem tabela de conversas: o estado do chat fica por conta dos agentes e será definido na S2-14.

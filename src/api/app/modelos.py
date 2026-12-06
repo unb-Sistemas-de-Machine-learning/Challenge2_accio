@@ -1,8 +1,9 @@
 from datetime import date, datetime
 from enum import StrEnum
 from typing import Annotated, Literal
+from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 Quantidade = Annotated[float, Field(gt=0, description="Maior que zero")]
 ChaveDeAcesso = Annotated[
@@ -23,6 +24,29 @@ class Unidade(StrEnum):
 class Perfil(StrEnum):
     PRATICO = "pratico"
     NUTRICAO = "nutricao"
+
+
+class CredenciaisDeConta(BaseModel):
+    email: EmailStr
+    senha: str = Field(min_length=8, max_length=128)
+
+
+class ContaPublica(BaseModel):
+    id: UUID
+    email: EmailStr
+
+
+class SessaoDeConta(BaseModel):
+    access_token: str
+    token_type: Literal["bearer"] = "bearer"
+    expires_in: int
+    usuario: ContaPublica
+
+
+class PerfilDoUsuario(BaseModel):
+    perfil: Perfil = Perfil.PRATICO
+    aversoes_alergias: list[str] = Field(default_factory=list)
+    preferencias: list[str] = Field(default_factory=list)
 
 
 class StatusDaNota(StrEnum):

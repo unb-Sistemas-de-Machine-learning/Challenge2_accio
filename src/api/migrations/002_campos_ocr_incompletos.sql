@@ -1,4 +1,4 @@
-ALTER TABLE itens_nota
+    ALTER TABLE itens_nota
     ALTER COLUMN descricao DROP NOT NULL,
     ALTER COLUMN quantidade DROP NOT NULL;
 

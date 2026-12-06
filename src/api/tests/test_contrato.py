@@ -21,7 +21,14 @@ MODELOS_COM_EXEMPLO = [
 
 
 @pytest.fixture
-def com_mock(monkeypatch):
+def cliente_autenticado(token_usuario_legado):
+    client.headers.update(token_usuario_legado)
+    yield
+    client.headers.pop("Authorization", None)
+
+
+@pytest.fixture
+def com_mock(monkeypatch, cliente_autenticado):
     monkeypatch.setenv("MOCK", "1")
 
 
@@ -94,7 +101,7 @@ def test_modo_mock_responde_cada_rota_do_contrato(
 
 
 def test_sem_mock_as_rotas_ainda_nao_implementadas_respondem_501_no_formato_de_erro(
-    monkeypatch,
+    monkeypatch, cliente_autenticado
 ):
     monkeypatch.delenv("MOCK", raising=False)
 

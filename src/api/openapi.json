@@ -146,6 +146,47 @@
         "title": "ConfirmacaoDeNota",
         "type": "object"
       },
+      "ContaPublica": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "email"
+        ],
+        "title": "ContaPublica",
+        "type": "object"
+      },
+      "CredenciaisDeConta": {
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "senha": {
+            "maxLength": 128,
+            "minLength": 8,
+            "title": "Senha",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "senha"
+        ],
+        "title": "CredenciaisDeConta",
+        "type": "object"
+      },
       "Erro": {
         "examples": [
           {
@@ -672,6 +713,30 @@
         "title": "Perfil",
         "type": "string"
       },
+      "PerfilDoUsuario": {
+        "properties": {
+          "aversoes_alergias": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Aversoes Alergias",
+            "type": "array"
+          },
+          "perfil": {
+            "$ref": "#/components/schemas/Perfil",
+            "default": "pratico"
+          },
+          "preferencias": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Preferencias",
+            "type": "array"
+          }
+        },
+        "title": "PerfilDoUsuario",
+        "type": "object"
+      },
       "RascunhoDeNota": {
         "examples": [
           {
@@ -1014,6 +1079,34 @@
         "title": "Saude",
         "type": "object"
       },
+      "SessaoDeConta": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "usuario": {
+            "$ref": "#/components/schemas/ContaPublica"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "usuario"
+        ],
+        "title": "SessaoDeConta",
+        "type": "object"
+      },
       "StatusDaNota": {
         "enum": [
           "rascunho",
@@ -1146,6 +1239,12 @@
         "title": "ValoresNutricionaisReceita",
         "type": "object"
       }
+    },
+    "securitySchemes": {
+      "HTTPBearer": {
+        "scheme": "bearer",
+        "type": "http"
+      }
     }
   },
   "info": {
@@ -1155,6 +1254,260 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/auth/cadastro": {
+      "post": {
+        "operationId": "cadastrar_conta_auth_cadastro_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredenciaisDeConta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDeConta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "description": "E-mail já cadastrado"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Cadastrar Conta",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "entrar_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CredenciaisDeConta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessaoDeConta"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Credenciais inválidas"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "summary": "Entrar",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
+    "/auth/me": {
+      "get": {
+        "operationId": "conta_atual_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContaPublica"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Conta Atual",
+        "tags": [
+          "autenticacao"
+        ]
+      }
+    },
     "/chat": {
       "post": {
         "description": "Uma mensagem do usuário ao supervisor. Resposta síncrona, sem streaming.",
@@ -1180,6 +1533,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1231,6 +1594,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Conversar",
         "tags": [
           "chat"
@@ -1255,6 +1623,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1306,6 +1684,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Listar Despensa",
         "tags": [
           "despensa"
@@ -1336,6 +1719,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1387,6 +1780,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Adicionar Item",
         "tags": [
           "despensa"
@@ -1411,6 +1809,16 @@
           "204": {
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1462,6 +1870,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Remover Item",
         "tags": [
           "despensa"
@@ -1501,6 +1914,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1552,6 +1975,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Atualizar Item",
         "tags": [
           "despensa"
@@ -1592,6 +2020,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1643,6 +2081,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Listar Vencimentos",
         "tags": [
           "despensa"
@@ -1705,6 +2148,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1756,6 +2209,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Enviar Nota",
         "tags": [
           "notas"
@@ -1787,6 +2245,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1838,6 +2306,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Consultar Nota",
         "tags": [
           "notas"
@@ -1880,6 +2353,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -1931,6 +2414,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Confirmar Nota",
         "tags": [
           "notas"
@@ -1962,6 +2450,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2013,6 +2511,11 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Descartar Nota",
         "tags": [
           "notas"
@@ -2044,6 +2547,16 @@
             },
             "description": "Successful Response"
           },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
           "404": {
             "content": {
               "application/json": {
@@ -2095,9 +2608,194 @@
             "description": "Serviço ainda não implementado"
           }
         },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
         "summary": "Ler Imagem",
         "tags": [
           "ocr"
+        ]
+      }
+    },
+    "/perfil": {
+      "get": {
+        "operationId": "consultar_perfil_perfil_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilDoUsuario"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Consultar Perfil",
+        "tags": [
+          "perfil"
+        ]
+      },
+      "put": {
+        "operationId": "atualizar_perfil_perfil_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerfilDoUsuario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PerfilDoUsuario"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Atualizar Perfil",
+        "tags": [
+          "perfil"
         ]
       }
     }
