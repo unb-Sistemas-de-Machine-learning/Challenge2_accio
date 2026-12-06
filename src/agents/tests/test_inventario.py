@@ -1,3 +1,4 @@
+from conftest import CONFIG_DO_USUARIO
 from falsos import ModeloFalso, chamada
 from langchain_core.messages import AIMessage, ToolMessage
 
@@ -12,7 +13,7 @@ def _ferramentas_usadas(resultado) -> list[str]:
 def test_o_prompt_declara_a_versao_e_tem_a_data_de_hoje():
     texto, versao = carregar_prompt("inventario")
 
-    assert versao == "inventario-v3"
+    assert versao == "inventario-v4"
     assert "{hoje}" in texto
 
 
@@ -26,7 +27,9 @@ def test_laco_do_agente_consulta_a_despensa_e_responde(abrir_conexao):
     )
     agente = criar_agente_de_inventario(modelo, abrir_conexao)
 
-    resultado = agente.invoke({"messages": [("user", "acabei de comprar arroz")]})
+    resultado = agente.invoke(
+        {"messages": [("user", "acabei de comprar arroz")]}, CONFIG_DO_USUARIO
+    )
 
     assert _ferramentas_usadas(resultado) == ["adicionar_item", "consultar_despensa"]
     assert resultado["messages"][-1].content == "Você tem 2 kg de arroz."
