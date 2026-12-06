@@ -1,30 +1,13 @@
 import { useState } from "react";
 import { File as ExpoFile } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
+import { requisitarApi } from "../../../api/cliente";
+import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { lerRascunhoDaNota } from "../types";
 import type { ItemConfirmacaoNota, RascunhoDaNota } from "../types";
 
-const API = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
-
 function mensagemDoErro(erro: unknown): string {
   return erro instanceof Error ? erro.message : String(erro);
-}
-
-async function detalheDaFalha(resposta: Response): Promise<string> {
-  const texto = await resposta.text();
-  if (!texto) return `Erro HTTP ${resposta.status}`;
-
-  try {
-    const dados: unknown = JSON.parse(texto);
-    if (typeof dados === "object" && dados !== null) {
-      const erro = dados as Record<string, unknown>;
-      if (typeof erro.detalhe === "string") return erro.detalhe;
-      if (typeof erro.detail === "string") return erro.detail;
-    }
-  } catch {
-    return texto;
-  }
-  return texto;
 }
 
 function anexarImagem(formulario: FormData, imagem: ImagePicker.ImagePickerAsset) {
@@ -46,12 +29,18 @@ function anexarImagem(formulario: FormData, imagem: ImagePicker.ImagePickerAsset
 }
 
 export function useEnvioNota() {
+  const { token, invalidarSessao } = useAutenticacao();
   const [resultado, setResultado] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [rascunho, setRascunho] = useState<RascunhoDaNota | null>(null);
   const [confirmando, setConfirmando] = useState(false);
   const [cancelando, setCancelando] = useState(false);
   const [erro, setErro] = useState("");
+
+  async function requisitar(caminho: string, init?: RequestInit) {
+    if (!token) throw new Error("Entre novamente para enviar uma nota.");
+    return requisitarApi(caminho, token, init, invalidarSessao);
+  }
 
   async function enviarImagem(imagem: ImagePicker.ImagePickerAsset) {
     const formulario = new FormData();
@@ -61,13 +50,10 @@ export function useEnvioNota() {
     setResultado("Enviando a foto da nota...");
 
     try {
-      const resposta = await fetch(`${API}/notas`, {
+      const resposta = await requisitar("/notas", {
         method: "POST",
         body: formulario,
       });
-      if (!resposta.ok) {
-        throw new Error(await detalheDaFalha(resposta));
-      }
 
       const dados: unknown = await resposta.json();
       const novoRascunho = lerRascunhoDaNota(dados);
@@ -100,17 +86,14 @@ export function useEnvioNota() {
     setErro("");
 
     try {
-      const resposta = await fetch(
-        `${API}/notas/${rascunho.nota_id}/confirmar`,
+      const resposta = await requisitar(
+        `/notas/${rascunho.nota_id}/confirmar`,
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ itens }),
         },
       );
-      if (!resposta.ok) {
-        throw new Error(await detalheDaFalha(resposta));
-      }
 
       const dados: unknown = await resposta.json();
       const confirmacao =
@@ -141,13 +124,9 @@ export function useEnvioNota() {
     setErro("");
 
     try {
-      const resposta = await fetch(
-        `${API}/notas/${rascunho.nota_id}/descartar`,
-        { method: "POST" },
-      );
-      if (!resposta.ok) {
-        throw new Error(await detalheDaFalha(resposta));
-      }
+      await requisitar(`/notas/${rascunho.nota_id}/descartar`, {
+        method: "POST",
+      });
       setRascunho(null);
       setResultado("Rascunho da nota cancelado.");
       return true;

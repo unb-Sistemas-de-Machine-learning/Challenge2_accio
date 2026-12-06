@@ -3,6 +3,7 @@ import { usePathname, useRouter } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAutenticacao } from "../auth/ContextoAutenticacao";
 import { colors } from "../theme/colors";
 
 const ROTAS = [
@@ -17,9 +18,27 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
   const insets = useSafeAreaInsets();
+  const { sair } = useAutenticacao();
   const [menuAberto, setMenuAberto] = useState(false);
+  const [erroSessao, setErroSessao] = useState("");
+  const [saindo, setSaindo] = useState(false);
   const tituloAtual =
     ROTAS.find((rota) => rota.caminho === pathname)?.titulo ?? "Gestor de Despensa";
+
+  async function encerrarSessao() {
+    setSaindo(true);
+    setErroSessao("");
+    try {
+      await sair();
+    } catch (falha) {
+      setErroSessao(
+        falha instanceof Error
+          ? falha.message
+          : "Não foi possível encerrar a sessão.",
+      );
+      setSaindo(false);
+    }
+  }
 
   function voltar() {
     if (router.canGoBack()) {
@@ -45,21 +64,25 @@ export default function Navbar() {
           borderBottomColor: colors.primaryPressed,
         }}
       >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-          onPress={voltar}
-          style={{
-            width: 82,
-            height: 44,
-            flexDirection: "row",
-            alignItems: "center",
-            gap: 6,
-          }}
-        >
-          <FontAwesome name="arrow-left" size={16} color={colors.text} />
-          <Text style={{ color: colors.text, fontWeight: "600" }}>Voltar</Text>
-        </Pressable>
+        {pathname === "/" ? (
+          <View style={{ width: 82 }} />
+        ) : (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Voltar"
+            onPress={voltar}
+            style={{
+              width: 82,
+              height: 44,
+              flexDirection: "row",
+              alignItems: "center",
+              gap: 6,
+            }}
+          >
+            <FontAwesome name="arrow-left" size={16} color={colors.text} />
+            <Text style={{ color: colors.text, fontWeight: "600" }}>Voltar</Text>
+          </Pressable>
+        )}
         <Text
           style={{
             flex: 1,
@@ -75,7 +98,10 @@ export default function Navbar() {
           accessibilityRole="button"
           accessibilityLabel="Abrir outras funções"
           accessibilityState={{ expanded: menuAberto }}
-          onPress={() => setMenuAberto(true)}
+          onPress={() => {
+            setErroSessao("");
+            setMenuAberto(true);
+          }}
           style={{
             width: 82,
             height: 44,
@@ -166,6 +192,38 @@ export default function Navbar() {
                 </View>
               );
             })}
+            <View
+              style={{
+                height: 1,
+                marginHorizontal: 12,
+                marginTop: 6,
+                backgroundColor: colors.border,
+              }}
+            />
+            {erroSessao ? (
+              <Text
+                accessibilityRole="alert"
+                style={{
+                  paddingHorizontal: 16,
+                  paddingTop: 10,
+                  color: colors.danger,
+                  fontSize: 12,
+                }}
+              >
+                {erroSessao}
+              </Text>
+            ) : null}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityState={{ disabled: saindo }}
+              disabled={saindo}
+              onPress={() => void encerrarSessao()}
+              style={{ paddingHorizontal: 16, paddingVertical: 12 }}
+            >
+              <Text style={{ color: colors.danger, fontWeight: "600" }}>
+                {saindo ? "Saindo..." : "Sair da conta"}
+              </Text>
+            </Pressable>
           </View>
         </View>
       </Modal>

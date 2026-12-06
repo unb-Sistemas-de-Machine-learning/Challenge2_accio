@@ -18,7 +18,7 @@ App mobile do gestor de despensa.
 As rotas em `src/app/` compõem a tela com os hooks e componentes da funcionalidade
 correspondente em `src/features/`. Hooks guardam estado, validações e chamadas de
 API; componentes apresentam os formulários, listas e ações. A separação atual
-inclui `despensa`, `notas`, `perfil` e `receitas`. A função compartilhada para
+inclui `autenticacao`, `despensa`, `notas`, `perfil` e `receitas`. A função compartilhada para
 separar listas por vírgula fica em `src/features/shared/listas.ts`.
 
 ## Identidade visual
@@ -36,7 +36,8 @@ O app apoia a decisão, **não** é aconselhamento nutricional nem garantia de s
 
 ## Como trabalhar sem a API pronta
 
-Use respostas simuladas (mocks) conforme o contrato OpenAPI definido em `src/api`.
+Use a API com `MOCK=1` conforme o contrato OpenAPI definido em `src/api`. Cadastro,
+login e perfil ainda precisam do PostgreSQL porque ficam associados à conta.
 
 ## Despensa
 
@@ -57,7 +58,8 @@ antes de concluir. **Concluir** envia a lista final para
 
 A tela Receitas coleta produtos preferidos, dificuldade, tempo máximo de preparo,
 quantidade de pratos, critérios nutricionais livres e outras orientações. Ao
-pedir uma receita, envia as informações para `POST /chat` com perfil de nutrição.
+pedir uma receita, envia as informações para `POST /chat` usando o modo,
+aversões/alergias e preferências salvos na conta.
 Com `MOCK=1`, abre um modal com uma receita de exemplo, ingredientes disponíveis
 e faltantes com quantidades, número de porções, tempo e descrição. Os botões do
 modal exibem o modo de preparo com medidas e valores nutricionais estimados por
@@ -65,9 +67,16 @@ porção. Sem o mock, o endpoint ainda retorna `501` até a integração com os 
 
 ## Perfil
 
-A tela Perfil coleta aversões/alergias e preferências alimentares, separadas por
-vírgula, e prepara um objeto JSON. O envio será conectado quando houver um
-endpoint de perfil.
+A tela Perfil salva modo prático/nutrição, aversões/alergias e preferências na
+API. O e-mail da conta aparece nessa tela, que também permite encerrar a sessão.
+
+## Contas
+
+As telas de login e cadastro usam `POST /auth/login` e `POST /auth/cadastro`.
+O token de acesso de uma hora é persistido com `expo-secure-store`, validado em
+`GET /auth/me` ao abrir o app e enviado no cabeçalho Bearer das chamadas privadas.
+O Expo Router protege as telas de despensa, notas, receitas e perfil; ao expirar
+a sessão, o app retorna para o login.
 
 ## Notas fiscais
 

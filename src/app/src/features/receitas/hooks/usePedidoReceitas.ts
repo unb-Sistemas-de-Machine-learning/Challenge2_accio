@@ -1,29 +1,17 @@
 import { useState } from "react";
-import { DIFICULDADES } from "../types";
+import {
+  lerPerfilSalvo,
+  requisitarApi,
+} from "../../../api/cliente";
+import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
+import { DIFICULDADES, lerRespostaDoChat } from "../types";
 import type { Dificuldade, PedidoDeReceitas, ReceitaDaResposta } from "../types";
-import { lerRespostaDoChat } from "../types";
 import { separarItens } from "../../shared/listas";
 
-const API = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
-
-async function detalheDaFalha(resposta: Response): Promise<string> {
-  const texto = await resposta.text();
-  if (!texto) return `Erro HTTP ${resposta.status}`;
-
-  try {
-    const dados: unknown = JSON.parse(texto);
-    if (typeof dados === "object" && dados !== null) {
-      const erro = dados as Record<string, unknown>;
-      if (typeof erro.detalhe === "string") return erro.detalhe;
-      if (typeof erro.detail === "string") return erro.detail;
-    }
-  } catch {
-    return texto;
-  }
-  return texto;
-}
-
-function criarMensagem(pedido: PedidoDeReceitas): string {
+function criarMensagem(
+  pedido: PedidoDeReceitas,
+  perfil: { aversoes_alergias: string[]; preferencias: string[] },
+): string {
   const dificuldade =
     DIFICULDADES.find((opcao) => opcao.valor === pedido.dificuldade)?.titulo ??
     pedido.dificuldade;
@@ -44,10 +32,19 @@ function criarMensagem(pedido: PedidoDeReceitas): string {
   if (pedido.orientacoes_adicionais) {
     partes.push(`Outras orientações: ${pedido.orientacoes_adicionais}.`);
   }
+  if (perfil.aversoes_alergias.length) {
+    partes.push(
+      `Alergias e alimentos a evitar: ${perfil.aversoes_alergias.join(", ")}.`,
+    );
+  }
+  if (perfil.preferencias.length) {
+    partes.push(`Preferências do usuário: ${perfil.preferencias.join(", ")}.`);
+  }
   return partes.join(" ");
 }
 
 export function usePedidoReceitas() {
+  const { token, invalidarSessao } = useAutenticacao();
   const [produtos, setProdutos] = useState("");
   const [dificuldade, setDificuldade] = useState<Dificuldade>("qualquer");
   const [tempoPreparo, setTempoPreparo] = useState("30");
@@ -85,19 +82,33 @@ export function usePedidoReceitas() {
     setBuscando(true);
 
     try {
-      const resposta = await fetch(`${API}/chat`, {
+      if (!token) throw new Error("Entre novamente para buscar receitas.");
+      const respostaPerfil = await requisitarApi(
+        "/perfil",
+        token,
+        undefined,
+        invalidarSessao,
+      );
+      const perfilSalvo = lerPerfilSalvo(await respostaPerfil.json());
+      if (!perfilSalvo) {
+        throw new Error("A API retornou preferências em formato inválido.");
+      }
+
+      const resposta = await requisitarApi(
+        "/chat",
+        token,
+        {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          mensagem: criarMensagem(pedido),
-          perfil: "nutricao",
+          mensagem: criarMensagem(pedido, perfilSalvo),
+          perfil: perfilSalvo.perfil,
           conversa_id: null,
           nota_id: null,
         }),
-      });
-      if (!resposta.ok) {
-        throw new Error(await detalheDaFalha(resposta));
-      }
+        },
+        invalidarSessao,
+      );
 
       let dados: unknown;
       try {

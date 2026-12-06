@@ -1,22 +1,14 @@
 import { useRef, useState } from "react";
+import { requisitarApi } from "../../../api/cliente";
+import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { DadosProduto, isProduto, Produto } from "../types";
-
-const API = process.env.EXPO_PUBLIC_API_URL ?? "http://localhost:8000";
-
-async function requisitar(path: string, init?: RequestInit): Promise<Response> {
-  const resposta = await fetch(`${API}${path}`, init);
-  if (!resposta.ok) {
-    const detalhe = await resposta.text();
-    throw new Error(detalhe || `Erro HTTP ${resposta.status}`);
-  }
-  return resposta;
-}
 
 function mensagemDoErro(erro: unknown, fallback: string): string {
   return erro instanceof Error ? erro.message : fallback;
 }
 
 export function useDespensa() {
+  const { token, invalidarSessao } = useAutenticacao();
   const listaCarregada = useRef(false);
   const [produtos, setProdutos] = useState<Produto[]>([]);
   const [carregando, setCarregando] = useState(false);
@@ -24,6 +16,11 @@ export function useDespensa() {
   const [excluindoId, setExcluindoId] = useState<number | null>(null);
   const [erro, setErro] = useState("");
   const [resultado, setResultado] = useState("");
+
+  async function requisitar(path: string, init?: RequestInit): Promise<Response> {
+    if (!token) throw new Error("Entre novamente para acessar sua despensa.");
+    return requisitarApi(path, token, init, invalidarSessao);
+  }
 
   async function carregar() {
     setCarregando(true);
