@@ -63,6 +63,6 @@ SELECT format('ALTER TABLE %I OWNER TO airflow_receitas', tablename)
 FROM pg_tables
 WHERE schemaname = 'public'
   AND tablename IN ('receitas', 'alimentos_nutricao', 'mapa_ingredientes',
-                    'classificacoes_llm') \gexec
+                    'classificacao_receitas') \gexec
 SQL
 echo "Banco do Airflow pronto."
