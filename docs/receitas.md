@@ -281,4 +281,78 @@ Os erros foram `pepper` (pimentão no lugar de pimenta-do-reino), `sun dried tom
 - O açúcar é sempre estimado pelo LLM, inclusive para alimentos da TACO.
 - 65 receitas somam 0 kcal (todos os itens sem quantidade ou sem correspondência) e 142 passam de 10.000 kcal (receitas de rendimento grande ou conversões erradas, como óleo para fritura contado inteiro). A checagem de faixa por porção entra na DAG 2 (S2-12).
 - A coluna `ner` do RecipeNLG às vezes traz pedaços do texto em vez do ingrediente (`boneless`, `medium`), que não têm nutrição confiável.
-- Sem porções, as colunas por porção continuam vazias e os filtros de calorias não filtram nada (até a S2-11).
+- As colunas por porção dependem das porções estimadas pelo LLM na S2-11; uma porção errada distorce as calorias por porção mesmo com o total certo.
+
+## Classificação: culinária, categoria, tempo e porções (S2-11)
+Cada receita ganha quatro campos que os filtros da busca e o perfil prático usam: culinária, categoria da refeição, tempo de preparo em minutos e número de porções. As porções não estavam na issue, mas entraram aqui porque o RecipeNLG não informa o rendimento, e sem elas não existe valor nutricional **por porção** (seção anterior).
+
+### Como funciona
+1. **LLM em lote** ([`classificacao.py`](../src/rag/receitas/classificacao.py)): lotes de 20 receitas, 8 chamadas em paralelo. Para cada receita o modelo recebe o título, os ingredientes e os primeiros 600 caracteres das instruções.
+2. **Valores fechados, em inglês** (é assim que a tool `buscar_receitas` dos agentes envia os filtros):
+   - culinária: `american`, `italian`, `mexican`, `asian`, `brazilian`, `french`, `mediterranean`, `indian`, `other`;
+   - categoria: `breakfast`, `lunch`, `snack`, `dinner`, `dessert`.
+
+   Resposta fora da lista é descartada, assim como tempo fora de 1 a 1.440 minutos e porções fora de 1 a 50.
+3. **Tempo de preparo** conta preparo e cozimento (inclusive forno e panela lenta), mas **não** as esperas: geladeira, freezer, marinada, descanso, demolho e fermentação. Para o perfil prático, uma receita que fica a noite na geladeira não é uma receita de 8 horas de trabalho.
+4. **Cache por receita** (`classificacao_receitas`, [`009_classificacao.sql`](../src/rag/sql/009_classificacao.sql)): a chave é o `hash` da receita (título e ingredientes). Rodar de novo só pergunta ao LLM as receitas novas ou alteradas, e recarregar a tabela `receitas` não paga o LLM de novo: os valores são copiados do cache.
+5. Depois de classificar, a nutrição é recalculada para preencher as colunas por porção.
+
+**Por que só LLM, sem regras (decisão do Yan, 02/12):** regras por palavra-chave no título não resolvem culinária nem tempo (o tempo está escrito no meio das instruções, em formatos variados), e o custo do LLM em lote é de centavos. Como na nutrição, é uma chamada em lote, não um agente.
+
+### Resultado (06/12)
+| Medida | Valor |
+|---|---|
+| Receitas classificadas | 6.405, sem falha de resposta |
+| Preenchidas | culinária 6.402, categoria 6.401, tempo 6.404, porções 6.405 |
+| Receitas com calorias por porção | 6.405 (antes, 0) |
+| Mediana | 30 min, 4 porções, 326 kcal por porção |
+| Tempo da execução completa | 108 s |
+
+| Culinária | Receitas | | Categoria | Receitas |
+|---|---|---|---|---|
+| american | 3.069 (48%) | | dinner | 3.372 (53%) |
+| asian | 701 | | snack | 1.003 |
+| mediterranean | 681 | | dessert | 936 |
+| italian | 611 | | lunch | 655 |
+| other | 600 | | breakfast | 435 |
+| mexican | 446 | | | |
+| french | 192 | | | |
+| indian | 93 | | | |
+| brazilian | 9 | | | |
+
+Para rodar fora do Airflow, dentro de `src/rag` (precisa de `LLM_API_KEY` e `DATABASE_URL`):
+```bash
+python -m receitas.classificacao        # classifica o que falta e recalcula a nutrição
+python -m receitas.classificacao 40     # só 40 receitas, para testar
+```
+
+### Acurácia conferida à mão
+Amostra de 30 receitas sorteada de forma determinística (`md5` do hash): [`amostra_classificacao.csv`](../src/rag/avaliacao/amostra_classificacao.csv). `python -m receitas.amostra_classificacao acuracia` calcula a taxa por critério.
+
+| Critério | Acertos | Acurácia | Intervalo de 95% (Wilson) |
+|---|---|---|---|
+| Culinária correta | 30 de 30 | 100% | 88,6% a 100% |
+| Categoria correta | 29 de 30 | 96,7% | 83,3% a 99,4% |
+| Tempo plausível | 30 de 30 | 100% | 88,6% a 100% |
+| Porções plausíveis | 29 de 30 | 96,7% | 83,3% a 99,4% |
+
+O erro foi `passover french toast`, classificada como sobremesa e com 12 porções. Culinária aceita casos discutíveis quando nenhuma opção da lista é claramente melhor (arroz integral como `asian`, palitos de abobrinha como `american`). Com 30 receitas o intervalo é largo: a acurácia real pode ficar perto de 83% a 89%.
+
+Na primeira rodada o tempo incluía as esperas: um sanduíche que passa a noite na geladeira saiu com 480 minutos. A regra mudou, tudo foi reclassificado, e 521 receitas perderam uma hora ou mais.
+
+### Estabilidade entre execuções
+Comparando a primeira e a segunda rodada (antes de fixar a temperatura), mesmo as colunas cuja regra não mudou variaram:
+
+| Coluna | Concordância entre as duas rodadas |
+|---|---|
+| Culinária | 90,1% |
+| Categoria | 93,6% |
+| Porções | 80,2% |
+
+Ou seja, cerca de 1 em cada 10 receitas tem culinária ambígua para o modelo. Para as próximas execuções a temperatura do LLM foi fixada em 0 ([`llm.py`](../src/rag/receitas/llm.py)), o que reduz essa variação, mas não a elimina na API do DeepSeek.
+
+### Riscos e limitações
+- **Culinária brasileira quase ausente:** 9 receitas. O acervo é de sites americanos (RecipeNLG); o filtro `brazilian` quase nunca devolve resultado. Uma fonte brasileira de receitas seria trabalho futuro.
+- Quase metade das receitas é `american`, que mistura comida caseira americana com receitas genéricas (arroz, legumes assados).
+- A categoria é a refeição mais provável, não a única: um prato servido no almoço ou no jantar recebe só uma delas, e o filtro `lunch` pode esconder receitas marcadas como `dinner`.
+- Porções são estimadas quando a receita não informa; é a coluna menos estável (80% de concordância) e afeta as calorias por porção. 183 receitas passam de 1.500 kcal por porção e 128 ficam abaixo de 20; a checagem de faixa entra na DAG `enriquecimento_receitas` (S2-12).
