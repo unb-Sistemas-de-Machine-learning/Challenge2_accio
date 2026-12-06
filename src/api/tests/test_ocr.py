@@ -30,9 +30,9 @@ class OcrFalso:
 
 
 @pytest.fixture
-def cliente(monkeypatch):
+def cliente(monkeypatch, token_usuario_legado):
     monkeypatch.delenv("MOCK", raising=False)
-    yield TestClient(app)
+    yield TestClient(app, headers=token_usuario_legado)
     app.dependency_overrides.clear()
 
 
@@ -111,10 +111,23 @@ def test_sem_revisao_definida_o_servico_nao_e_carregado(monkeypatch):
 
 def test_subida_em_modo_mock_nao_carrega_o_modelo(monkeypatch):
     monkeypatch.setenv("MOCK", "1")
+    monkeypatch.setenv(
+        "JWT_SECRET_KEY", "segredo-de-teste-com-tamanho-suficiente-123456"
+    )
     monkeypatch.setenv(servico_ocr.VARIAVEL_DA_REVISAO, "r3")
 
     with TestClient(app) as cliente:
         assert cliente.app.state.ocr is None
+
+
+def test_subida_sem_chave_jwt_falha_com_mensagem_clara(monkeypatch):
+    monkeypatch.delenv("JWT_SECRET_KEY", raising=False)
+
+    with (
+        pytest.raises(RuntimeError, match="JWT_SECRET_KEY deve ter ao menos"),
+        TestClient(app),
+    ):
+        pass
 
 
 def test_pasta_dos_pesos_tem_padrao_fora_do_codigo():

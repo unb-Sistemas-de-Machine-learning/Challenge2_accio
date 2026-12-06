@@ -2,7 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main
-from app.database import obter_conexao
+from app.database import obter_conexao, obter_conexao_de_conta
 from app.migracoes import aplicar_migracoes
 from app.servicos.ocr import ImagemIlegivel, ResultadoDoOcr, obter_servico_de_ocr
 
@@ -27,12 +27,13 @@ class OcrFalso:
 
 
 @pytest.fixture
-def cliente(conexao, monkeypatch):
+def cliente(conexao, monkeypatch, token_usuario_legado):
     monkeypatch.delenv("MOCK", raising=False)
     aplicar_migracoes(conexao)
     main.app.dependency_overrides[obter_conexao] = lambda: conexao
+    main.app.dependency_overrides[obter_conexao_de_conta] = lambda: conexao
     main.app.dependency_overrides[obter_servico_de_ocr] = lambda: OcrFalso()
-    yield TestClient(main.app)
+    yield TestClient(main.app, headers=token_usuario_legado)
     main.app.dependency_overrides.clear()
 
 
@@ -64,6 +65,40 @@ def test_fluxo_enviar_confirmar_e_ver_na_despensa(cliente):
     assert cliente.get(f"/notas/{rascunho['nota_id']}").json()["status"] == "confirmada"
 
 
+def test_item_ocr_incompleto_pode_ser_corrigido_antes_de_confirmar(cliente):
+    main.app.dependency_overrides[obter_servico_de_ocr] = lambda: OcrFalso(
+        nota={
+            "data": "2026-11-20",
+            "itens": [{"descricao": None, "quantidade": None, "unidade": "UN"}],
+            "chave_acesso": None,
+        }
+    )
+
+    enviada = cliente.post("/notas", files=JPEG)
+
+    assert enviada.status_code == 201
+    item = enviada.json()["itens"][0]
+    assert item["descricao"] is None
+    assert item["quantidade"] is None
+
+    confirmada = cliente.post(
+        f"/notas/{enviada.json()['nota_id']}/confirmar",
+        json={
+            "itens": [
+                {
+                    "item_id": item["id"],
+                    "descricao": "ARROZ",
+                    "quantidade": 1,
+                    "unidade": "UN",
+                }
+            ]
+        },
+    )
+
+    assert confirmada.status_code == 200
+    assert [produto["nome"] for produto in cliente.get("/despensa").json()] == ["ARROZ"]
+
+
 def test_nota_repetida_responde_200_com_o_id_da_existente(cliente):
     primeira = cliente.post("/notas", files=JPEG).json()
 
@@ -72,6 +107,41 @@ def test_nota_repetida_responde_200_com_o_id_da_existente(cliente):
     assert segunda.status_code == 200
     assert segunda.json()["repetida"] is True
     assert segunda.json()["nota_repetida_id"] == primeira["nota_id"]
+
+
+def test_mesma_nota_pode_ser_enviada_por_contas_diferentes(cliente):
+    sessao = cliente.post(
+        "/auth/cadastro",
+        json={"email": "outra@example.com", "senha": "senha-segura-123"},
+    ).json()
+
+    primeira = cliente.post("/notas", files=JPEG)
+    segunda = cliente.post(
+        "/notas",
+        files=JPEG,
+        headers={"Authorization": f"Bearer {sessao['access_token']}"},
+    )
+
+    assert primeira.status_code == 201
+    assert segunda.status_code == 201
+    assert primeira.json()["repetida"] is False
+    assert segunda.json()["repetida"] is False
+
+
+def test_nota_de_outra_conta_nao_pode_ser_consultada(cliente):
+    nota = cliente.post("/notas", files=JPEG).json()
+    sessao = cliente.post(
+        "/auth/cadastro",
+        json={"email": "outra@example.com", "senha": "senha-segura-123"},
+    ).json()
+
+    resposta = cliente.get(
+        f"/notas/{nota['nota_id']}",
+        headers={"Authorization": f"Bearer {sessao['access_token']}"},
+    )
+
+    assert resposta.status_code == 404
+    assert resposta.json()["codigo"] == "nota_nao_encontrada"
 
 
 def test_descartar_e_depois_confirmar_da_409(cliente):

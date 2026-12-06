@@ -18,6 +18,7 @@ from agentes.llm import criar_modelo
 from agentes.rastreio import criar_cliente_langfuse, criar_rastreador
 from agentes.receitas import criar_agente_de_receitas
 from agentes.supervisor import conversar, criar_supervisor
+from agentes.usuario import CONTA_INICIAL
 
 CONVERSAS = Path(__file__).resolve().parents[1] / "avaliacao" / "conversas.json"
 TAMANHO_DA_PREVIA = 140
@@ -50,9 +51,9 @@ def preparar_esquema(url: str, esquema: str, com_exemplo: bool) -> str:
             for item in itens:
                 conexao.execute(
                     "INSERT INTO itens_despensa "
-                    "(nome, quantidade, unidade, validade, origem) "
-                    "VALUES (%(nome)s, %(quantidade)s, %(unidade)s, %(validade)s, 'manual')",
-                    item,
+                    "(nome, quantidade, unidade, origem, usuario_id) "
+                    "VALUES (%(nome)s, %(quantidade)s, %(unidade)s, 'manual', %(usuario)s)",
+                    {**item, "usuario": CONTA_INICIAL},
                 )
     separador = "&" if "?" in url else "?"
     return f"{url}{separador}options=-c%20search_path%3D{esquema}%2Cpublic"
@@ -72,6 +73,11 @@ def argumentos():
     parser.add_argument("--conversa-id", default=None)
     parser.add_argument("--sem-rastreio", action="store_true")
     parser.add_argument("--silencioso", action="store_true", help="não mostra as tools")
+    parser.add_argument(
+        "--usuario-id",
+        default=str(CONTA_INICIAL),
+        help="dono da despensa (padrão: a conta inicial criada pela migração 003)",
+    )
     return parser.parse_args()
 
 
@@ -119,6 +125,7 @@ def main() -> None:
                 rastreador=rastreador,
                 ambiente=args.ambiente,
                 callbacks=(acompanhante,) if acompanhante else (),
+                usuario_id=args.usuario_id,
             )
             print(f"\nagente> {saida['resposta']}")
             detalhe = f"rota: {saida['rota'] or 'resposta direta'}"

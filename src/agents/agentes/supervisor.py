@@ -1,5 +1,6 @@
 import logging
 from typing import Literal
+from uuid import UUID
 
 from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
@@ -97,15 +98,17 @@ def conversar(
     ambiente: Ambiente = "teste",
     tags: tuple[str, ...] = (),
     callbacks: tuple = (),
+    usuario_id: UUID | str | None = None,
 ) -> dict:
     """Um turno da conversa: devolve a resposta, a rota seguida e o estado.
 
     Com `rastreador` (CallbackHandler do LangFuse), o turno vira um traço na
-    sessão `conversa_id`, com a tag do `ambiente` ("teste" ou "demo")."""
+    sessão `conversa_id`, com a tag do `ambiente` ("teste" ou "demo").
+    `usuario_id` chega às tools pela configuração, fora do alcance do modelo."""
     if com_imagem:
         texto = f"{MARCA_DE_IMAGEM}\n{texto}"
     config = {
-        "configurable": {"thread_id": conversa_id},
+        "configurable": {"thread_id": conversa_id, "usuario_id": usuario_id},
         "recursion_limit": LIMITE_DE_PASSOS,
         "run_name": "turno",
         "callbacks": [*([rastreador] if rastreador else []), *callbacks],

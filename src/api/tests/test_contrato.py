@@ -21,7 +21,14 @@ MODELOS_COM_EXEMPLO = [
 
 
 @pytest.fixture
-def com_mock(monkeypatch):
+def cliente_autenticado(token_usuario_legado):
+    client.headers.update(token_usuario_legado)
+    yield
+    client.headers.pop("Authorization", None)
+
+
+@pytest.fixture
+def com_mock(monkeypatch, cliente_autenticado):
     monkeypatch.setenv("MOCK", "1")
 
 
@@ -94,7 +101,7 @@ def test_modo_mock_responde_cada_rota_do_contrato(
 
 
 def test_sem_mock_as_rotas_ainda_nao_implementadas_respondem_501_no_formato_de_erro(
-    monkeypatch,
+    monkeypatch, cliente_autenticado
 ):
     monkeypatch.delenv("MOCK", raising=False)
 
@@ -106,6 +113,66 @@ def test_sem_mock_as_rotas_ainda_nao_implementadas_respondem_501_no_formato_de_e
 
 def test_mock_devolve_o_id_pedido_na_url(com_mock):
     assert client.get("/notas/99").json()["nota_id"] == 99
+
+
+def test_confirmacao_no_mock_retorna_todos_os_itens_enviados(com_mock):
+    itens = [
+        {"item_id": 31, "descricao": "LEITE", "quantidade": 2, "unidade": "UN"},
+        {"item_id": 32, "descricao": "ARROZ", "quantidade": 1, "unidade": "KG"},
+        {
+            "item_id": 33,
+            "descricao": "PEITO DE FRANGO",
+            "quantidade": 1,
+            "unidade": "KG",
+        },
+    ]
+
+    resposta = client.post("/notas/12/confirmar", json={"itens": itens})
+
+    assert resposta.status_code == 200
+    produtos = resposta.json()["itens_na_despensa"]
+    assert [produto["nome"] for produto in produtos] == [
+        "LEITE",
+        "ARROZ",
+        "PEITO DE FRANGO",
+    ]
+
+
+def test_mock_do_chat_devolve_detalhes_da_receita_e_nutricao(com_mock):
+    resposta = client.post(
+        "/chat",
+        json={"mensagem": "Quero uma receita rápida", "perfil": "nutricao"},
+    )
+
+    assert resposta.status_code == 200
+    receita = resposta.json()["receitas_citadas"][0]
+    assert receita["titulo"] == "Arroz frito com ovo"
+    assert receita["ingredientes_que_tenho"][0] == {
+        "nome": "arroz cozido",
+        "quantidade": "2 xícaras (300 g)",
+    }
+    assert receita["ingredientes_que_faltam"][0] == {
+        "nome": "shoyu",
+        "quantidade": "1 colher de sopa",
+    }
+    assert receita["porcoes"] == 2
+    assert receita["tempo_preparo_min"] == 20
+    assert "2 ovos" in receita["modo_preparo"][1]
+    assert receita["valores_nutricionais"]["calorias_kcal"] == 420
+    assert receita["valores_nutricionais"]["estimada"] is True
+
+
+def test_editar_nome_tbca_da_despensa_no_mock(com_mock):
+    atualizada = client.patch(
+        "/despensa/itens/7",
+        json={"nome_tbca": "Leite, de vaca, desnatado"},
+    )
+    assert atualizada.status_code == 200
+    assert atualizada.json()["nome_tbca"] == "Leite, de vaca, desnatado"
+
+    limpa = client.patch("/despensa/itens/7", json={"nome_tbca": None})
+    assert limpa.status_code == 200
+    assert limpa.json()["nome_tbca"] is None
 
 
 def test_enviar_arquivo_que_nao_e_imagem_responde_415(com_mock):

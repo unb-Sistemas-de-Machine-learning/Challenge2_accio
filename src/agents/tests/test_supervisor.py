@@ -1,4 +1,5 @@
 import pytest
+from conftest import USUARIO
 from falsos import AgenteFalso, ModeloFalso, chamada
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
@@ -23,7 +24,7 @@ def montar(*decisoes):
 def test_o_prompt_declara_a_versao():
     texto, versao = carregar_prompt("supervisor")
 
-    assert versao == "supervisor-v2"
+    assert versao == "supervisor-v3"
     assert "etapas" in texto
 
 
@@ -104,7 +105,7 @@ def test_so_a_resposta_final_do_especialista_entra_no_historico(abrir_conexao):
     modelo = ModeloFalso(decisoes=[Decisao(etapas=["inventario"])])
     grafo = criar_supervisor(modelo, inventario, AgenteFalso("-"))
 
-    saida = conversar(grafo, "o que tenho?", "c1")
+    saida = conversar(grafo, "o que tenho?", "c1", usuario_id=USUARIO)
 
     mensagens = saida["estado"]["messages"]
     assert not any(isinstance(m, ToolMessage) for m in mensagens)
@@ -165,7 +166,7 @@ def test_o_turno_chega_ao_rastreador_com_sessao_tag_e_versoes_dos_prompts():
     assert primeiro["nome"] == "turno"
     assert primeiro["langfuse_session_id"] == "c9"
     assert primeiro["langfuse_tags"] == ["demo", "s2-15"]
-    assert primeiro["versoes_dos_prompts"]["supervisor"] == "supervisor-v2"
+    assert primeiro["versoes_dos_prompts"]["supervisor"] == "supervisor-v3"
     assert segundo["langfuse_tags"] == ["teste"]
 
 
@@ -173,3 +174,25 @@ def test_sem_rastreador_o_turno_roda_normalmente():
     grafo, *_ = montar(Decisao(etapas=["receitas"]))
 
     assert conversar(grafo, "oi", "c1")["resposta"] == "Sugiro um omelete."
+
+
+def test_o_usuario_da_conversa_chega_as_tools_do_especialista(abrir_conexao, conexao):
+    conexao.execute(
+        "INSERT INTO itens_despensa (nome, quantidade, unidade, origem, usuario_id) "
+        "VALUES ('arroz', 2, 'KG', 'manual', %s)",
+        (USUARIO,),
+    )
+    especialista = ModeloFalso(
+        respostas=[chamada("consultar_despensa"), AIMessage(content="Tem arroz.")]
+    )
+    grafo = criar_supervisor(
+        ModeloFalso(decisoes=[Decisao(etapas=["inventario"])]),
+        criar_agente_de_inventario(especialista, abrir_conexao),
+        AgenteFalso("não usado"),
+    )
+
+    saida = conversar(grafo, "o que tenho?", "c1", usuario_id=USUARIO)
+
+    consulta = next(m for m in especialista.recebido[1] if isinstance(m, ToolMessage))
+    assert saida["erro"] is None
+    assert "arroz" in consulta.content

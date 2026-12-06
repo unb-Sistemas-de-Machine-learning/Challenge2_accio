@@ -12,6 +12,7 @@ from treino.formato import (
     nota_para_tokens,
     tokens_especiais,
     validar_saida,
+    validar_saida_incompleta,
 )
 
 CHAVE = "5325" * 11
@@ -80,6 +81,34 @@ TEXTOS_QUEBRADOS = [
 @pytest.mark.parametrize("texto", TEXTOS_QUEBRADOS)
 def test_saida_quebrada_nao_vira_nota(texto):
     assert validar_saida(texto) is None
+
+
+@pytest.mark.parametrize(
+    ("campos", "descricao", "quantidade"),
+    [
+        (
+            "<s_quantidade>2</s_quantidade><s_unidade>UN</s_unidade>",
+            None,
+            2,
+        ),
+        (
+            "<s_descricao>LEITE</s_descricao><s_unidade>UN</s_unidade>",
+            "LEITE",
+            None,
+        ),
+    ],
+)
+def test_saida_com_nome_ou_quantidade_ausente_pode_ser_completada(
+    campos, descricao, quantidade
+):
+    texto = f"<s_data>2026-01-21</s_data><s_itens>{campos}</s_itens>"
+
+    assert validar_saida(texto) is None
+    nota = validar_saida_incompleta(texto)
+
+    assert nota is not None
+    assert nota.itens[0].descricao == descricao
+    assert nota.itens[0].quantidade == quantidade
 
 
 @pytest.mark.parametrize(

@@ -10,7 +10,6 @@ TOOLS = {
     "adicionar_item",
     "atualizar_item",
     "remover_item",
-    "listar_vencimentos",
     "ler_nota",
     "verificar_nota_repetida",
     "propor_itens",

@@ -1,4 +1,6 @@
 import json
+from shutil import copyfile
+from uuid import UUID
 
 import psycopg
 import pytest
@@ -8,15 +10,17 @@ from app.migracoes import PASTA_DE_MIGRACOES, TABELA_DE_CONTROLE, aplicar_migrac
 HASH_A = "a" * 64
 HASH_B = "b" * 64
 CHAVE = "3" * 44
+USUARIO_LEGADO = UUID("00000000-0000-0000-0000-000000000001")
 
 
 def _inserir_nota(conexao, hash_imagem=HASH_A, chave=None, status="rascunho"):
     return conexao.execute(
         """
-        INSERT INTO notas (hash_imagem, chave_acesso, impressao_itens, json_ocr, status)
-        VALUES (%s, %s, 'x', %s, %s) RETURNING id
+        INSERT INTO notas
+            (usuario_id, hash_imagem, chave_acesso, impressao_itens, json_ocr, status)
+        VALUES (%s, %s, %s, 'x', %s, %s) RETURNING id
         """,
-        (hash_imagem, chave, json.dumps({"itens": []}), status),
+        (USUARIO_LEGADO, hash_imagem, chave, json.dumps({"itens": []}), status),
     ).fetchone()[0]
 
 
@@ -43,6 +47,41 @@ def test_rodar_de_novo_nao_reaplica(conexao):
     aplicar_migracoes(conexao)
 
     assert aplicar_migracoes(conexao) == []
+
+
+def test_migracao_de_contas_preserva_despensa_e_notas_existentes(conexao, tmp_path):
+    migracoes_anteriores = sorted(PASTA_DE_MIGRACOES.glob("*.sql"))[:2]
+    for arquivo in migracoes_anteriores:
+        copyfile(arquivo, tmp_path / arquivo.name)
+    aplicar_migracoes(conexao, tmp_path)
+
+    nota_id = conexao.execute(
+        """
+        INSERT INTO notas (hash_imagem, impressao_itens, json_ocr)
+        VALUES (%s, 'leite', %s) RETURNING id
+        """,
+        (HASH_A, json.dumps({"itens": []})),
+    ).fetchone()[0]
+    conexao.execute(
+        """
+        INSERT INTO itens_despensa (nome, quantidade, unidade, origem)
+        VALUES ('leite', 1, 'UN', 'manual')
+        """
+    )
+
+    assert aplicar_migracoes(conexao) == ["003_contas_e_dados_por_usuario.sql"]
+    assert (
+        conexao.execute(
+            "SELECT usuario_id FROM notas WHERE id = %s", (nota_id,)
+        ).fetchone()[0]
+        == USUARIO_LEGADO
+    )
+    assert (
+        conexao.execute(
+            "SELECT usuario_id FROM itens_despensa WHERE nome = 'leite'"
+        ).fetchone()[0]
+        == USUARIO_LEGADO
+    )
 
 
 def test_nota_repetida_pelo_hash_da_imagem_e_recusada(conexao):
@@ -82,8 +121,10 @@ def test_status_e_unidade_invalidos_sao_recusados(conexao):
         _inserir_nota(conexao, status="pendente")
     with pytest.raises(psycopg.errors.CheckViolation):
         conexao.execute(
-            "INSERT INTO itens_despensa (nome, quantidade, unidade, origem) "
-            "VALUES ('arroz', 1, 'SACO', 'manual')"
+            "INSERT INTO itens_despensa "
+            "(usuario_id, nome, quantidade, unidade, origem) "
+            "VALUES (%s, 'arroz', 1, 'SACO', 'manual')",
+            (USUARIO_LEGADO,),
         )
 
 
@@ -92,9 +133,29 @@ def test_item_da_despensa_exige_quantidade_positiva(conexao):
 
     with pytest.raises(psycopg.errors.CheckViolation):
         conexao.execute(
-            "INSERT INTO itens_despensa (nome, quantidade, unidade, origem) "
-            "VALUES ('arroz', 0, 'KG', 'manual')"
+            "INSERT INTO itens_despensa "
+            "(usuario_id, nome, quantidade, unidade, origem) "
+            "VALUES (%s, 'arroz', 0, 'KG', 'manual')",
+            (USUARIO_LEGADO,),
         )
+
+
+def test_item_de_nota_aceita_nome_e_quantidade_ausentes_no_rascunho(conexao):
+    aplicar_migracoes(conexao)
+    nota_id = _inserir_nota(conexao)
+
+    conexao.execute(
+        """
+        INSERT INTO itens_nota (nota_id, ordem, descricao, quantidade, unidade)
+        VALUES (%s, 1, NULL, NULL, 'UN')
+        """,
+        (nota_id,),
+    )
+
+    assert conexao.execute(
+        "SELECT descricao, quantidade FROM itens_nota WHERE nota_id = %s",
+        (nota_id,),
+    ).fetchone() == (None, None)
 
 
 def test_apagar_a_nota_apaga_itens_e_correcoes_mas_mantem_a_despensa(conexao):
@@ -111,9 +172,12 @@ def test_apagar_a_nota_apaga_itens_e_correcoes_mas_mantem_a_despensa(conexao):
         (nota, item),
     )
     conexao.execute(
-        "INSERT INTO itens_despensa (nome, quantidade, unidade, origem, item_nota_id) "
-        "VALUES ('leite integral', 2, 'UN', 'nota', %s)",
-        (item,),
+        """
+        INSERT INTO itens_despensa
+            (usuario_id, nome, quantidade, unidade, origem, item_nota_id)
+        VALUES (%s, 'leite integral', 2, 'UN', 'nota', %s)
+        """,
+        (USUARIO_LEGADO, item),
     )
 
     conexao.execute("DELETE FROM notas WHERE id = %s", (nota,))

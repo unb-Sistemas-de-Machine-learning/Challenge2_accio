@@ -1,5 +1,6 @@
 import hashlib
 from decimal import Decimal
+from uuid import UUID
 
 import psycopg
 from psycopg.errors import UniqueViolation
@@ -30,10 +31,12 @@ def calcular_hash(conteudo: bytes) -> str:
 
 
 def calcular_impressao(nota: NotaLida) -> str:
-    linhas = sorted(
-        f"{' '.join(item.descricao.upper().split())}|{item.quantidade:g}|{item.unidade}"
-        for item in nota.itens
-    )
+    linhas = []
+    for item in nota.itens:
+        descricao = " ".join((item.descricao or "").upper().split())
+        quantidade = "" if item.quantidade is None else f"{item.quantidade:g}"
+        linhas.append(f"{descricao}|{quantidade}|{item.unidade}")
+    linhas.sort()
     return hashlib.sha256("\n".join(linhas).encode("utf-8")).hexdigest()
 
 
@@ -43,19 +46,24 @@ def _nota_nao_encontrada(nota_id: int) -> ErroDeApi:
 
 def _exigir_itens_gravaveis(nota: NotaLida) -> None:
     for item in nota.itens:
-        quantidade = Decimal(str(item.quantidade))
-        if not QUANTIDADE_MINIMA <= quantidade <= QUANTIDADE_MAXIMA:
+        quantidade = (
+            Decimal(str(item.quantidade)) if item.quantidade is not None else None
+        )
+        if quantidade is not None and not (
+            QUANTIDADE_MINIMA <= quantidade <= QUANTIDADE_MAXIMA
+        ):
             raise ErroDeApi(
                 422,
                 "nota_ilegivel",
                 f"Quantidade fora do possível em '{item.descricao}': {item.quantidade}.",
             )
-        if not item.descricao.strip():
+        if item.descricao is not None and not item.descricao.strip():
             raise ErroDeApi(422, "nota_ilegivel", "Há item sem descrição.")
 
 
 def _buscar_repetida(
     conexao: psycopg.Connection,
+    usuario_id: UUID,
     chave: str | None,
     hash_imagem: str,
     data,
@@ -67,20 +75,24 @@ def _buscar_repetida(
             (
                 """
                 SELECT id FROM notas
-                WHERE status <> 'descartada' AND chave_acesso IS NOT NULL
+                WHERE usuario_id = %s AND status <> 'descartada'
+                  AND chave_acesso IS NOT NULL
                   AND (
                       SELECT count(*) FROM generate_series(1, %s) AS posicao
                       WHERE substr(chave_acesso, posicao, 1) <> substr(%s, posicao, 1)
                   ) <= %s
                 ORDER BY id LIMIT 1
                 """,
-                (TAMANHO_DA_CHAVE, chave, TOLERANCIA_DA_CHAVE),
+                (usuario_id, TAMANHO_DA_CHAVE, chave, TOLERANCIA_DA_CHAVE),
             )
         )
     consultas.append(
         (
-            "SELECT id FROM notas WHERE hash_imagem = %s AND status <> 'descartada'",
-            (hash_imagem,),
+            """
+            SELECT id FROM notas
+            WHERE usuario_id = %s AND hash_imagem = %s AND status <> 'descartada'
+            """,
+            (usuario_id, hash_imagem),
         )
     )
     if data:
@@ -88,10 +100,11 @@ def _buscar_repetida(
             (
                 """
                 SELECT id FROM notas
-                WHERE data = %s AND impressao_itens = %s AND status <> 'descartada'
+                WHERE usuario_id = %s AND data = %s AND impressao_itens = %s
+                  AND status <> 'descartada'
                 ORDER BY id LIMIT 1
                 """,
-                (data, impressao),
+                (usuario_id, data, impressao),
             )
         )
     for sql, parametros in consultas:
@@ -101,32 +114,49 @@ def _buscar_repetida(
     return None
 
 
-def _marcar_repetida(conexao: psycopg.Connection, existente_id: int) -> RascunhoDeNota:
-    existente = consultar(conexao, existente_id)
+def _marcar_repetida(
+    conexao: psycopg.Connection, usuario_id: UUID, existente_id: int
+) -> RascunhoDeNota:
+    existente = consultar(conexao, existente_id, usuario_id)
     return existente.model_copy(
         update={"repetida": True, "nota_repetida_id": existente_id}
     )
 
 
 def registrar_leitura(
-    conexao: psycopg.Connection, conteudo: bytes, nota: NotaLida
+    conexao: psycopg.Connection,
+    usuario_id: UUID,
+    conteudo: bytes,
+    nota: NotaLida,
 ) -> RascunhoDeNota:
     _exigir_itens_gravaveis(nota)
     hash_imagem = calcular_hash(conteudo)
     impressao = calcular_impressao(nota)
     chave = nota.chave_acesso
+    leitura_completa = all(
+        item.descricao and item.quantidade is not None for item in nota.itens
+    )
 
-    existente = _buscar_repetida(conexao, chave, hash_imagem, nota.data, impressao)
+    existente = _buscar_repetida(
+        conexao,
+        usuario_id,
+        chave,
+        hash_imagem,
+        nota.data if leitura_completa else None,
+        impressao,
+    )
     if existente:
-        return _marcar_repetida(conexao, existente)
+        return _marcar_repetida(conexao, usuario_id, existente)
     try:
         with conexao.transaction():
             nota_id = conexao.execute(
                 """
-                INSERT INTO notas (data, chave_acesso, hash_imagem, impressao_itens, json_ocr)
-                VALUES (%s, %s, %s, %s, %s) RETURNING id
+                INSERT INTO notas
+                    (usuario_id, data, chave_acesso, hash_imagem, impressao_itens, json_ocr)
+                VALUES (%s, %s, %s, %s, %s, %s) RETURNING id
                 """,
                 (
+                    usuario_id,
                     nota.data,
                     chave,
                     hash_imagem,
@@ -144,7 +174,7 @@ def registrar_leitura(
                         (
                             nota_id,
                             ordem,
-                            item.descricao.strip(),
+                            item.descricao.strip() if item.descricao else None,
                             item.quantidade,
                             item.unidade,
                         )
@@ -152,18 +182,30 @@ def registrar_leitura(
                     ],
                 )
     except UniqueViolation:
-        existente = _buscar_repetida(conexao, chave, hash_imagem, nota.data, impressao)
+        existente = _buscar_repetida(
+            conexao,
+            usuario_id,
+            chave,
+            hash_imagem,
+            nota.data if leitura_completa else None,
+            impressao,
+        )
         if existente is None:
             raise
-        return _marcar_repetida(conexao, existente)
-    return consultar(conexao, nota_id)
+        return _marcar_repetida(conexao, usuario_id, existente)
+    return consultar(conexao, nota_id, usuario_id)
 
 
-def consultar(conexao: psycopg.Connection, nota_id: int) -> RascunhoDeNota:
+def consultar(
+    conexao: psycopg.Connection, nota_id: int, usuario_id: UUID
+) -> RascunhoDeNota:
     with conexao.cursor(row_factory=dict_row) as cursor:
         cursor.execute(
-            "SELECT id, status, data, chave_acesso FROM notas WHERE id = %s",
-            (nota_id,),
+            """
+            SELECT id, status, data, chave_acesso FROM notas
+            WHERE id = %s AND usuario_id = %s
+            """,
+            (nota_id, usuario_id),
         )
         nota = cursor.fetchone()
         if nota is None:
@@ -212,13 +254,19 @@ def _exigir_confirmacao_coerente(
 
 
 def confirmar(
-    conexao: psycopg.Connection, nota_id: int, confirmacao: ConfirmacaoDeNota
+    conexao: psycopg.Connection,
+    nota_id: int,
+    usuario_id: UUID,
+    confirmacao: ConfirmacaoDeNota,
 ) -> NotaConfirmada:
     with conexao.transaction():
         with conexao.cursor(row_factory=dict_row) as cursor:
             cursor.execute(
-                "SELECT status, data, chave_acesso FROM notas WHERE id = %s FOR UPDATE",
-                (nota_id,),
+                """
+                SELECT status, data, chave_acesso FROM notas
+                WHERE id = %s AND usuario_id = %s FOR UPDATE
+                """,
+                (nota_id, usuario_id),
             )
             nota = cursor.fetchone()
             if nota is None:
@@ -256,7 +304,7 @@ def confirmar(
                 item_nota_id = item.item_id
                 lido = lidos[item_nota_id]
                 for campo, antes, depois in (
-                    ("descricao", lido["descricao"].strip(), descricao),
+                    ("descricao", (lido["descricao"] or "").strip(), descricao),
                     ("quantidade", lido["quantidade"], Decimal(str(item.quantidade))),
                     ("unidade", lido["unidade"], item.unidade.value),
                 ):
@@ -277,7 +325,6 @@ def confirmar(
                         nome=descricao,
                         quantidade=item.quantidade,
                         unidade=item.unidade,
-                        validade=item.validade,
                     ),
                 )
             )
@@ -312,8 +359,12 @@ def confirmar(
         try:
             with conexao.transaction():
                 conexao.execute(
-                    f"UPDATE notas SET status = 'confirmada', confirmado_em = now(){atribuicoes} WHERE id = %s",
-                    (*novos.values(), nota_id),
+                    f"""
+                    UPDATE notas SET status = 'confirmada',
+                        confirmado_em = now(){atribuicoes}
+                    WHERE id = %s AND usuario_id = %s
+                    """,
+                    (*novos.values(), nota_id, usuario_id),
                 )
         except UniqueViolation as erro:
             raise ErroDeApi(
@@ -331,7 +382,13 @@ def confirmar(
                 correcoes,
             )
         na_despensa = [
-            despensa.adicionar(conexao, novo, origem="nota", item_nota_id=item_nota_id)
+            despensa.adicionar(
+                conexao,
+                novo,
+                usuario_id,
+                origem="nota",
+                item_nota_id=item_nota_id,
+            )
             for item_nota_id, novo in finais
         ]
     return NotaConfirmada(
@@ -342,17 +399,20 @@ def confirmar(
     )
 
 
-def descartar(conexao: psycopg.Connection, nota_id: int) -> NotaDescartada:
+def descartar(
+    conexao: psycopg.Connection, nota_id: int, usuario_id: UUID
+) -> NotaDescartada:
     linha = conexao.execute(
         """
         UPDATE notas SET status = 'descartada'
-        WHERE id = %s AND status = 'rascunho' RETURNING id
+        WHERE id = %s AND usuario_id = %s AND status = 'rascunho' RETURNING id
         """,
-        (nota_id,),
+        (nota_id, usuario_id),
     ).fetchone()
     if linha is None:
         existente = conexao.execute(
-            "SELECT status FROM notas WHERE id = %s", (nota_id,)
+            "SELECT status FROM notas WHERE id = %s AND usuario_id = %s",
+            (nota_id, usuario_id),
         ).fetchone()
         if existente is None:
             raise _nota_nao_encontrada(nota_id)

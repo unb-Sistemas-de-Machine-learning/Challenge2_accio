@@ -1,5 +1,6 @@
 import os
 from contextlib import nullcontext
+from uuid import UUID
 
 import psycopg
 import pytest
@@ -9,7 +10,12 @@ from receitas.carga import carregar
 from receitas.embeddings import gerar_embeddings
 from receitas.esquema import aplicar_esquema
 
+from agentes.usuario import CONTA_INICIAL
+
 ESQUEMA_DE_TESTE = "teste_agentes"
+USUARIO = CONTA_INICIAL
+OUTRO_USUARIO = UUID("00000000-0000-0000-0000-0000000000aa")
+CONFIG_DO_USUARIO = {"configurable": {"usuario_id": USUARIO}}
 
 
 @pytest.fixture
@@ -28,6 +34,15 @@ def conexao():
         aplicar_migracoes(conexao)
         yield conexao
         conexao.execute(f"DROP SCHEMA {ESQUEMA_DE_TESTE} CASCADE")
+
+
+@pytest.fixture
+def outro_usuario(conexao):
+    conexao.execute(
+        "INSERT INTO usuarios (id, email, senha_hash) VALUES (%s, %s, 'x')",
+        (OUTRO_USUARIO, "outra@exemplo.test"),
+    )
+    return OUTRO_USUARIO
 
 
 @pytest.fixture
