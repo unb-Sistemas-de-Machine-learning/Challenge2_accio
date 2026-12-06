@@ -3,6 +3,8 @@ from pathlib import Path
 
 from airflow.sdk import dag, task
 
+from tarefas.ativos import RECEITAS
+
 PASTA_DAS_RECEITAS = Path("/opt/airflow/data/raw/recipe_nlg_lite")
 CONEXAO = "receitas_db"
 
@@ -30,7 +32,7 @@ def ingestao_receitas():
         with conectar(CONEXAO) as conexao:
             return aplicar(conexao)
 
-    @task
+    @task(outlets=[RECEITAS])
     def carregar(caminho: str) -> dict:
         from receitas.carga import carregar as carregar_receitas
         from receitas.carga import ler_csv
