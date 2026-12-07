@@ -76,6 +76,14 @@ Item sem unidade nem sempre é erro: `2 eggs` não tem unidade. Item sem quantid
 
 Quando uma receita muda na carga, `enriquecido_em` volta a ficar vazio, e a DAG de enriquecimento (S2-12) a processa de novo.
 
+### Ingrediente cortado pela vírgula (07/12)
+
+A fonte separa os ingredientes por vírgula, que também aparece dentro de um deles: em `4.0 boneless, skinless chicken breast halves`, a quantidade ficava presa em `boneless` e o frango ficava sem quantidade, **fora do cálculo nutricional, sem aviso**. O problema apareceu num teste do chat: um prato com 4 metades de peito de frango saía com 1,9 g de proteína por porção.
+
+A padronização agora junta o pedaço seguinte quando o anterior termina num adjetivo de uma lista fixa (`boneless`, `skinless`, `large`, `ripe` e outros) e o seguinte não tem quantidade própria. São **146 das 7.198 receitas** do arquivo, quase todas de carne e frango. O nome usado no mapa de ingredientes é o do último pedaço, que já estava em cache. Para aplicar num banco carregado: `python -m receitas.carga` e depois `python -m receitas.nutricao`.
+
+Limitação: a lista de adjetivos é fechada; outros cortes pela vírgula podem restar.
+
 ## DAG `ingestao_receitas` (S2-09)
 Arquivo: [`ingestao_receitas.py`](../src/airflow/dags/ingestao_receitas.py). Roda sob demanda (sem agenda) e encadeia quatro tarefas, que só chamam as funções testadas de `src/rag`:
 
@@ -182,7 +190,7 @@ A fusão fica em Python ([`fusao.py`](../src/rag/receitas/fusao.py)), o que perm
 
 ### Limitações do filtro de ingredientes
 - `rice` também casa com itens como `rice vinegar`.
-- Itens que a vírgula quebrou continuam quebrados até a padronização (S2-09).
+- Itens que a vírgula quebrou continuam quebrados em `ner_texto`, usado pelo filtro e pelo cruzamento com a despensa (`boneless` aparece como se fosse um ingrediente). A coluna `ingredientes`, usada na nutrição, é reagrupada (ver Padronização).
 - Os nomes precisam estar em inglês; o vocabulário comum com a despensa em português ainda não foi definido.
 
 ## Validação da busca

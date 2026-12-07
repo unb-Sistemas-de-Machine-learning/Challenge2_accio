@@ -69,3 +69,58 @@ def test_sem_alinhamento_com_o_ner_o_nome_fica_vazio():
 
     assert [item["nome"] for item in itens] == [None, None]
     assert [item["quantidade"] for item in itens] == [1.0, 2.0]
+
+
+@pytest.mark.parametrize(
+    ("ingredientes", "ner", "quantidade", "unidade", "nome"),
+    [
+        (
+            "4.0 boneless, skinless chicken breast halves",
+            "boneless, skinless chicken breast halves",
+            4.0,
+            None,
+            "skinless chicken breast halves",
+        ),
+        (
+            "1.5 pound boneless, skinless chicken thighs",
+            "boneless, skinless chicken thighs",
+            1.5,
+            "pound",
+            "skinless chicken thighs",
+        ),
+        (
+            "2.0 boneless, skinless, chicken breasts",
+            "boneless, skinless, chicken breasts",
+            2.0,
+            None,
+            "chicken breasts",
+        ),
+        ("3.0 large, ripe pears", "large, ripe pears", 3.0, None, "ripe pears"),
+    ],
+)
+def test_ingrediente_cortado_pela_virgula_volta_a_ser_um_so(
+    ingredientes, ner, quantidade, unidade, nome
+):
+    (item,) = padronizar_ingredientes(ingredientes, ner)
+
+    assert item == {
+        "texto": ingredientes,
+        "quantidade": quantidade,
+        "unidade": unidade,
+        "nome": nome,
+    }
+
+
+def test_so_junta_depois_de_adjetivo_e_quando_o_seguinte_nao_tem_quantidade():
+    itens = padronizar_ingredientes(
+        "1 cup chicken, cooked, 2 large, 1 egg, salt",
+        "chicken, cooked, large, egg, salt",
+    )
+
+    assert [item["texto"] for item in itens] == [
+        "1 cup chicken",
+        "cooked",
+        "2 large",
+        "1 egg",
+        "salt",
+    ]
