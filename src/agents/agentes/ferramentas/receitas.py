@@ -8,6 +8,11 @@ from receitas.filtros import Filtros
 from agentes.banco import AbrirConexao
 
 RESULTADOS_POR_BUSCA = 5
+AVISO_DE_FILTRO = (
+    "Nenhuma receita com os filtros {filtros}. Vários campos (categoria, culinária, "
+    "tempo e nutrição por porção) ainda estão incompletos no acervo: repita a busca "
+    "uma única vez sem esses filtros e diga ao usuário qual não pôde ser aplicado."
+)
 BASICOS_ASSUMIDOS = ("water", "salt")
 CAMPOS_DA_BUSCA = (
     "id",
@@ -18,6 +23,8 @@ CAMPOS_DA_BUSCA = (
     "kcal",
     "gordura_g",
     "acucar_g",
+    "carboidrato_g",
+    "proteina_g",
     "nutricao_estimada",
     "link",
 )
@@ -92,6 +99,20 @@ def criar_ferramentas_de_receitas(
                 )
         except ValueError as erro:
             return [{"erro": str(erro)}]
+        usados = {
+            nome: valor
+            for nome, valor in {
+                "culinaria": culinaria,
+                "categoria": categoria,
+                "tempo_max": tempo_max,
+                "kcal_max": kcal_max,
+                "gordura_max": gordura_max,
+                "acucar_max": acucar_max,
+            }.items()
+            if valor is not None
+        }
+        if not candidatas and usados:
+            return [{"aviso": AVISO_DE_FILTRO.format(filtros=usados)}]
         return [_resumo_da_receita(c.receita) for c in candidatas]
 
     @tool

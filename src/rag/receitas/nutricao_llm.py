@@ -1,4 +1,5 @@
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 
@@ -11,7 +12,7 @@ LIMITES_POR_100G = {"kcal": 900} | {n: 100 for n in NUTRIENTES[1:]}
 LIMITE_DE_GRAMAS = 5000
 LOTE_DE_INGREDIENTES = 40
 LOTE_DE_ALIMENTOS = 60
-CHAMADAS_EM_PARALELO = 8
+CHAMADAS_EM_PARALELO = int(os.getenv("LLM_CHAMADAS_EM_PARALELO", "8"))
 
 SISTEMA_MAPA = """You map recipe ingredient names (English, US recipes) to foods of the
 Brazilian food composition table TACO. Answer only in json.

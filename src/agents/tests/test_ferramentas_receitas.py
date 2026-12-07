@@ -60,6 +60,15 @@ def test_consulta_vazia_volta_como_erro_para_o_modelo(ferramentas):
     assert resultado == [{"erro": "A consulta não pode ser vazia"}]
 
 
+def test_busca_vazia_por_causa_de_filtro_avisa_o_modelo_para_nao_insistir(ferramentas):
+    resultado = ferramentas["buscar_receitas"].invoke(
+        {"consulta": "tomato", "tempo_max": 1}
+    )
+
+    assert len(resultado) == 1
+    assert "tempo_max" in resultado[0]["aviso"]
+
+
 def test_cruzamento_separa_o_que_tem_do_que_falta(ferramentas, receitas):
     resultado = ferramentas["cruzar_com_despensa"].invoke(
         {

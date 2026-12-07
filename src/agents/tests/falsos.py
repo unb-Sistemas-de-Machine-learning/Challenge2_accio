@@ -80,10 +80,19 @@ def codificar_falso(textos):
 class AgenteFalso:
     """Faz o papel de um especialista: responde um texto fixo e guarda o que recebeu."""
 
-    def __init__(self, resposta: str):
+    def __init__(self, resposta: str, estruturada=None, mensagens_extras=()):
         self.resposta = resposta
+        self.estruturada = estruturada
+        self.mensagens_extras = list(mensagens_extras)
         self.recebido: list = []
 
     def invoke(self, entrada):
         self.recebido.append(list(entrada["messages"]))
-        return {"messages": [*entrada["messages"], AIMessage(self.resposta)]}
+        mensagens = [
+            *entrada["messages"],
+            *self.mensagens_extras,
+            AIMessage(self.resposta),
+        ]
+        if self.estruturada is None:
+            return {"messages": mensagens}
+        return {"messages": mensagens, "structured_response": self.estruturada}

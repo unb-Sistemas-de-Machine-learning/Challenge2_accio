@@ -6,8 +6,10 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
 from agentes.inventario import criar_agente_de_inventario
 from agentes.prompts import carregar_prompt
+from agentes.receitas import RespostaDeReceitas
 from agentes.supervisor import (
     RESPOSTA_DE_FALHA,
+    RESPOSTA_NO_LIMITE,
     Decisao,
     conversar,
     criar_supervisor,
@@ -137,6 +139,17 @@ def test_falha_de_infraestrutura_vira_mensagem_amigavel_e_nao_derruba_o_turno(ca
     assert "c1" in caplog.text
 
 
+def test_especialista_que_estoura_o_teto_de_chamadas_vira_mensagem_amigavel():
+    modelo = ModeloFalso(decisoes=[Decisao(etapas=["receitas"])])
+    receitas = AgenteFalso("Model call limits exceeded: run limit (10/10)")
+    grafo = criar_supervisor(modelo, AgenteFalso("-"), receitas)
+
+    saida = conversar(grafo, "jantar com frango", "c1")
+
+    assert saida["resposta"] == RESPOSTA_NO_LIMITE
+    assert saida["receitas_citadas"] == []
+
+
 def test_falha_do_llm_no_supervisor_tambem_e_tratada():
     modelo = ModeloFalso(decisoes=[])
     grafo = criar_supervisor(modelo, AgenteFalso("-"), AgenteFalso("-"))
@@ -160,14 +173,14 @@ def test_o_turno_chega_ao_rastreador_com_sessao_tag_e_versoes_dos_prompts():
     gravador = Gravador()
 
     conversar(grafo, "oi", "c9", rastreador=gravador, ambiente="demo", tags=("s2-15",))
-    conversar(grafo, "e agora?", "c9", rastreador=gravador)
+    conversar(grafo, "e agora?", "c9", rastreador=gravador, perfil="nutricao")
 
     primeiro, segundo = gravador.raizes
     assert primeiro["nome"] == "turno"
     assert primeiro["langfuse_session_id"] == "c9"
-    assert primeiro["langfuse_tags"] == ["demo", "s2-15"]
+    assert primeiro["langfuse_tags"] == ["demo", "perfil:pratico", "s2-15"]
     assert primeiro["versoes_dos_prompts"]["supervisor"] == "supervisor-v3"
-    assert segundo["langfuse_tags"] == ["teste"]
+    assert segundo["langfuse_tags"] == ["teste", "perfil:nutricao"]
 
 
 def test_sem_rastreador_o_turno_roda_normalmente():
@@ -196,3 +209,35 @@ def test_o_usuario_da_conversa_chega_as_tools_do_especialista(abrir_conexao, con
     consulta = next(m for m in especialista.recebido[1] if isinstance(m, ToolMessage))
     assert saida["erro"] is None
     assert "arroz" in consulta.content
+
+
+def test_as_receitas_citadas_chegam_ao_turno_e_somem_no_seguinte():
+    busca = ToolMessage(
+        content='[{"id": 7}, {"id": 8}]', name="buscar_receitas", tool_call_id="b"
+    )
+    cruzamento = ToolMessage(
+        content='{"receita_id": 7, "tem": ["rice"], "falta": []}',
+        name="cruzar_com_despensa",
+        tool_call_id="c",
+    )
+    receitas = AgenteFalso(
+        "texto interno",
+        estruturada=RespostaDeReceitas(resposta="Faça a 7.", receitas_citadas=[7, 42]),
+        mensagens_extras=[busca, cruzamento],
+    )
+    grafo = criar_supervisor(
+        ModeloFalso(
+            decisoes=[Decisao(etapas=["receitas"]), Decisao(resposta="De nada!")]
+        ),
+        AgenteFalso("não usado"),
+        receitas,
+    )
+
+    primeiro = conversar(grafo, "um jantar", "c1")
+    segundo = conversar(grafo, "obrigado", "c1")
+
+    assert primeiro["resposta"] == "Faça a 7."
+    assert primeiro["receitas_citadas"] == [7]
+    assert primeiro["cruzamentos"] == [{"receita_id": 7, "tem": ["rice"], "falta": []}]
+    assert segundo["receitas_citadas"] == []
+    assert segundo["cruzamentos"] == []

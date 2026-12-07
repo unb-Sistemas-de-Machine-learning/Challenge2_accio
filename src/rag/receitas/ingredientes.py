@@ -50,6 +50,24 @@ UNIDADE_POR_SINONIMO = {
     for sinonimo in sinonimos
 }
 EMBALAGENS = {"can", "jar", "package"}
+ADJETIVOS_ANTES_DA_VIRGULA = frozenset(
+    {
+        "boneless",
+        "skinless",
+        "bone-in",
+        "skin-on",
+        "large",
+        "medium",
+        "small",
+        "extra",
+        "lean",
+        "firm",
+        "ripe",
+        "fresh",
+        "whole",
+        "peeled",
+    }
+)
 
 FRACOES_UNICODE = {
     "½": "1/2",
@@ -114,13 +132,39 @@ def interpretar_item(texto: str) -> tuple[float | None, str | None]:
     return quantidade, unidade
 
 
+def _termina_em_adjetivo(fragmento: str) -> bool:
+    _, resto = ler_quantidade(normalizar(fragmento))
+    _, resto = ler_unidade(resto)
+    palavras = resto.lower().split()
+    return bool(palavras) and ADJETIVOS_ANTES_DA_VIRGULA.issuperset(palavras)
+
+
+def agrupar_cortados_na_virgula(fragmentos: list[str]) -> list[list[int]]:
+    """A fonte separa os ingredientes por vírgula, que também aparece dentro de
+    um deles ("4 boneless, skinless chicken breasts")."""
+    grupos: list[list[int]] = []
+    for posicao, fragmento in enumerate(fragmentos):
+        continua = (
+            posicao > 0
+            and _termina_em_adjetivo(fragmentos[posicao - 1])
+            and ler_quantidade(normalizar(fragmento))[0] is None
+        )
+        if continua:
+            grupos[-1].append(posicao)
+        else:
+            grupos.append([posicao])
+    return grupos
+
+
 def padronizar_ingredientes(ingredientes: str, ner: str) -> list[dict]:
-    itens = ingredientes.split(SEPARADOR)
+    fragmentos = ingredientes.split(SEPARADOR)
     nomes = ner.split(SEPARADOR)
-    if len(nomes) != len(itens):
-        nomes = [None] * len(itens)
+    if len(nomes) != len(fragmentos):
+        nomes = [None] * len(fragmentos)
     padronizados = []
-    for item, nome in zip(itens, nomes):
+    for grupo in agrupar_cortados_na_virgula(fragmentos):
+        item = SEPARADOR.join(fragmentos[posicao] for posicao in grupo)
+        nome = nomes[grupo[-1]]
         quantidade, unidade = interpretar_item(item)
         padronizados.append(
             {

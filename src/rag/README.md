@@ -121,7 +121,7 @@ Precisa de `LLM_API_KEY` no ambiente. Baixa e carrega a TACO; depois estima o a�
 python -m receitas.taco
 python -m receitas.nutricao
 ```
-O mapa fica em cache na tabela `mapa_ingredientes`: rodar de novo só pergunta ao LLM os nomes novos. Para conferir a acurácia, gere a amostra (`python -m receitas.amostra_mapa`), preencha `sim` ou `nao` nas colunas de conferência e rode `python -m receitas.amostra_mapa acuracia`. Detalhes em [Receitas](../../docs/receitas.md#nutrição-s2-10).
+O mapa fica em cache na tabela `mapa_ingredientes`: rodar de novo só pergunta ao LLM os nomes novos. As tarefas em lote fazem 8 chamadas simultâneas; com erro 429 (a DeepSeek limita a concorrência quando o saldo está baixo), reduza com `LLM_CHAMADAS_EM_PARALELO=4`. Para conferir a acurácia, gere a amostra (`python -m receitas.amostra_mapa`), preencha `sim` ou `nao` nas colunas de conferência e rode `python -m receitas.amostra_mapa acuracia`. Detalhes em [Receitas](../../docs/receitas.md#nutrição-s2-10).
 
 ### 8. Classificação (culinária, categoria, tempo e porções)
 Precisa de `LLM_API_KEY` no ambiente. Classifica as receitas que ainda não estão no cache (`classificacao_receitas`) e recalcula a nutrição, que precisa das porções para o valor por porção:

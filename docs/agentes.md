@@ -18,7 +18,7 @@ flowchart TD
 - **Supervisor.** Lê a conversa e devolve um plano com saída estruturada (`Decisao`): a lista ordenada de especialistas que devem atuar (`etapas`) ou, se nenhum se aplica, a própria resposta. Exemplos: "o que tenho?" vira `["inventario"]`; "comprei ovos, o que faço pro jantar?" vira `["inventario", "receitas"]`; "oi" vira `[]` com uma resposta curta.
 - **Especialistas.** Cada um é um agente ReAct (`create_agent`): o modelo decide qual tool chamar, lê o resultado e repete até responder sem chamar nada. Eles não conversam entre si. Para o estado da conversa, cada um devolve **só a resposta final**, sem as chamadas de tool.
 - **Memória.** `MemorySaver` do LangGraph, uma conversa por `thread_id`. O histórico some quando o processo reinicia; trocar por `PostgresSaver` é uma linha, se for preciso.
-- **Limite.** `recursion_limit` de 30 passos por turno, contra laços.
+- **Limites contra laço.** O `recursion_limit` (30 passos) vale só para o grafo do supervisor: cada especialista é um grafo próprio e não herda esse limite. Num teste real (06/12), um filtro de categoria vazio fez o agente de Receitas repetir a busca sem parar. Por isso cada especialista tem um teto de chamadas ao modelo por turno (8 no Inventário, 10 no Receitas) e um teto por tool (`buscar_receitas` 3, `cruzar_com_despensa` 4). Ao estourar o teto, o usuário recebe "Não consegui concluir o pedido desta vez. Pode reformular, com menos restrições?". Busca vazia por causa de filtro devolve um aviso que manda repetir uma única vez sem o filtro.
 - **Dono da despensa.** Desde 06/12 a API tem contas (D14 revertida na `feat/app`) e cada serviço de despensa recebe o `usuario_id`. O `conversar` coloca o usuário em `config["configurable"]["usuario_id"]`, e as tools o leem do parâmetro `config: RunnableConfig`, que o LangChain injeta e **não mostra ao modelo**. Assim o LLM não consegue consultar nem alterar a despensa de outra pessoa, mesmo que o texto do usuário peça. Sem usuário na execução, a tool falha (`UsuarioAusente`) em vez de usar um padrão silencioso. O chat de terminal usa a conta inicial criada pela migração 003 (`--usuario-id` troca).
 
 ### Por que um plano e não um laço
@@ -108,18 +108,43 @@ O número que vale como estimativa é o **90% da primeira versão**. A avaliaç�
 
 **O gabarito também foi mexido.** Ao rodar o agente real, o comportamento correto diferiu do que eu tinha escrito em `tools_esperadas` em quatro conversas: `a04` e `d05` (alterar quantidade exige consultar antes), `a05` (remover exige consultar antes) e `a07` (a mensagem trocou "tomate" por "queijo minas", porque o tomate já está na despensa-base e o caso deixava de testar "adicionar item novo"). As rotas esperadas não mudaram, só as tools. Na versão 2 do conjunto (06/12), com o vencimento fora do produto, `a03` e `a08` continuam no Inventário sem tool (a resposta deve dizer que o app não acompanha validade) e `d03` virou outro pedido misto ("usei os 4 tomates..."); a medição de 31/31 é da versão 1. Mesmo assim, o resultado do roteamento é evidência manual, reproduzível apenas rodando o LLM real; o CI não o mede.
 
+## Perfis e o endpoint de chat (S3-02)
+
+**Perfis.** O perfil do usuário (`pratico` ou `nutricao`) chega ao agente de Receitas por `config["configurable"]["perfil"]`, como o usuário, e um middleware (`dynamic_prompt`) acrescenta ao prompt as instruções do perfil, cada uma em arquivo versionado (`perfil_pratico.md` e `perfil_nutricao.md`):
+- **Prático:** prioriza tempo e o que já há na despensa e não mostra números.
+- **Nutrição:** mostra calorias, gordura, carboidrato, proteína e açúcar por porção, converte pedidos como "até 500 calorias" em filtro (`kcal_max=500`), diz quando o valor é estimativa e cita a TACO.
+
+O perfil também vira tag no LangFuse (`perfil:nutricao`). Os dois perfis usam o **mesmo agente**: o perfil é preferência, não um especialista novo.
+
+**Receitas citadas com saída estruturada.** O agente de Receitas termina sempre com `RespostaDeReceitas`: o texto ao usuário e os ids das receitas sugeridas. O supervisor só aceita ids que a busca devolveu **no mesmo turno**, sem repetir e no máximo 3, para o modelo não inventar receita. Ele também guarda o último `cruzar_com_despensa` de cada receita citada.
+
+**Montagem da resposta do app** ([`receitas_citadas.py`](../src/agents/agentes/receitas_citadas.py)). Cada id vira uma `ReceitaCitada` do contrato:
+- **Do acervo**, sem passar pelo LLM: nutrição por porção, porções, tempo de preparo e link.
+- **De uma única chamada ao LLM** por turno (prompt `receitas-citadas-v1`), que traduz título, ingredientes com quantidade e modo de preparo e marca cada ingrediente como "tenho" ou "falta". Quando há cruzamento no turno, é ele que decide; sem cruzamento, o LLM compara com a despensa.
+- **Quando o acervo não tem** porções ou tempo, vale a estimativa do LLM. Sem passos, a receita aponta para o link.
+- **Nutrientes fora do acervo:** gordura saturada, fibras e sódio não vêm da TACO por receita e ficam vazios. `estimada` é sempre verdadeiro, porque o valor é calculado a partir de ingredientes mapeados por LLM, não medido em laboratório.
+- **Se essa chamada falhar,** a resposta em texto continua e a lista de receitas vem vazia (registrado no log).
+
+**`POST /chat`** ([`servico_de_chat.py`](../src/agents/agentes/servico_de_chat.py) e [`src/api/app/servicos/chat.py`](../src/api/app/servicos/chat.py)):
+- **Carga:** a API carrega o supervisor uma vez, na subida, quando `AGENTES_LIGADOS=1`. Com `MOCK=1`, responde o exemplo do contrato; sem nenhum dos dois, `501`.
+- **Usuário:** vem do token. A conversa fica guardada como `usuario:conversa_id`, então o mesmo `conversa_id` enviado por outra conta abre uma conversa vazia, e não a de outra pessoa.
+- **Conversa nova:** sem `conversa_id`, a API cria um (`c-` mais 8 caracteres) e o devolve.
+- **Rastreio:** o turno e a montagem das receitas vão ao LangFuse com as tags `app`, a do perfil e a do ambiente (`AMBIENTE_DO_CHAT`, padrão `teste`; na demo, `demo`).
+- **Contrato:** receita que não passa na validação do contrato fica de fora, sem derrubar a resposta.
+
 ## Limitações conhecidas
 
 - **Falha de infraestrutura.** Banco fora do ar, LLM sem resposta ou estouro do limite de passos não derrubam o turno: `conversar` registra o erro no log e devolve uma mensagem fixa ("Não consegui atender agora"), com o nome da exceção no campo `erro`. As tools tratam só erros de regra (item inexistente, dado inválido); o resto sobe até aí.
 - **Regra de "somar ao item existente" mora no prompt.** O agente de Inventário soma à quantidade quando já há item com o mesmo nome e unidade; o `POST /despensa/itens` da API não faz isso (cria outra linha). App e chat se comportam diferente, e a regra depende do modelo, sem normalização de nome ("Arroz" e "arroz"). A alternativa é uma função no serviço de despensa que as duas portas usem.
 - **Regra de cruzamento mora no pacote dos agentes.** O casamento de ingredientes, "água e sal presumidos" e o cálculo da cobertura estão em `ferramentas/receitas.py`. Ao trocar o vocabulário pela TBCA (S2-10), vale mover isso para `src/rag`.
 
-- **Filtros de tempo, categoria, culinária e calorias não filtram nada ainda.** As colunas existem, mas estão vazias até a S2-11 (classificação) e a S2-10 (TBCA). A busca com esses filtros devolve vazio, e o agente repete a busca sem eles e avisa qual não pôde aplicar.
+- **Filtros dependem do enriquecimento.** Tempo, categoria, culinária e nutrição por porção são preenchidos pela DAG `enriquecimento_receitas` (S2-10 a S2-12). Num banco sem enriquecimento, a busca com esses filtros volta vazia, o agente repete sem eles e avisa qual não pôde aplicar, e as receitas saem sem números.
 - **Cruzamento aproximado.** Casa por texto nos dois sentidos ("chicken breast" cobre "chicken"). Pode haver falso positivo ("sun dried tomatoes" cobre "tomate") e não reconhece sinônimos nem marcas.
 - **A tradução da despensa depende do modelo.** Se ele traduzir mal um item, a receita aparece com ingrediente faltando que o usuário tem.
 - **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; entram na estimativa de custo da S3-12.
 - **Sem re-rank.** As 5 receitas são as 5 primeiras do RRF; o cross-encoder entra na S2-13.
-- **Sem leitura de nota e sem perfis.** `ler_nota` e o porteiro são a S3-01; os perfis prático e nutrição e o endpoint de chat são a S3-02.
+- **Sem leitura de nota.** `ler_nota` e o porteiro são a S3-01; o `nota_id` do pedido de chat ainda é ignorado.
+- **Latência.** Um pedido de receitas faz de 4 a 8 chamadas ao LLM no especialista e mais uma para montar as receitas; a resposta é síncrona e leva dezenas de segundos (medição na S3-12).
 - **Memória em processo.** Reiniciar a API apaga as conversas.
 - **Sem vencimento.** Decisão de 06/12: o app não registra validade (a nota fiscal não traz essa data, e o cadastro manual foi retirado das telas). A coluna `validade` e o `GET /despensa/vencimentos` continuam na API, sem uso. Avisar o que está para vencer fica como trabalho futuro.
 - **Um turno, um plano.** O supervisor não reavalia o plano no meio do turno: se um especialista falhar, o seguinte ainda roda.
@@ -132,4 +157,10 @@ pip install -r requirements-dev.txt
 TEST_DATABASE_URL=postgresql://postgres:senha@127.0.0.1:5432/postgres pytest -rs
 ```
 
-Sem `TEST_DATABASE_URL` os testes com banco são pulados. Os agentes importam `src/api` e `src/rag` pelo `pythonpath`; quando o chat entrar na imagem da API (S3-02), a imagem precisa conter os dois e o `requirements-embeddings.txt`. Para usar o agente de Receitas de verdade é preciso o banco de receitas carregado (`src/rag`) e o modelo de embeddings (`src/rag/requirements-embeddings.txt`); o `codificar` carrega o MiniLM na primeira busca.
+Sem `TEST_DATABASE_URL` os testes com banco são pulados. Os agentes importam `src/api` e `src/rag` pelo `pythonpath`. A API, com `AGENTES_LIGADOS=1`, importa os agentes, então o ambiente dela precisa das dependências das três pastas (a imagem da S3-08 junta tudo).
+
+API com o chat real, a partir de `src/api`, com `DATABASE_URL` e as chaves do `.env` no ambiente:
+
+```bash
+AGENTES_LIGADOS=1 PYTHONPATH=.:../agents:../rag uvicorn app.main:app --port 8000
+``` Para usar o agente de Receitas de verdade é preciso o banco de receitas carregado (`src/rag`) e o modelo de embeddings (`src/rag/requirements-embeddings.txt`); o `codificar` carrega o MiniLM na primeira busca.

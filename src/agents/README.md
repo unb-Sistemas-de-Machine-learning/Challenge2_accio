@@ -16,6 +16,8 @@ Um **supervisor** com **dois especialistas independentes**:
 - `agentes/conversa.py`: chat no terminal para conversar com o grafo real (`PYTHONPATH=.:../api:../rag python -m agentes.conversa --ajuda`; roteiro em [`docs/agentes.md`](../../docs/agentes.md)).
 - `avaliacao/conversas.json`: as 31 conversas do S1-09.
 - `agentes/usuario.py`: lê o dono da despensa da configuração da execução (as tools nunca recebem o usuário do modelo).
+- `agentes/receitas_citadas.py`: monta as receitas citadas no formato do contrato (números do acervo, tradução pelo LLM).
+- `agentes/servico_de_chat.py`: o chat que a API expõe em `POST /chat` com `AGENTES_LIGADOS=1`.
 - Ainda não: leitura de nota (S3-01), perfis e endpoint de chat (S3-02).
 
 Desenho, decisões, medições e limitações em [`docs/agentes.md`](../../docs/agentes.md).
