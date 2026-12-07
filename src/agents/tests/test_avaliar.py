@@ -56,6 +56,23 @@ def test_o_medidor_le_o_cache_informado_pela_deepseek():
     assert medidor.chamadas[0]["cache"] == 80
 
 
+def test_o_medidor_conta_uma_vez_o_agente_com_o_nome_do_no(monkeypatch):
+    relogio = iter([10.0, 14.0])
+    monkeypatch.setattr(avaliar.time, "perf_counter", lambda: next(relogio))
+    medidor = avaliar.Medidor()
+    no, interno = uuid4(), uuid4()
+    metadados = {"langgraph_checkpoint_ns": "inventario:abc"}
+
+    for execucao in (no, interno):
+        medidor.on_chain_start(
+            {}, {}, run_id=execucao, metadata=metadados, name="inventario"
+        )
+    for execucao in (interno, no):
+        medidor.on_chain_end({}, run_id=execucao)
+
+    assert medidor.tempos == {"inventario": 4.0}
+
+
 def test_o_medidor_atribui_chamadas_tools_e_erros_ao_agente(abrir_conexao):
     supervisor = ModeloFalso(decisoes=[Decisao(etapas=["inventario"])])
     especialista = ModeloFalso(

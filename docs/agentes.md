@@ -105,7 +105,7 @@ Há dois níveis, e os dois são necessários.
 | `supervisor-v1` | 28 de 31 (90%) | Chamava o Inventário antes do Receitas sem necessidade (2 casos) e não sabia que havia uma foto (1 caso) |
 | `supervisor-v2` | 31 de 31 | **Ajustada olhando os erros do próprio conjunto**: não mede generalização |
 
-O número que vale como estimativa é o **90% da primeira versão**. A avaliação final (S3-12) deve usar conversas novas, escritas depois de o prompt estar fechado. A foto é sinalizada ao supervisor pela marca `[imagem anexada]` no texto; o endpoint de chat (S3-02) precisa incluí-la e **remover essa marca do texto digitado pelo usuário**, para ela não ser forjada.
+O número que vale como estimativa é o **90% da primeira versão**. A avaliação final (S3-12), com 15 conversas novas, está em [`avaliacao-agentes.md`](avaliacao-agentes.md). A foto é sinalizada ao supervisor pela marca `[imagem anexada]` no texto; o endpoint de chat (S3-02) precisa incluí-la e **remover essa marca do texto digitado pelo usuário**, para ela não ser forjada.
 
 **O gabarito também foi mexido.** Ao rodar o agente real, o comportamento correto diferiu do que eu tinha escrito em `tools_esperadas` em quatro conversas: `a04` e `d05` (alterar quantidade exige consultar antes), `a05` (remover exige consultar antes) e `a07` (a mensagem trocou "tomate" por "queijo minas", porque o tomate já está na despensa-base e o caso deixava de testar "adicionar item novo"). As rotas esperadas não mudaram, só as tools. Na versão 2 do conjunto (06/12), com o vencimento fora do produto, `a03` e `a08` continuam no Inventário sem tool (a resposta deve dizer que o app não acompanha validade) e `d03` virou outro pedido misto ("usei os 4 tomates..."); a medição de 31/31 é da versão 1. Mesmo assim, o resultado do roteamento é evidência manual, reproduzível apenas rodando o LLM real; o CI não o mede.
 
@@ -155,12 +155,12 @@ A imagem chega à tool pela configuração da execução, como o `usuario_id`: e
 - **Regra de cruzamento mora no pacote dos agentes.** O casamento de ingredientes, "água e sal presumidos" e o cálculo da cobertura estão em `ferramentas/receitas.py`. Ao trocar o vocabulário pela TBCA (S2-10), vale mover isso para `src/rag`.
 
 - **Filtros dependem do enriquecimento.** Tempo, categoria, culinária e nutrição por porção são preenchidos pela DAG `enriquecimento_receitas` (S2-10 a S2-12). Num banco sem enriquecimento, a busca com esses filtros volta vazia, o agente repete sem eles e avisa qual não pôde aplicar, e as receitas saem sem números.
-- **Cruzamento aproximado.** Casa por texto nos dois sentidos ("chicken breast" cobre "chicken"). Pode haver falso positivo ("sun dried tomatoes" cobre "tomate") e não reconhece sinônimos nem marcas.
+- **Cruzamento aproximado.** Casa por texto nos dois sentidos ("chicken breast" cobre "chicken"). Há falso positivo (leite cobre leite de amêndoas, tomate cobre extrato de tomate: 21 de 175 ingredientes na [avaliação](avaliacao-agentes.md)) e não reconhece sinônimos nem marcas.
 - **A tradução da despensa depende do modelo.** Se ele traduzir mal um item, a receita aparece com ingrediente faltando que o usuário tem.
-- **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; entram na estimativa de custo da S3-12.
+- **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; estão no custo medido na [avaliação](avaliacao-agentes.md).
 - **Re-rank sem ganho medido.** O cross-encoder está ligado, mas empatou com a busca híbrida nas 30 consultas ([`avaliacao-busca.md`](avaliacao-busca.md)).
 - **Porteiro por lista de termos.** Produto fora da lista, abreviação incomum ou erro de mais de uma letra passam; o usuário decide na revisão. O `nota_id` do pedido de chat continua sem uso.
-- **Latência.** Um pedido de receitas faz de 4 a 8 chamadas ao LLM no especialista e mais uma para montar as receitas; a resposta é síncrona e leva dezenas de segundos (medição na S3-12).
+- **Latência.** Um pedido de receitas faz de 4 a 8 chamadas ao LLM no especialista e mais uma para montar as receitas; a resposta é síncrona e leva em média 16 s ([medição](avaliacao-agentes.md)).
 - **Memória em processo.** Reiniciar a API apaga as conversas.
 - **Sem vencimento.** Decisão de 06/12: o app não registra validade (a nota fiscal não traz essa data, e o cadastro manual foi retirado das telas). A coluna `validade` e o `GET /despensa/vencimentos` continuam na API, sem uso. Avisar o que está para vencer fica como trabalho futuro.
 - **Um turno, um plano.** O supervisor não reavalia o plano no meio do turno: se um especialista falhar, o seguinte ainda roda.

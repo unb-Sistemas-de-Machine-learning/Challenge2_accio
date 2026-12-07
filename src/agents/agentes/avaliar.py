@@ -107,11 +107,14 @@ class Medidor(BaseCallbackHandler):
         self.tools: list[dict] = []
         self.tempos: dict[str, float] = defaultdict(float)
         self._abertos: dict = {}
+        self._medidos: set[str] = set()
 
     def on_chain_start(self, serialized, inputs, *, run_id, metadata=None, **extra):
         nome = extra.get("name")
         espaco = (metadata or {}).get("langgraph_checkpoint_ns", "")
-        if nome in NOS and "|" not in espaco:
+        # O agente interno tem o mesmo nome do nó: conta só o de fora.
+        if nome in NOS and "|" not in espaco and espaco not in self._medidos:
+            self._medidos.add(espaco)
             self._abertos[run_id] = (nome, time.perf_counter())
 
     def on_chain_end(self, outputs, *, run_id, **extra):
