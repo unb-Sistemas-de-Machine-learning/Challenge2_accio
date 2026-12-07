@@ -16,8 +16,11 @@ resposta volta com o texto e as receitas citadas.
 3. As alergias e preferências da conta vão anexadas em **todas** as mensagens. A
    memória da conversa fica no processo da API; se ele reiniciar, a restrição
    alimentar não se perde.
-4. A foto da nota usa o mesmo caminho da Despensa (`POST /notas`, revisão item a
-   item e confirmação). Nada entra na despensa sem o usuário confirmar.
+4. A foto da nota enviada no chat vai no próprio `POST /chat`: o agente de Inventário
+   a lê, responde na conversa e o app abre a revisão item a item. A tela Despensa
+   continua enviando por `POST /notas`; as duas usam os mesmos serviços e a mesma
+   revisão, onde o que não parece alimento começa de fora. Nada entra na despensa
+   sem o usuário confirmar.
 
 ## O que muda com o perfil
 
@@ -34,16 +37,15 @@ trouxe números.
 
 ## Decisões e motivos
 
-- **Envio da nota por `POST /notas`, não dentro do `/chat`:** a leitura de imagem fica
-  num lugar só, e a revisão humana é a mesma nas duas telas.
+- **No chat, a foto passa pelo agente** (S3-01): a leitura de nota é uma ferramenta do
+  Inventário, e a revisão humana é a mesma nas duas telas.
 - **Uma resposta por vez, sem streaming:** mais simples; o app mostra o indicador de
   espera.
 
 ## Limitações
 
 - A conversa não é salva no celular; sair do app apaga o histórico da tela.
-- A nota enviada pelo chat não passa pelo agente de Inventário (o porteiro é a
-  S3-01); a confirmação aparece na tela, mas não entra no histórico da conversa.
+- A confirmação da nota aparece na tela, mas não entra no histórico da conversa.
 - Calorias e nutrientes são estimativas, em parte feitas por IA, e podem errar. O app
   apoia a decisão; não é aconselhamento nutricional nem garantia de segurança
   alimentar.

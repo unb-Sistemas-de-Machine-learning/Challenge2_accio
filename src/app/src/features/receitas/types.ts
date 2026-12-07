@@ -50,6 +50,7 @@ export type RespostaDoChat = {
   conversa_id: string;
   resposta: string;
   receitas_citadas: ReceitaDaResposta[];
+  rascunho_nota_id: number | null;
 };
 
 function objeto(valor: unknown): Record<string, unknown> | null {
@@ -162,6 +163,10 @@ export function lerRespostaDoChat(valor: unknown): RespostaDoChat | null {
   }
 
   return {
+    rascunho_nota_id:
+      typeof resposta.rascunho_nota_id === "number"
+        ? resposta.rascunho_nota_id
+        : null,
     conversa_id: resposta.conversa_id,
     resposta: resposta.resposta,
     receitas_citadas: receitas,

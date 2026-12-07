@@ -30,6 +30,7 @@ type ItemEmRevisao = {
   completarNome: boolean;
   completarQuantidade: boolean;
   editando: boolean;
+  fora: boolean;
 };
 
 function criarItens(rascunho: RascunhoDaNota): ItemEmRevisao[] {
@@ -42,6 +43,7 @@ function criarItens(rascunho: RascunhoDaNota): ItemEmRevisao[] {
     completarNome: !item.descricao.trim(),
     completarQuantidade: item.quantidade === null,
     editando: false,
+    fora: item.alimento === false,
   }));
 }
 
@@ -61,7 +63,12 @@ export default function NotaRevisaoModal({
   const [itens, setItens] = useState(() => criarItens(rascunho));
   const [erroValidacao, setErroValidacao] = useState("");
   const ocupada = confirmando || cancelando;
-  const temCamposPendentes = itens.some(
+  const incluidos = itens.filter((item) => !item.fora);
+  const deFora = itens.filter((item) => item.fora);
+  const naoPareceDeMercado =
+    rascunho.itens.filter((item) => item.alimento === false).length * 2 >
+    rascunho.itens.length;
+  const temCamposPendentes = incluidos.some(
     (item) =>
       !item.descricao.trim() ||
       !quantidadeValida(item.quantidade),
@@ -97,13 +104,19 @@ export default function NotaRevisaoModal({
     );
   }
 
+  function incluir(id: number) {
+    setItens((atuais) =>
+      atuais.map((item) => (item.id === id ? { ...item, fora: false } : item)),
+    );
+  }
+
   async function concluir() {
     if (temCamposPendentes) {
       setErroValidacao("Preencha nome e quantidade ou remova o item incompleto.");
       return;
     }
 
-    const itensConfirmados = itens.map((item) => ({
+    const itensConfirmados = incluidos.map((item) => ({
       item_id: item.id,
       descricao: item.descricao.trim(),
       quantidade: Number(item.quantidade.replace(",", ".")),
@@ -153,6 +166,12 @@ export default function NotaRevisaoModal({
               Esta nota já foi enviada. Você está revisando o rascunho existente.
             </Text>
           ) : null}
+          {naoPareceDeMercado ? (
+            <Text style={{ color: colors.danger }}>
+              Esta nota não parece de supermercado. Confira antes de concluir ou
+              cancele.
+            </Text>
+          ) : null}
           <Text style={{ color: colors.muted }}>
             Os itens completos já estão aceitos. Complete os campos vazios ou
             remova os itens que não deseja adicionar.
@@ -162,12 +181,12 @@ export default function NotaRevisaoModal({
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={{ gap: 10 }}
           >
-            {itens.length === 0 ? (
+            {incluidos.length === 0 ? (
               <Text style={{ color: colors.muted }}>
                 Nenhum item será adicionado à despensa.
               </Text>
             ) : null}
-            {itens.map((item, indice) => (
+            {incluidos.map((item, indice) => (
               <View
                 key={item.id}
                 style={{
@@ -329,6 +348,38 @@ export default function NotaRevisaoModal({
                 )}
               </View>
             ))}
+            {deFora.length ? (
+              <View style={{ gap: 6 }}>
+                <Text style={{ color: colors.muted }}>
+                  Não parecem alimento e ficam de fora:
+                </Text>
+                {deFora.map((item) => (
+                  <View
+                    key={item.id}
+                    style={{
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 8,
+                    }}
+                  >
+                    <Text style={{ flex: 1, color: colors.muted }}>
+                      {item.descricao}
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Incluir ${item.descricao} mesmo assim`}
+                      disabled={ocupada}
+                      onPress={() => incluir(item.id)}
+                      style={{ padding: 8 }}
+                    >
+                      <Text style={{ color: colors.text, fontWeight: "600" }}>
+                        Incluir
+                      </Text>
+                    </Pressable>
+                  </View>
+                ))}
+              </View>
+            ) : null}
           </ScrollView>
 
           {erroValidacao || erro ? (

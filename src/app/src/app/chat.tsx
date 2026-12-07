@@ -14,6 +14,7 @@ import ChatMensagem from "../features/chat/components/ChatMensagem";
 import { useChat } from "../features/chat/hooks/useChat";
 import NotaRevisaoModal from "../features/notas/components/NotaRevisaoModal";
 import { useEnvioNota } from "../features/notas/hooks/useEnvioNota";
+import type { OrigemDaFoto } from "../features/notas/selecionarFoto";
 import ReceitaResultadoModal from "../features/receitas/components/ReceitaResultadoModal";
 import type { ReceitaDaResposta } from "../features/receitas/types";
 import { colors } from "../theme/colors";
@@ -28,6 +29,11 @@ export default function ChatPage() {
   const notas = useEnvioNota();
   const rolagem = useRef<ComponentRef<typeof ScrollView>>(null);
   const [aberta, setAberta] = useState<ReceitaAberta | null>(null);
+
+  async function enviarNota(origem: OrigemDaFoto) {
+    const notaId = await chat.enviarFoto(origem);
+    if (notaId) await notas.abrirRascunho(notaId);
+  }
 
   return (
     <KeyboardAvoidingView
@@ -89,16 +95,16 @@ export default function ChatPage() {
             <AppButton
               title="Foto da nota"
               variant="secondary"
-              disabled={notas.enviando}
-              onPress={() => void notas.escolherFoto("camera")}
+              disabled={chat.enviando}
+              onPress={() => void enviarNota("camera")}
             />
           </View>
           <View style={{ flex: 1 }}>
             <AppButton
               title="Da galeria"
               variant="secondary"
-              disabled={notas.enviando}
-              onPress={() => void notas.escolherFoto("galeria")}
+              disabled={chat.enviando}
+              onPress={() => void enviarNota("galeria")}
             />
           </View>
         </View>

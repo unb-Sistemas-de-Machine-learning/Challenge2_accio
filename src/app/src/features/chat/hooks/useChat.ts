@@ -2,6 +2,8 @@ import { useRef, useState } from "react";
 import { lerPerfilSalvo, requisitarApi } from "../../../api/cliente";
 import type { PerfilSalvo } from "../../../api/cliente";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
+import { selecionarFoto } from "../../notas/selecionarFoto";
+import type { OrigemDaFoto } from "../../notas/selecionarFoto";
 import { lerRespostaDoChat } from "../../receitas/types";
 import type { ReceitaDaResposta } from "../../receitas/types";
 
@@ -42,16 +44,15 @@ export function useChat() {
     setMensagens((atuais) => [...atuais, { ...mensagem, id }]);
   }
 
-  async function enviar() {
-    const pergunta = texto.trim();
-    if (!pergunta || enviando) return;
-
-    setTexto("");
+  async function pedir(
+    naTela: string,
+    montarCorpo: (perfil: PerfilSalvo) => Record<string, string>,
+  ): Promise<number | null> {
     setErro("");
     setEnviando(true);
     acrescentar({
       autor: "voce",
-      texto: pergunta,
+      texto: naTela,
       receitas: [],
       mostrarNutricao: false,
     });
@@ -76,7 +77,7 @@ export function useChat() {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            mensagem: comRestricoes(pergunta, perfil),
+            ...montarCorpo(perfil),
             perfil: perfil.perfil,
             conversa_id: conversaId.current,
             nota_id: null,
@@ -94,18 +95,63 @@ export function useChat() {
         autor: "assistente",
         texto: resultado.resposta.replace(/\*\*/g, ""),
         receitas: resultado.receitas_citadas,
-        mostrarNutricao: perfil.perfil === "nutricao",
+        mostrarNutricao:
+          perfil.perfil === "nutricao" && resultado.rascunho_nota_id === null,
       });
+      return resultado.rascunho_nota_id;
     } catch (falha) {
       setErro(
         `Não foi possível responder: ${
           falha instanceof Error ? falha.message : String(falha)
         }`,
       );
+      return null;
     } finally {
       setEnviando(false);
     }
   }
 
-  return { mensagens, texto, setTexto, enviando, erro, enviar };
+  async function enviar() {
+    const pergunta = texto.trim();
+    if (!pergunta || enviando) return;
+
+    setTexto("");
+    await pedir(pergunta, (perfil) => ({
+      mensagem: comRestricoes(pergunta, perfil),
+    }));
+  }
+
+  async function enviarFoto(origem: OrigemDaFoto): Promise<number | null> {
+    if (enviando) return null;
+
+    const selecao = await selecionarFoto(origem, {
+      base64: true,
+      quality: 0.6,
+    });
+    if (!selecao) return null;
+    if ("aviso" in selecao) {
+      setErro(selecao.aviso);
+      return null;
+    }
+
+    const { base64 } = selecao.imagem;
+    if (!base64) {
+      setErro("Não foi possível preparar a foto.");
+      return null;
+    }
+    return pedir("Foto da nota", () => ({
+      mensagem: "Segue a foto da minha nota.",
+      imagem_base64: base64,
+    }));
+  }
+
+  return {
+    mensagens,
+    texto,
+    setTexto,
+    enviando,
+    erro,
+    enviar,
+    enviarFoto,
+  };
 }

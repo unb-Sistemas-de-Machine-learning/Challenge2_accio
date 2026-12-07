@@ -3,6 +3,8 @@ import { File as ExpoFile } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import { requisitarApi } from "../../../api/cliente";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
+import { selecionarFoto } from "../selecionarFoto";
+import type { OrigemDaFoto } from "../selecionarFoto";
 import { lerRascunhoDaNota } from "../types";
 import type { ItemConfirmacaoNota, RascunhoDaNota } from "../types";
 
@@ -138,45 +140,32 @@ export function useEnvioNota() {
     }
   }
 
-  async function escolherFoto(origem: "galeria" | "camera") {
+  async function escolherFoto(origem: OrigemDaFoto) {
+    setResultado("");
+    setErro("");
+
+    const selecao = await selecionarFoto(origem);
+    if (!selecao) return;
+    if ("aviso" in selecao) {
+      setResultado(selecao.aviso);
+      return;
+    }
+    await enviarImagem(selecao.imagem);
+  }
+
+  async function abrirRascunho(notaId: number) {
     setResultado("");
     setErro("");
 
     try {
-      if (origem === "camera") {
-        const permissao = await ImagePicker.requestCameraPermissionsAsync();
-        if (!permissao.granted) {
-          setResultado("Permita o acesso à câmera para tirar uma foto da nota.");
-          return;
-        }
-      } else {
-        const permissao = await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permissao.granted) {
-          setResultado("Permita o acesso às fotos para anexar uma nota.");
-          return;
-        }
+      const resposta = await requisitar(`/notas/${notaId}`);
+      const novoRascunho = lerRascunhoDaNota(await resposta.json());
+      if (!novoRascunho) {
+        throw new Error("A API retornou um rascunho de nota inválido.");
       }
-
-      const selecao =
-        origem === "camera"
-          ? await ImagePicker.launchCameraAsync({
-              mediaTypes: ["images"],
-              quality: 0.8,
-            })
-          : await ImagePicker.launchImageLibraryAsync({
-              mediaTypes: ["images"],
-              quality: 0.8,
-            });
-
-      if (!selecao.canceled) {
-        await enviarImagem(selecao.assets[0]);
-      }
-    } catch (erro) {
-      setResultado(
-        `Não foi possível abrir ${
-          origem === "camera" ? "a câmera" : "as fotos"
-        }: ${mensagemDoErro(erro)}`,
-      );
+      setRascunho(novoRascunho);
+    } catch (falha) {
+      setResultado(`Não foi possível abrir a revisão: ${mensagemDoErro(falha)}`);
     }
   }
 
@@ -188,6 +177,7 @@ export function useEnvioNota() {
     cancelando,
     erro,
     escolherFoto,
+    abrirRascunho,
     concluirNota,
     cancelarNota,
   };
