@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from uuid import UUID
 
 from agentes.banco import abrir_conexao
-from agentes.codificador import codificar
+from agentes.codificador import codificar, reordenar
 from agentes.config import carregar_configuracao
 from agentes.inventario import criar_agente_de_inventario
 from agentes.llm import criar_modelo
@@ -65,7 +65,7 @@ class ServicoDeChat:
         grafo = criar_supervisor(
             llm,
             criar_agente_de_inventario(llm, abrir_conexao, ocr),
-            criar_agente_de_receitas(llm, abrir_conexao, codificar),
+            criar_agente_de_receitas(llm, abrir_conexao, codificar, reordenar),
         )
         montar = criar_montador_de_receitas(llm, abrir_conexao)
         grafo.versoes_dos_prompts["receitas_citadas"] = montar.versao_do_prompt

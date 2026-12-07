@@ -37,7 +37,7 @@ Todas importam os **mesmos serviços** que a API usa (decisão D9), em processo,
 | Inventário | `remover_item` | Remove um item |
 | Inventário | `ler_nota` | Lê a foto com o OCR, checa repetição e cria o rascunho para revisão |
 | Receitas | `consultar_despensa` | A mesma tool de leitura do Inventário |
-| Receitas | `buscar_receitas` | Busca híbrida (RRF) do RAG, 5 melhores, com filtros |
+| Receitas | `buscar_receitas` | Busca híbrida (RRF) com re-rank, 5 melhores, com filtros |
 | Receitas | `cruzar_com_despensa` | Diz o que a receita tem, o que falta e a cobertura |
 | Receitas | `ver_receita` | Ingredientes com quantidade e modo de preparo |
 
@@ -158,7 +158,7 @@ A imagem chega à tool pela configuração da execução, como o `usuario_id`: e
 - **Cruzamento aproximado.** Casa por texto nos dois sentidos ("chicken breast" cobre "chicken"). Pode haver falso positivo ("sun dried tomatoes" cobre "tomate") e não reconhece sinônimos nem marcas.
 - **A tradução da despensa depende do modelo.** Se ele traduzir mal um item, a receita aparece com ingrediente faltando que o usuário tem.
 - **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; entram na estimativa de custo da S3-12.
-- **Sem re-rank.** As 5 receitas são as 5 primeiras do RRF; o cross-encoder entra na S2-13.
+- **Re-rank sem ganho medido.** O cross-encoder está ligado, mas empatou com a busca híbrida nas 30 consultas ([`avaliacao-busca.md`](avaliacao-busca.md)).
 - **Porteiro por lista de termos.** Produto fora da lista, abreviação incomum ou erro de mais de uma letra passam; o usuário decide na revisão. O `nota_id` do pedido de chat continua sem uso.
 - **Latência.** Um pedido de receitas faz de 4 a 8 chamadas ao LLM no especialista e mais uma para montar as receitas; a resposta é síncrona e leva dezenas de segundos (medição na S3-12).
 - **Memória em processo.** Reiniciar a API apaga as conversas.

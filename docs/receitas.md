@@ -177,7 +177,7 @@ Função `buscar(conexao, consulta, codificar, filtros)` em [`busca.py`](../src/
 
 1. Três listas de até 50 receitas, todas com os mesmos filtros: por palavra, por título parecido e por significado.
 2. Fusão por **Reciprocal Rank Fusion**: cada receita soma `1 / (60 + posição)` em cada lista onde aparece. Empates são resolvidos pelo `id`.
-3. Devolve as 20 melhores. O re-rank dessas 20 é a etapa S2-13.
+3. Devolve as 20 melhores. O agente de Receitas passa essas 20 pelo re-rank (cross-encoder) e fica com 5. Medição em [`avaliacao-busca.md`](avaliacao-busca.md).
 
 A fusão fica em Python ([`fusao.py`](../src/rag/receitas/fusao.py)), o que permite testá-la sem banco. Os valores dos filtros são enviados como parâmetros, nunca concatenados no SQL. As três listas rodam na mesma transação, e os ajustes do banco valem só dentro dela.
 

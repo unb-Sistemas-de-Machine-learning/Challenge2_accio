@@ -14,6 +14,7 @@ from langchain_core.messages import BaseMessage, ToolMessage
 from langgraph.config import get_config
 from pydantic import BaseModel, Field
 from receitas.embeddings import Codificador
+from receitas.rerank import Reordenador
 
 from agentes.banco import AbrirConexao
 from agentes.ferramentas.inventario import criar_consulta_da_despensa
@@ -74,7 +75,10 @@ def cruzamentos_do_turno(
 
 
 def criar_agente_de_receitas(
-    modelo: BaseChatModel, abrir_conexao: AbrirConexao, codificar: Codificador
+    modelo: BaseChatModel,
+    abrir_conexao: AbrirConexao,
+    codificar: Codificador,
+    reordenar: Reordenador | None = None,
 ):
     prompt, versao = carregar_prompt(NOME)
     perfis = {perfil: carregar_prompt(f"perfil_{perfil}") for perfil in PERFIS}
@@ -88,7 +92,7 @@ def criar_agente_de_receitas(
         modelo,
         [
             criar_consulta_da_despensa(abrir_conexao),
-            *criar_ferramentas_de_receitas(abrir_conexao, codificar),
+            *criar_ferramentas_de_receitas(abrir_conexao, codificar, reordenar),
         ],
         middleware=[
             prompt_do_dia,

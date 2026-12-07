@@ -361,3 +361,23 @@ Cada candidato mostra o julgamento feito pela IA: `[x]` relevante, `[ ]` não re
 - [ ] 28. **nua whole wheat cake with malva cream** — flour, whole wheat flour, sugar, eggs, sunflower oil, baking powder, grated lemon peel, salt, egg, soy milk, sugar, flour
 - [x] 29. **one bowl cranberry cheddar biscuits** — cooking oil spray, all purpose flour, all purpose flour, baking powder, baking soda, salt, black pepper, unsalted butter, whole milk, cranberries, shredded sharp cheddar cheese, all purpose flour, all
 - [ ] 30. **paleo lemon bars** — unsalted butter, almond flour, arrowroot flour, coconut flour, coconut sugar, salt, unsalted butter, large eggs, honey, large eggs, arrowroot flour, vanilla extract, grated lemon zest, lemon juice, un
+
+## Julgamentos acrescentados em 07/12 (S2-13)
+
+Receitas que a avaliação retornou e que não estavam no conjunto. Revise como as demais.
+
+- [ ] r04 "pumpkin soup": **easy pumpkin spice granola** — uncooked quinoa, rolled oats, ground flaxseeds, pepitas, chopped pecans, dried cranberries, real maple syrup, pumpkin puree, oil, pumpkin spice, cinnamon, kosher salt, vanilla extract
+- [x] r07 "avocado recipes": **avocado cream pasta with chicken and bacon** — whole wheat pasta, avocado, lemon, olive oil, garlic, fresh parsley, bacon, chicken breast tenders, paprika, cayenne, salt, pepper
+- [x] r07 "avocado recipes": **avocado salad with citrus vinaigrette** — extra virgin olive oil, lemon or lime, navel orange, garlic, oregano, kosher salt and fresh pepper, hass avocado, red onion, cucumber, mato, mixed baby greens
+- [x] r07 "avocado recipes": **gaby dalkin's avocado cilantro hummus** — soaked and cooked chickpeas or 15 ounce can chickpeas, rinsed and drained, ripe haas avocado, extra virgin olive oil, fresh chopped cilantro, jalapeno chili pepper, seeded and chopped, fresh lemon jui
+- [ ] r10 "italian pasta with tomato sauce": **italian pasta stew** — johnsonville italian mild sausage links, olive oil, onion, red potatoes, carrot, diced tomatoes, water, rotini, zucchini, parmesan cheese
+- [ ] r13 "japanese recipe": **japanese chicken salad** — chicken breasts, cabbage, scallions, ramen noodles, green pepper, cilantro, sesame oil, rice wine, white sugar, water chestnuts, soy sauce, butter, slivered almonds, sesame seeds
+- [ ] r14 "chocolate dessert": **european style hot chocolate** — milk chocolate, bittersweet chocolate, granulated sugar, cornstarch, milk, vanilla extract
+- [x] r18 "fluffy pancakes": **poppy seed pancakes** — all purpose flour, sugar, baking soda, salt, warm lowfat milk, plus more if needed, melted butter, plus more butter for serving, egg, greek yogurt, vanilla, poppy seeds, nonstick cooking oil spray, ve
+- [ ] r19 "pasta without meat": **orecchiette pasta with chicken sausage and broccoli** — package italian chicken sausage, uncooked orecchiette pasta, fresh broccoli florets, garlic, grated pecorino romano or parmesan cheese, olive oil, kosher salt and fresh cracked pepper
+- [ ] r20 "vegan dessert": **roasted vegan thanksgiving feast platter** — nonstick cooking spray, butternut squash, cauliflower, olive oil, maple syrup, ground cumin, ground coriander, salt, black pepper, brussels sprouts, fennel bulbs, nonstick cooking spray, olive oil, sa
+- [ ] r22 "dairy free dish": **dal bukhara** — coriander seeds, cumin seeds, fennel seeds, piece cassia or cinnamon stick, whole cloves, green cardamom pods, seeds removed and pods discarded, dried chiles de arbol, paprika, water, plus 3 cups hot 
+- [ ] r23 "something to warm me up on a cold day": **day at the beach ice cream cake** — breyers chocolate ice cream, vanilla creme sandwich cookies
+- [ ] r26 "chiken fryed rice": **pineapple shrimp fried rice** — cooked brown rice, oil, large peeled and deveined shrimp, fresh pineapple, large scallions, garlic, fresh chili pepper or jalepeno, soy sauce, fish sauce, cilantro for garnish
+- [ ] r27 "spagheti carbonara": **fusilli with sausage and mushrooms** — sweet italian sausage links, cut into, bertolli classico olive oil, sliced mushrooms, bertolli tomato and basil sauce, spiral pasta, cooked and drained, grated parmesan cheese
+- [x] r28 "rice beans eggs": **shrimp fried rice** — butter, shrimp, eggs, onion, medium carrots, frozen peas, garlic, rice, low sodium soy sauce, oyster sauce, black pepper, sesame oil

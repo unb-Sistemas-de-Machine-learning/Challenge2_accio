@@ -166,3 +166,16 @@ def test_receita_sem_ingrediente_comparavel_nao_afirma_cobertura(ferramentas, re
     )
 
     assert resultado["cobertura"] is None
+
+
+def test_com_reordenador_a_busca_segue_a_ordem_dele(receitas, abrir_conexao):
+    def prefere_sopa(_consulta, textos):
+        return [1.0 if "soup" in texto else 0.0 for texto in textos]
+
+    tools = criar_ferramentas_de_receitas(abrir_conexao, codificar_falso, prefere_sopa)
+    busca = next(t for t in tools if t.name == "buscar_receitas")
+
+    resultado = busca.invoke({"consulta": "chicken rice"})
+
+    assert len(resultado) <= RESULTADOS_POR_BUSCA
+    assert "soup" in resultado[0]["titulo"]
