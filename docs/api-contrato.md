@@ -4,7 +4,7 @@ O contrato foi escrito **antes** da implementação, para o app e os agentes ava
 
 ## Modo mock
 
-Com `MOCK=1` (variável de ambiente), cada rota responde com o **exemplo do contrato**, sem banco nem OCR. Sem `MOCK`, a despensa, as notas e o `/ocr` usam o banco e o OCR reais (S2-06 e S2-07); o chat responde `501` com `codigo: nao_implementado` até a S2-14.
+Com `MOCK=1` (variável de ambiente), cada rota responde com o **exemplo do contrato**, sem banco nem OCR. Sem `MOCK`, a despensa, as notas e o `/ocr` usam o banco e o OCR reais (S2-06 e S2-07); o chat usa os agentes quando `AGENTES_LIGADOS=1` (S3-02; ver [`agentes.md`](agentes.md#perfis-e-o-endpoint-de-chat-s3-02)) e responde `501` com `codigo: nao_implementado` sem essa variável.
 
 ```bash
 # local
@@ -14,7 +14,7 @@ cd src/api && MOCK=1 uvicorn app.main:app --port 8000
 docker compose -f compose.yaml -f compose.mock.yaml up --build api
 ```
 
-O mock do chat devolve uma receita de exemplo fixa; os valores nutricionais são estimativas por porção. Fora do modo mock, o chat continua respondendo `501` até a integração com os agentes.
+O mock do chat devolve uma receita de exemplo fixa; os valores nutricionais são estimativas por porção. Fora do modo mock, com `AGENTES_LIGADOS=1`, a resposta vem do supervisor, e as receitas citadas são montadas com os números do acervo.
 
 ## Rotas
 

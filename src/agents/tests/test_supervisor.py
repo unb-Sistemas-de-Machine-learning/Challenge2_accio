@@ -215,10 +215,15 @@ def test_as_receitas_citadas_chegam_ao_turno_e_somem_no_seguinte():
     busca = ToolMessage(
         content='[{"id": 7}, {"id": 8}]', name="buscar_receitas", tool_call_id="b"
     )
+    cruzamento = ToolMessage(
+        content='{"receita_id": 7, "tem": ["rice"], "falta": []}',
+        name="cruzar_com_despensa",
+        tool_call_id="c",
+    )
     receitas = AgenteFalso(
         "texto interno",
         estruturada=RespostaDeReceitas(resposta="Faça a 7.", receitas_citadas=[7, 42]),
-        mensagens_extras=[busca],
+        mensagens_extras=[busca, cruzamento],
     )
     grafo = criar_supervisor(
         ModeloFalso(
@@ -233,4 +238,6 @@ def test_as_receitas_citadas_chegam_ao_turno_e_somem_no_seguinte():
 
     assert primeiro["resposta"] == "Faça a 7."
     assert primeiro["receitas_citadas"] == [7]
+    assert primeiro["cruzamentos"] == [{"receita_id": 7, "tem": ["rice"], "falta": []}]
     assert segundo["receitas_citadas"] == []
+    assert segundo["cruzamentos"] == []

@@ -10,6 +10,7 @@ from agentes.receitas import (
     CHAMADAS_POR_TOOL_POR_TURNO,
     RespostaDeReceitas,
     criar_agente_de_receitas,
+    cruzamentos_do_turno,
     receitas_citadas_validas,
 )
 
@@ -208,3 +209,30 @@ def test_sem_busca_no_turno_nenhuma_receita_e_aceita():
     resposta = RespostaDeReceitas(resposta="...", receitas_citadas=[1, 2])
 
     assert receitas_citadas_validas(resposta, []) == []
+
+
+def _cruzamento(receita_id, tem):
+    return ToolMessage(
+        content=json.dumps({"receita_id": receita_id, "tem": tem, "falta": []}),
+        name="cruzar_com_despensa",
+        tool_call_id=f"c{receita_id}{tem}",
+    )
+
+
+def test_fica_o_ultimo_cruzamento_de_cada_receita_citada_na_ordem_citada():
+    mensagens = [
+        _cruzamento(3, ["rice"]),
+        _cruzamento(5, ["egg"]),
+        _cruzamento(3, ["rice", "chicken"]),
+        _cruzamento(8, ["milk"]),
+        ToolMessage(
+            content="erro qualquer", name="cruzar_com_despensa", tool_call_id="x"
+        ),
+    ]
+
+    cruzamentos = cruzamentos_do_turno(mensagens, [5, 3])
+
+    assert [(c["receita_id"], c["tem"]) for c in cruzamentos] == [
+        (5, ["egg"]),
+        (3, ["rice", "chicken"]),
+    ]

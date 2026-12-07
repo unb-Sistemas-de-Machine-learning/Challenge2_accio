@@ -1510,7 +1510,7 @@
     },
     "/chat": {
       "post": {
-        "description": "Uma mensagem do usuário ao supervisor. Resposta síncrona, sem streaming.",
+        "description": "Uma mensagem do usuário ao supervisor. Resposta síncrona, sem streaming.\n\nSem `conversa_id`, abre uma conversa nova e devolve o id para as próximas\nmensagens. A conversa fica separada por usuário.",
         "operationId": "conversar_chat_post",
         "requestBody": {
           "content": {

@@ -1,3 +1,4 @@
+import json
 import re
 
 from langchain.agents import create_agent
@@ -51,6 +52,25 @@ def receitas_citadas_validas(
         id_ for id_ in dict.fromkeys(resposta.receitas_citadas) if id_ in encontradas
     ]
     return validas[:MAXIMO_DE_RECEITAS]
+
+
+def cruzamentos_do_turno(
+    mensagens: list[BaseMessage], receitas_citadas: list[int]
+) -> list[dict]:
+    """O último cruzamento com a despensa de cada receita citada, para montar a resposta."""
+    por_receita = {}
+    for mensagem in mensagens:
+        if not (
+            isinstance(mensagem, ToolMessage) and mensagem.name == "cruzar_com_despensa"
+        ):
+            continue
+        try:
+            cruzamento = json.loads(str(mensagem.content))
+        except json.JSONDecodeError:
+            continue
+        if cruzamento.get("receita_id") in receitas_citadas:
+            por_receita[cruzamento["receita_id"]] = cruzamento
+    return [por_receita[id_] for id_ in receitas_citadas if id_ in por_receita]
 
 
 def criar_agente_de_receitas(

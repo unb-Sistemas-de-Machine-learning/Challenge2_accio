@@ -10,6 +10,7 @@ from app.mock import modo_mock
 from app.modelos import Saude
 from app.routers import auth, chat, despensa, notas, ocr, perfil
 from app.seguranca import obter_chave_jwt
+from app.servicos.chat import carregar_servico_de_chat
 from app.servicos.ocr import carregar_servico_de_ocr
 
 DESCRICAO = (
@@ -23,6 +24,7 @@ DESCRICAO = (
 async def ciclo_de_vida(aplicacao: FastAPI):
     obter_chave_jwt()
     aplicacao.state.ocr = None if modo_mock() else carregar_servico_de_ocr()
+    aplicacao.state.chat = None if modo_mock() else carregar_servico_de_chat()
     yield
 
 

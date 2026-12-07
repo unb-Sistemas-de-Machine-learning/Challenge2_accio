@@ -10,7 +10,7 @@ from langgraph.graph import END, START, MessagesState, StateGraph
 from pydantic import BaseModel, Field
 
 from agentes.prompts import carregar_prompt
-from agentes.receitas import receitas_citadas_validas
+from agentes.receitas import cruzamentos_do_turno, receitas_citadas_validas
 from agentes.usuario import PERFIL_PADRAO
 
 NOME = "supervisor"
@@ -46,6 +46,7 @@ class Estado(MessagesState):
     rota: list[str]
     etapas: list[str]
     receitas_citadas: list[int]
+    cruzamentos: list[dict]
 
 
 def criar_supervisor(
@@ -64,12 +65,14 @@ def criar_supervisor(
                 "rota": decisao.etapas,
                 "etapas": decisao.etapas,
                 "receitas_citadas": [],
+                "cruzamentos": [],
             }
         texto = decisao.resposta or RESPOSTA_SEM_DECISAO
         return {
             "rota": [],
             "etapas": [],
             "receitas_citadas": [],
+            "cruzamentos": [],
             "messages": [AIMessage(texto)],
         }
 
@@ -89,6 +92,7 @@ def criar_supervisor(
                 **saida,
                 "messages": [AIMessage(estruturada.resposta)],
                 "receitas_citadas": citadas,
+                "cruzamentos": cruzamentos_do_turno(resultado["messages"], citadas),
             }
 
         return no
@@ -158,6 +162,7 @@ def conversar(
             "resposta": RESPOSTA_DE_FALHA,
             "rota": [],
             "receitas_citadas": [],
+            "cruzamentos": [],
             "estado": None,
             "erro": type(erro).__name__,
         }
@@ -175,6 +180,7 @@ def conversar(
         "resposta": "\n\n".join(reversed(do_turno)),
         "rota": estado["rota"],
         "receitas_citadas": estado.get("receitas_citadas", []),
+        "cruzamentos": estado.get("cruzamentos", []),
         "estado": estado,
         "erro": None,
     }
