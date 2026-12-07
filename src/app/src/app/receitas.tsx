@@ -27,6 +27,7 @@ export default function ReceitasPage() {
       {receitas.receita ? (
         <ReceitaResultadoModal
           receita={receitas.receita}
+          mostrarNutricao={receitas.mostrarNutricao}
           onFechar={receitas.fecharModal}
         />
       ) : null}

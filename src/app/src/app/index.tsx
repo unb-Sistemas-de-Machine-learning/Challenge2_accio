@@ -11,6 +11,12 @@ const paginas = [
     icone: "shopping-basket",
   },
   {
+    titulo: "Chat",
+    caminho: "/chat",
+    descricao: "Converse sobre a despensa e receitas",
+    icone: "comments",
+  },
+  {
     titulo: "Receitas",
     caminho: "/receitas",
     descricao: "Prepare uma busca de receitas",

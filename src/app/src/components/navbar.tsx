@@ -9,6 +9,7 @@ import { colors } from "../theme/colors";
 const ROTAS = [
   { titulo: "Início", caminho: "/", grupo: "Navegação" },
   { titulo: "Despensa", caminho: "/despensa", grupo: "Principais" },
+  { titulo: "Chat", caminho: "/chat", grupo: "Principais" },
   { titulo: "Receitas", caminho: "/receitas", grupo: "Principais" },
   { titulo: "Perfil", caminho: "/perfil", grupo: "Conta" },
   { titulo: "Health", caminho: "/health", grupo: "Test" },

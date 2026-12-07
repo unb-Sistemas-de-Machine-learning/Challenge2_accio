@@ -13,6 +13,7 @@ import type { ReceitaDaResposta } from "../types";
 
 type Props = {
   receita: ReceitaDaResposta;
+  mostrarNutricao: boolean;
   onFechar: () => void;
 };
 
@@ -23,7 +24,11 @@ function valorNutricional(valor: number | null, unidade: string): string {
   return `${valor.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} ${unidade}`;
 }
 
-export default function ReceitaResultadoModal({ receita, onFechar }: Props) {
+export default function ReceitaResultadoModal({
+  receita,
+  mostrarNutricao,
+  onFechar,
+}: Props) {
   const [secao, setSecao] = useState<Secao | null>(null);
   const [erroLink, setErroLink] = useState("");
   const nutricional = receita.valores_nutricionais;
@@ -169,24 +174,26 @@ export default function ReceitaResultadoModal({ receita, onFechar }: Props) {
                   Modo de preparo
                 </Text>
               </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: secao === "nutricao" }}
-                onPress={() =>
-                  setSecao(secao === "nutricao" ? null : "nutricao")
-                }
-                style={botaoSecaoStyle(secao === "nutricao")}
-              >
-                <Text
-                  style={{
-                    color: colors.text,
-                    fontWeight: "600",
-                    textAlign: "center",
-                  }}
+              {mostrarNutricao ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: secao === "nutricao" }}
+                  onPress={() =>
+                    setSecao(secao === "nutricao" ? null : "nutricao")
+                  }
+                  style={botaoSecaoStyle(secao === "nutricao")}
                 >
-                  Valores nutricionais
-                </Text>
-              </Pressable>
+                  <Text
+                    style={{
+                      color: colors.text,
+                      fontWeight: "600",
+                      textAlign: "center",
+                    }}
+                  >
+                    Valores nutricionais
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
 
             {secao === "preparo" ? (
@@ -202,7 +209,7 @@ export default function ReceitaResultadoModal({ receita, onFechar }: Props) {
               </View>
             ) : null}
 
-            {secao === "nutricao" ? (
+            {mostrarNutricao && secao === "nutricao" ? (
               <View style={{ gap: 8 }}>
                 <Text style={{ color: colors.text, fontWeight: "700" }}>
                   Valores por porção
@@ -222,7 +229,8 @@ export default function ReceitaResultadoModal({ receita, onFechar }: Props) {
                   </View>
                 ))}
                 <Text style={{ color: colors.muted, fontSize: 12 }}>
-                  Valores estimados não são aconselhamento nutricional.
+                  Calorias e nutrientes são estimativas, em parte feitas por IA, e
+                  podem errar. Não são aconselhamento nutricional.
                 </Text>
               </View>
             ) : null}

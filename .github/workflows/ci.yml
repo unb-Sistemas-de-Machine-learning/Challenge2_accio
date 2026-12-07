@@ -216,6 +216,30 @@ jobs:
       - name: Testes
         run: pytest -rs
 
+  app:
+    name: App (tipos e lint)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: src/app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: src/app/package-lock.json
+
+      - name: Instala dependências
+        run: npm ci
+
+      - name: Tipos
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npx expo lint
+
   segredos:
     name: Varredura de segredos
     runs-on: ubuntu-latest
