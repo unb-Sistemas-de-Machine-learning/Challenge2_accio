@@ -5,6 +5,7 @@ from falsos import codificar_falso
 from agentes.ferramentas.receitas import (
     RESULTADOS_POR_BUSCA,
     criar_ferramentas_de_receitas,
+    mesmo_produto,
 )
 
 
@@ -179,3 +180,43 @@ def test_com_reordenador_a_busca_segue_a_ordem_dele(receitas, abrir_conexao):
 
     assert len(resultado) <= RESULTADOS_POR_BUSCA
     assert "soup" in resultado[0]["titulo"]
+
+
+@pytest.mark.parametrize(
+    "ingrediente, item",
+    [
+        ("unsweetened almond milk", "milk"),
+        ("non dairy milk", "milk"),
+        ("spring onions", "onion"),
+        ("french fried onions", "onion"),
+        ("tomato paste", "tomatoes"),
+        ("tomato pure", "tomatoes"),
+        ("ragu pasta sauce", "pasta"),
+        ("green beans", "beans"),
+        ("peeled sweet potatoes", "potatoes"),
+        ("brown rice noodles", "rice"),
+        ("rice noodles", "noodles"),
+        ("knorr rice sides buffalo chicken", "rice"),
+        ("basic egg pasta dough", "pasta"),
+        ("chicken broth", "chicken"),
+        ("tomatoes", "tomato sauce"),
+    ],
+)
+def test_produto_derivado_nao_conta_como_o_ingrediente(ingrediente, item):
+    assert not mesmo_produto(ingrediente, item)
+
+
+@pytest.mark.parametrize(
+    "ingrediente, item",
+    [
+        ("boneless skinless chicken breasts", "chicken"),
+        ("diced red onion", "onion"),
+        ("roma tomatoes", "tomatoes"),
+        ("2 milk", "milk"),
+        ("unsweetened almond milk", "almond milk"),
+        ("rolled oats", "oats"),
+        ("soy sauce", "soy sauce"),
+    ],
+)
+def test_variedade_do_mesmo_alimento_continua_contando(ingrediente, item):
+    assert mesmo_produto(ingrediente, item)

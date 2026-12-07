@@ -16,6 +16,10 @@ from agentes.prompts import carregar_prompt, preencher
 
 NOME = "inventario"
 CHAMADAS_AO_MODELO_POR_TURNO = 8
+SEM_ALTERACAO = (
+    "Não alterei a despensa. Se quiser registrar uma compra ou um item que acabou, "
+    "peça em uma mensagem separada."
+)
 
 
 def rascunho_do_turno(mensagens: list[BaseMessage]) -> int | None:
@@ -27,6 +31,36 @@ def rascunho_do_turno(mensagens: list[BaseMessage]) -> int | None:
             except json.JSONDecodeError:
                 return None
     return None
+
+
+def _quantidade(item: dict) -> str:
+    unidade = item["unidade"] if item["unidade"] == "L" else item["unidade"].lower()
+    return f"{item['quantidade']:g}".replace(".", ",") + f" {unidade}"
+
+
+def resumo_das_alteracoes(mensagens: list[BaseMessage]) -> str:
+    """O que de fato mudou na despensa no turno, segundo as ferramentas."""
+    nomes: dict[int, str] = {}
+    frases = []
+    for mensagem in mensagens:
+        if not isinstance(mensagem, ToolMessage):
+            continue
+        try:
+            dados = json.loads(str(mensagem.content))
+        except json.JSONDecodeError:
+            continue
+        if mensagem.name == "consultar_despensa":
+            nomes.update({item["id"]: item["nome"] for item in dados})
+        elif "erro" in dados:
+            continue
+        elif mensagem.name == "adicionar_item":
+            frases.append(f"Adicionei {dados['nome']}: {_quantidade(dados)}.")
+        elif mensagem.name == "atualizar_item":
+            frases.append(f"Atualizei {dados['nome']}: agora {_quantidade(dados)}.")
+        elif mensagem.name == "remover_item":
+            nome = nomes.get(dados["removido"], "um item")
+            frases.append(f"Removi {nome} da despensa.")
+    return " ".join(frases) or SEM_ALTERACAO
 
 
 def criar_agente_de_inventario(

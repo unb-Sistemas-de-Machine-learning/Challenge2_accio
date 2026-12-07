@@ -4,7 +4,7 @@ from falsos import AgenteFalso, ModeloFalso, chamada
 from langchain_core.callbacks import BaseCallbackHandler
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 
-from agentes.inventario import criar_agente_de_inventario
+from agentes.inventario import SEM_ALTERACAO, criar_agente_de_inventario
 from agentes.prompts import carregar_prompt
 from agentes.receitas import RespostaDeReceitas
 from agentes.supervisor import (
@@ -38,7 +38,7 @@ def test_o_prompt_declara_a_versao():
         (
             Decisao(etapas=["inventario", "receitas"]),
             ["inventario", "receitas"],
-            "Anotei na despensa.\n\nSugiro um omelete.",
+            f"{SEM_ALTERACAO}\n\nSugiro um omelete.",
         ),
     ],
 )
@@ -77,7 +77,50 @@ def test_o_segundo_especialista_ve_o_que_o_primeiro_respondeu():
     conversar(grafo, "comprei ovos, o que faço?", "c1")
 
     textos = [m.content for m in receitas.recebido[0]]
-    assert textos == ["comprei ovos, o que faço?", "Anotei na despensa."]
+    assert textos == ["comprei ovos, o que faço?", SEM_ALTERACAO]
+
+
+def test_no_pedido_misto_o_inventario_nao_afirma_o_que_nao_fez():
+    grafo, *_ = montar(Decisao(etapas=["inventario", "receitas"]))
+
+    saida = conversar(grafo, "trouxe batata, o que preparo?", "c1")
+
+    assert saida["resposta"] == f"{SEM_ALTERACAO}\n\nSugiro um omelete."
+
+
+def test_no_pedido_misto_o_texto_vem_do_que_as_ferramentas_fizeram(
+    abrir_conexao, conexao
+):
+    leite, ovos = (
+        conexao.execute(
+            "INSERT INTO itens_despensa (nome, quantidade, unidade, origem, usuario_id)"
+            " VALUES (%s, %s, %s, 'manual', %s) RETURNING id",
+            (nome, quantidade, unidade, USUARIO),
+        ).fetchone()[0]
+        for nome, quantidade, unidade in (("leite", 2, "L"), ("ovos", 6, "UN"))
+    )
+    especialista = ModeloFalso(
+        respostas=[
+            chamada("consultar_despensa"),
+            chamada("atualizar_item", item_id=leite, quantidade=1.5),
+            chamada("remover_item", item_id=ovos),
+            chamada("adicionar_item", nome="café", quantidade=1, unidade="PCT"),
+            chamada("remover_item", item_id=999),
+            AIMessage("Feito! Que tal um estrogonofe?"),
+        ]
+    )
+    grafo = criar_supervisor(
+        ModeloFalso(decisoes=[Decisao(etapas=["inventario", "receitas"])]),
+        criar_agente_de_inventario(especialista, abrir_conexao),
+        AgenteFalso("Sugiro um omelete."),
+    )
+
+    saida = conversar(grafo, "usei e comprei coisas", "c1", usuario_id=USUARIO)
+
+    assert saida["resposta"] == (
+        "Atualizei leite: agora 1,5 L. Removi ovos da despensa. "
+        "Adicionei café: 1 pct.\n\nSugiro um omelete."
+    )
 
 
 def test_a_conversa_continua_na_mesma_thread_e_nao_vaza_para_outra():
