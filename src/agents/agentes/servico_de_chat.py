@@ -26,7 +26,12 @@ class ServicoDeChat:
     ambiente: str = AMBIENTE_PADRAO
 
     def responder(
-        self, mensagem: str, conversa_id: str, usuario_id: UUID, perfil: str
+        self,
+        mensagem: str,
+        conversa_id: str,
+        usuario_id: UUID,
+        perfil: str,
+        imagem: bytes | None = None,
     ) -> dict:
         rastreador = self.criar_rastreador() if self.criar_rastreador else None
         saida = conversar(
@@ -38,6 +43,7 @@ class ServicoDeChat:
             tags=("app",),
             usuario_id=usuario_id,
             perfil=perfil,
+            imagem=imagem,
         )
         receitas = self.montar(
             saida["receitas_citadas"],
@@ -48,16 +54,17 @@ class ServicoDeChat:
         return {
             "resposta": saida["resposta"],
             "receitas_citadas": receitas,
+            "rascunho_nota_id": saida["rascunho_nota_id"],
             "erro": saida["erro"],
         }
 
     @classmethod
-    def carregar(cls) -> "ServicoDeChat":
+    def carregar(cls, ocr=None) -> "ServicoDeChat":
         config = carregar_configuracao()
         llm = criar_modelo(config)
         grafo = criar_supervisor(
             llm,
-            criar_agente_de_inventario(llm, abrir_conexao),
+            criar_agente_de_inventario(llm, abrir_conexao, ocr),
             criar_agente_de_receitas(llm, abrir_conexao, codificar),
         )
         montar = criar_montador_de_receitas(llm, abrir_conexao)

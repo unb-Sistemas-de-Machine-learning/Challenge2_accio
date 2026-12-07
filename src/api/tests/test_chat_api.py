@@ -12,10 +12,16 @@ class ChatFalso:
     def __init__(self, receitas=()):
         self.receitas = list(receitas)
         self.pedidos = []
+        self.imagens = []
 
-    def responder(self, mensagem, conversa_id, usuario_id, perfil):
+    def responder(self, mensagem, conversa_id, usuario_id, perfil, imagem=None):
         self.pedidos.append((mensagem, conversa_id, usuario_id, perfil))
-        return {"resposta": "Sugiro o arroz frito.", "receitas_citadas": self.receitas}
+        self.imagens.append(imagem)
+        return {
+            "resposta": "Sugiro o arroz frito.",
+            "receitas_citadas": self.receitas,
+            "rascunho_nota_id": 12 if imagem else None,
+        }
 
 
 @pytest.fixture
@@ -76,4 +82,33 @@ def test_chat_exige_login(chat):
         cliente.post("/chat", json={"mensagem": "oi", "perfil": "pratico"}).status_code
         == 401
     )
+    assert falso.pedidos == []
+
+
+def test_a_foto_chega_decodificada_e_a_resposta_aponta_o_rascunho(chat):
+    cliente, falso = chat
+
+    corpo = cliente.post(
+        "/chat",
+        json={
+            "mensagem": "minha nota",
+            "perfil": "pratico",
+            "imagem_base64": "Zm90bw==",
+        },
+    ).json()
+
+    assert falso.imagens == [b"foto"]
+    assert corpo["rascunho_nota_id"] == 12
+
+
+def test_foto_que_nao_e_base64_e_recusada(chat):
+    cliente, falso = chat
+
+    resposta = cliente.post(
+        "/chat",
+        json={"mensagem": "minha nota", "perfil": "pratico", "imagem_base64": "###"},
+    )
+
+    assert resposta.status_code == 422
+    assert resposta.json()["codigo"] == "imagem_invalida"
     assert falso.pedidos == []

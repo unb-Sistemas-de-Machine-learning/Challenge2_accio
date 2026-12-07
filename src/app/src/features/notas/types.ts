@@ -6,6 +6,7 @@ export type ItemLidoDaNota = {
   descricao: string;
   quantidade: number | null;
   unidade: Unidade;
+  alimento: boolean | null;
 };
 
 export type RascunhoDaNota = {
@@ -84,6 +85,7 @@ export function lerRascunhoDaNota(valor: unknown): RascunhoDaNota | null {
         typeof item.descricao === "string" ? item.descricao : "",
       quantidade,
       unidade: item.unidade,
+      alimento: typeof item.alimento === "boolean" ? item.alimento : null,
     });
   }
 

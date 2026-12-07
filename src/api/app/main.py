@@ -24,7 +24,9 @@ DESCRICAO = (
 async def ciclo_de_vida(aplicacao: FastAPI):
     obter_chave_jwt()
     aplicacao.state.ocr = None if modo_mock() else carregar_servico_de_ocr()
-    aplicacao.state.chat = None if modo_mock() else carregar_servico_de_chat()
+    aplicacao.state.chat = (
+        None if modo_mock() else carregar_servico_de_chat(aplicacao.state.ocr)
+    )
     yield
 
 

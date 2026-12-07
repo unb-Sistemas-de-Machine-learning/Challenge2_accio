@@ -18,7 +18,7 @@ from app.modelos import (
     RascunhoDeNota,
     StatusDaNota,
 )
-from app.servicos import despensa
+from app.servicos import despensa, porteiro
 
 TAMANHO_DA_CHAVE = 44
 TOLERANCIA_DA_CHAVE = 4
@@ -167,8 +167,9 @@ def registrar_leitura(
             with conexao.cursor() as cursor:
                 cursor.executemany(
                     """
-                    INSERT INTO itens_nota (nota_id, ordem, descricao, quantidade, unidade)
-                    VALUES (%s, %s, %s, %s, %s)
+                    INSERT INTO itens_nota
+                        (nota_id, ordem, descricao, quantidade, unidade, alimento)
+                    VALUES (%s, %s, %s, %s, %s, %s)
                     """,
                     [
                         (
@@ -177,6 +178,7 @@ def registrar_leitura(
                             item.descricao.strip() if item.descricao else None,
                             item.quantidade,
                             item.unidade,
+                            porteiro.classificar(item.descricao),
                         )
                         for ordem, item in enumerate(nota.itens, start=1)
                     ],
@@ -277,7 +279,7 @@ def confirmar(
                 )
             cursor.execute(
                 """
-                SELECT id, ordem, descricao, quantidade, unidade
+                SELECT id, ordem, descricao, quantidade, unidade, alimento
                 FROM itens_nota WHERE nota_id = %s ORDER BY ordem
                 """,
                 (nota_id,),
@@ -330,7 +332,7 @@ def confirmar(
             )
         enviados = {i.item_id for i in confirmacao.itens if i.item_id is not None}
         for item_id, lido in lidos.items():
-            if item_id not in enviados:
+            if item_id not in enviados and lido["alimento"] is not False:
                 correcoes.append(
                     (nota_id, item_id, "removido", lido["descricao"], None)
                 )

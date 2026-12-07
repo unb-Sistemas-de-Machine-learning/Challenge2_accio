@@ -70,8 +70,10 @@ agentes; sem essa variável o endpoint retorna `501`.
 A tela Chat envia o texto para `POST /chat` com o modo, as aversões/alergias e as
 preferências salvos na conta, e reaproveita o `conversa_id` para os próximos
 turnos. As receitas citadas viram cartões que abrem o mesmo modal da tela
-Receitas. Os botões **Foto da nota** e **Da galeria** usam o mesmo envio e a mesma
-revisão da Despensa. A conversa fica só na tela: ao sair do app, ela se perde.
+Receitas. Os botões **Foto da nota** e **Da galeria** mandam a imagem no próprio
+`POST /chat`: o agente de Inventário lê a nota, responde na conversa e o app abre a
+mesma revisão da Despensa. Na revisão, o que não parece alimento começa de fora,
+com a opção **Incluir**. A conversa fica só na tela: ao sair do app, ela se perde.
 
 No modo **prático**, os cartões e o modal não mostram calorias nem nutrientes. No
 modo **nutrição**, mostram, junto do aviso de que são estimativas, em parte feitas

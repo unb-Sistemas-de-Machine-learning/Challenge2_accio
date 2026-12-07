@@ -3,9 +3,12 @@ from app.modelos import (
     AtualizacaoDeItemDespensa,
     ItemDespensa,
     NovoItemDespensa,
+    RascunhoDeNota,
+    StatusDaNota,
     Unidade,
 )
-from app.servicos import despensa
+from app.servicos import despensa, ingestao, porteiro
+from app.servicos import ocr as servico_de_ocr
 from langchain_core.runnables import RunnableConfig
 from langchain_core.tools import BaseTool, tool
 from pydantic import ValidationError
@@ -14,6 +17,36 @@ from agentes.banco import AbrirConexao
 from agentes.usuario import usuario_da_execucao
 
 CAMPOS_VISIVEIS = {"id", "nome", "quantidade", "unidade"}
+SO_PELA_REVISAO = {
+    "erro": "esta mensagem traz uma nota: os itens só entram pela tela de revisão"
+}
+
+
+def _foto(config: RunnableConfig) -> bytes | None:
+    return config.get("configurable", {}).get("imagem")
+
+
+def _resumo_da_nota(rascunho: RascunhoDeNota) -> dict:
+    if rascunho.status != StatusDaNota.RASCUNHO:
+        return {"aviso": f"esta nota já foi usada e está {rascunho.status.value}"}
+    return {
+        "rascunho_nota_id": rascunho.nota_id,
+        "ja_enviada_antes": rascunho.repetida,
+        "parece_de_mercado": porteiro.parece_de_mercado(
+            [item.alimento for item in rascunho.itens]
+        ),
+        "itens_para_a_despensa": [
+            item.descricao
+            for item in rascunho.itens
+            if item.alimento is not False and item.descricao
+        ],
+        "nao_sao_alimento": [
+            item.descricao for item in rascunho.itens if item.alimento is False
+        ],
+        "itens_incompletos": sum(
+            not item.descricao or item.quantidade is None for item in rascunho.itens
+        ),
+    }
 
 
 def _para_dict(item: ItemDespensa) -> dict:
@@ -39,8 +72,28 @@ def criar_consulta_da_despensa(abrir_conexao: AbrirConexao) -> BaseTool:
     return consultar_despensa
 
 
-def criar_ferramentas_de_inventario(abrir_conexao: AbrirConexao) -> list[BaseTool]:
+def criar_ferramentas_de_inventario(
+    abrir_conexao: AbrirConexao,
+    ocr: servico_de_ocr.ServicoDeOcr | None = None,
+) -> list[BaseTool]:
     consultar_despensa = criar_consulta_da_despensa(abrir_conexao)
+
+    @tool
+    def ler_nota(config: RunnableConfig) -> dict:
+        """Lê a foto da nota fiscal anexada a esta mensagem, confere se ela já
+        foi enviada e cria um rascunho. Nada entra na despensa: o usuário
+        confere e confirma os itens na tela de revisão."""
+        usuario_id = usuario_da_execucao(config)
+        foto = _foto(config)
+        if foto is None:
+            return {"erro": "não há foto anexada a esta mensagem"}
+        try:
+            nota, _ = servico_de_ocr.ler_nota(ocr, foto)
+            with abrir_conexao() as conexao:
+                rascunho = ingestao.registrar_leitura(conexao, usuario_id, foto, nota)
+        except ErroDeApi as erro:
+            return _erro(erro)
+        return _resumo_da_nota(rascunho)
 
     @tool
     def adicionar_item(
@@ -49,6 +102,8 @@ def criar_ferramentas_de_inventario(abrir_conexao: AbrirConexao) -> list[BaseToo
         """Adiciona um item à despensa. `nome` em português, sem marca
         (ex.: "arroz"). `quantidade` maior que zero."""
         usuario_id = usuario_da_execucao(config)
+        if _foto(config):
+            return SO_PELA_REVISAO
         try:
             novo = NovoItemDespensa(nome=nome, quantidade=quantidade, unidade=unidade)
             with abrir_conexao() as conexao:
@@ -64,6 +119,8 @@ def criar_ferramentas_de_inventario(abrir_conexao: AbrirConexao) -> list[BaseToo
         o usuário usou 2, informe 4. Se a nova quantidade for zero, use
         remover_item. Descubra o `item_id` com consultar_despensa."""
         usuario_id = usuario_da_execucao(config)
+        if _foto(config):
+            return SO_PELA_REVISAO
         try:
             mudancas = AtualizacaoDeItemDespensa(quantidade=quantidade)
             with abrir_conexao() as conexao:
@@ -84,4 +141,10 @@ def criar_ferramentas_de_inventario(abrir_conexao: AbrirConexao) -> list[BaseToo
         except ErroDeApi as erro:
             return _erro(erro)
 
-    return [consultar_despensa, adicionar_item, atualizar_item, remover_item]
+    return [
+        consultar_despensa,
+        adicionar_item,
+        atualizar_item,
+        remover_item,
+        ler_nota,
+    ]

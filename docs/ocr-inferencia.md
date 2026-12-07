@@ -66,6 +66,8 @@ Com a API de pé e `OCR_REVISAO=r3` (adaptador baixado do Hugging Face na subida
 
 ## Limitações
 
+- **Marcador `<unk>`.** Quando o modelo gera um caractere fora do vocabulário, o texto sai com `<unk>` (visto em 07/12: "LENTILHA T1" lida como "LENTILHA T<unk>"). A API remove o marcador antes de mostrar o item; o caractere se perde e o usuário o corrige na revisão.
+
 - Uma foto por vez, sem fila: duas notas simultâneas disputam a CPU.
 - Os números de tempo são de um Mac; a memória e o tempo na nuvem ainda não foram medidos.
 

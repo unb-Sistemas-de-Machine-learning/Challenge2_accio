@@ -299,6 +299,12 @@ class PedidoDeChat(BaseModel):
     nota_id: int | None = Field(
         None, description="Rascunho já criado em POST /notas para o agente revisar"
     )
+    imagem_base64: str | None = Field(
+        None,
+        max_length=14_000_000,
+        description="Foto da nota (JPEG, PNG ou WebP) para o Inventário ler; "
+        "a resposta traz `rascunho_nota_id`",
+    )
 
 
 class ValoresNutricionaisReceita(BaseModel):

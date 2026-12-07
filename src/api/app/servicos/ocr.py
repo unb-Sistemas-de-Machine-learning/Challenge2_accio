@@ -15,6 +15,7 @@ TIPOS_DE_IMAGEM = {"image/jpeg", "image/png", "image/webp"}
 VARIAVEL_DA_REVISAO = "OCR_REVISAO"
 VARIAVEL_DA_PASTA = "OCR_PASTA_DOS_PESOS"
 PASTA_PADRAO = "pesos-ocr"
+TOKEN_DESCONHECIDO = "<unk>"
 
 
 class ImagemIlegivel(Exception):
@@ -51,6 +52,14 @@ def exigir_imagem(tipo: str | None) -> None:
         raise ErroDeApi(415, "tipo_nao_aceito", "Envie a foto como JPEG, PNG ou WebP.")
 
 
+def _sem_token_desconhecido(item: dict) -> dict:
+    descricao = item.get("descricao")
+    if descricao is None:
+        return item
+    limpa = " ".join(descricao.replace(TOKEN_DESCONHECIDO, " ").split())
+    return {**item, "descricao": limpa or None}
+
+
 def ler_nota(servico: ServicoDeOcr | None, conteudo: bytes) -> tuple[NotaLida, float]:
     if servico is None:
         raise ErroDeApi(
@@ -69,4 +78,6 @@ def ler_nota(servico: ServicoDeOcr | None, conteudo: bytes) -> tuple[NotaLida, f
             "nota_ilegivel",
             f"Não foi possível ler a nota: {resultado.motivo_da_invalidez}.",
         )
-    return NotaLida.model_validate(resultado.nota), resultado.segundos
+    itens = [_sem_token_desconhecido(item) for item in resultado.nota["itens"]]
+    nota = {**resultado.nota, "itens": itens}
+    return NotaLida.model_validate(nota), resultado.segundos
