@@ -11,7 +11,8 @@ TERMOS_DE_NAO_ALIMENTO = {
     "higiene": (
         "SABONETE", "SHAMPOO", "XAMPU", "CONDICIONADOR", "CREME DENTAL",
         "CR DENTAL", "PASTA DENTAL", "ESCOVA DENTAL", "ESC DENTAL", "FIO DENTAL",
-        "ENXAGUANTE", "DESODORANTE", "DESOD", "ABSORVENTE", "FRALDA", "BARBEADOR",
+        "ENXAGUANTE", "DESODORANTE", "DESOD", "ABSORVENTE", "BARBEADOR",
+        "FRALDA DESC", "FRALDA INF", "FRALDA PAMPERS", "FRALDA HUGGIES",
         "PAPEL HIGIENICO", "PAPEL HIG", "PAP HIG", "PAPEL TOALHA", "PAP TOALHA",
         "GUARDANAPO", "COTONETE",
     ),
@@ -31,11 +32,13 @@ TERMOS_DE_NAO_ALIMENTO = {
     ),
 }  # fmt: skip
 
-_PADRAO = re.compile(
-    r"\b("
-    + "|".join(t for termos in TERMOS_DE_NAO_ALIMENTO.values() for t in termos)
-    + r")\b"
-)
+_TERMOS = [t for termos in TERMOS_DE_NAO_ALIMENTO.values() for t in termos]
+_PADRAO = re.compile(r"\b(" + "|".join(_TERMOS) + r")\b")
+# Abaixo disso, uma letra de diferença já confunde com alimento (SACOLA e SACOLE).
+TAMANHO_PARA_TOLERAR_ERRO = 7
+_PALAVRAS_LONGAS = [
+    t for t in _TERMOS if " " not in t and len(t) >= TAMANHO_PARA_TOLERAR_ERRO
+]
 
 
 def _normalizar(descricao: str) -> str:
@@ -43,9 +46,29 @@ def _normalizar(descricao: str) -> str:
     return " ".join(re.sub(r"[^A-Z0-9]+", " ", sem_acento.decode().upper()).split())
 
 
+def _difere_em_ate_uma_letra(palavra: str, termo: str) -> bool:
+    if abs(len(palavra) - len(termo)) > 1:
+        return False
+    i = 0
+    while i < min(len(palavra), len(termo)) and palavra[i] == termo[i]:
+        i += 1
+    return (
+        palavra[i + 1 :] == termo[i + 1 :]
+        or palavra[i:] == termo[i + 1 :]
+        or palavra[i + 1 :] == termo[i:]
+    )
+
+
 def classificar(descricao: str | None) -> bool | None:
     """`False` quando o item não deve ir para a despensa; `None` quando o usuário decide."""
-    if descricao and _PADRAO.search(_normalizar(descricao)):
+    if not descricao:
+        return None
+    texto = _normalizar(descricao)
+    if _PADRAO.search(texto) or any(
+        _difere_em_ate_uma_letra(palavra, termo)
+        for palavra in texto.split()
+        for termo in _PALAVRAS_LONGAS
+    ):
         return False
     return None
 

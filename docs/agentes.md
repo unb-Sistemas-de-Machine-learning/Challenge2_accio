@@ -139,7 +139,7 @@ A foto da nota vai no próprio `POST /chat` (`imagem_base64`). O caminho é:
 
 1. O supervisor manda a mensagem com foto direto ao Inventário, sem chamar o modelo para decidir: o destino é sempre o mesmo.
 2. O Inventário chama `ler_nota`, que usa os **mesmos serviços** do `POST /notas`: OCR, detecção de nota repetida e gravação do rascunho.
-3. O **porteiro** marca o que não é alimento (limpeza, higiene, casa, animais, farmácia, refeição de restaurante). Se mais da metade dos itens for assim, a nota "não parece de mercado".
+3. O **porteiro** marca o que não é alimento (limpeza, higiene, casa, animais, farmácia, refeição de restaurante). Se mais da metade dos itens for assim, a nota "não parece de mercado". Como o OCR erra letras, palavras com 7 letras ou mais aceitam uma de diferença: no teste no celular (07/12), "SHAMPOO" foi lido como "SHAMPO" e passou pelo porteiro antes dessa regra. Um teste confere que nenhum alimento do catálogo é recusado.
 4. A resposta traz o texto do agente e o `rascunho_nota_id`; o app abre a tela de revisão. **Nada entra na despensa sem o usuário confirmar**, e no turno com foto as tools de adicionar e alterar recusam gravar.
 
 A imagem chega à tool pela configuração da execução, como o `usuario_id`: ela não é enviada ao modelo de linguagem, não fica na memória da conversa e não vai para o LangFuse (há teste para os três). O modelo vê as descrições dos itens lidos.
@@ -159,7 +159,7 @@ A imagem chega à tool pela configuração da execução, como o `usuario_id`: e
 - **A tradução da despensa depende do modelo.** Se ele traduzir mal um item, a receita aparece com ingrediente faltando que o usuário tem.
 - **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; entram na estimativa de custo da S3-12.
 - **Sem re-rank.** As 5 receitas são as 5 primeiras do RRF; o cross-encoder entra na S2-13.
-- **Porteiro por lista de termos.** Marca erra e abreviação incomum passa; o usuário decide na revisão. O `nota_id` do pedido de chat continua sem uso.
+- **Porteiro por lista de termos.** Produto fora da lista, abreviação incomum ou erro de mais de uma letra passam; o usuário decide na revisão. O `nota_id` do pedido de chat continua sem uso.
 - **Latência.** Um pedido de receitas faz de 4 a 8 chamadas ao LLM no especialista e mais uma para montar as receitas; a resposta é síncrona e leva dezenas de segundos (medição na S3-12).
 - **Memória em processo.** Reiniciar a API apaga as conversas.
 - **Sem vencimento.** Decisão de 06/12: o app não registra validade (a nota fiscal não traz essa data, e o cadastro manual foi retirado das telas). A coluna `validade` e o `GET /despensa/vencimentos` continuam na API, sem uso. Avisar o que está para vencer fica como trabalho futuro.

@@ -1,6 +1,11 @@
+import csv
+from pathlib import Path
+
 import pytest
 
 from app.servicos import porteiro
+
+CATALOGO = Path(__file__).parents[2] / "ocr" / "gerador" / "dados" / "catalogo.csv"
 
 
 @pytest.mark.parametrize(
@@ -13,6 +18,10 @@ from app.servicos import porteiro
         "DIPIRONA 500MG 10CPR",
         "RACAO CAO ADULTO 3KG",
         "BUFFET KG",
+        "SHAMPO SEDA 325ML",
+        "DETERGENT YPE",
+        "SABONETF DOVE",
+        "FRALDA PAMPERS M 40UN",
     ],
 )
 def test_recusa_o_que_nao_e_alimento(descricao):
@@ -29,6 +38,9 @@ def test_recusa_o_que_nao_e_alimento(descricao):
         "CAFE CAPS 10UN",
         "DETOX SUCO VERDE",
         "ALGODAO DOCE",
+        "FRALDA BOVINA KG",
+        "SACOLE DE COCO",
+        "CREME AVELA 350G",
         None,
     ],
 )
@@ -49,3 +61,17 @@ def test_nota_com_maioria_de_nao_alimentos_nao_parece_de_mercado(
     classificacoes, esperado
 ):
     assert porteiro.parece_de_mercado(classificacoes) is esperado
+
+
+def test_nenhum_alimento_do_catalogo_e_recusado():
+    with CATALOGO.open(encoding="utf-8", newline="") as arquivo:
+        produtos = list(csv.DictReader(arquivo, delimiter=";"))
+    descricoes = [
+        f"{abreviacao} {marca}"
+        for produto in produtos
+        for abreviacao in produto["abreviacoes"].split("|")
+        for marca in [*produto["marcas"].split("|"), *produto["variantes"].split("|")]
+    ]
+
+    assert len(descricoes) > 300
+    assert [d for d in descricoes if porteiro.classificar(d) is False] == []
