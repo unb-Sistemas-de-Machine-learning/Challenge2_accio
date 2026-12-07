@@ -54,6 +54,7 @@ export function usePedidoReceitas() {
   const [erro, setErro] = useState("");
   const [buscando, setBuscando] = useState(false);
   const [receita, setReceita] = useState<ReceitaDaResposta | null>(null);
+  const [mostrarNutricao, setMostrarNutricao] = useState(false);
 
   async function prepararPedido() {
     const tempo = Number(tempoPreparo);
@@ -125,6 +126,7 @@ export function usePedidoReceitas() {
         throw new Error("A API não retornou nenhuma receita.");
       }
 
+      setMostrarNutricao(perfilSalvo.perfil === "nutricao");
       setReceita(resultado.receitas_citadas[0]);
     } catch (falha) {
       setErro(
@@ -153,6 +155,7 @@ export function usePedidoReceitas() {
     erro,
     buscando,
     receita,
+    mostrarNutricao,
     fecharModal: () => setReceita(null),
     prepararPedido,
   };
