@@ -4,6 +4,7 @@ import os
 from openai import OpenAI
 
 TENTATIVAS = 3
+TEMPERATURA = 0
 
 
 class RespostaInvalida(RuntimeError):
@@ -37,6 +38,7 @@ class ClienteLLM:
                 ],
                 response_format={"type": "json_object"},
                 max_tokens=max_tokens,
+                temperature=TEMPERATURA,
             )
             conteudo = (resposta.choices[0].message.content or "").strip()
             try:

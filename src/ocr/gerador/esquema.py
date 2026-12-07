@@ -30,10 +30,12 @@ class Nota(BaseModel):
 
     @field_validator("chave_acesso", mode="before")
     @classmethod
-    def normalizar_chave_acesso(cls, valor: str | None) -> str | None:
+    def normalizar_chave_acesso(cls, valor: str | int | None) -> str | None:
         if valor is None:
             return None
-        digitos = re.sub(r"\s", "", valor)
+        if isinstance(valor, int) and not isinstance(valor, bool):
+            valor = str(valor)
+        digitos = re.sub(r"\s", "", valor) if isinstance(valor, str) else ""
         if not (digitos.isdigit() and len(digitos) == TAMANHO_CHAVE_ACESSO):
             raise ValueError(f"chave_acesso deve ter {TAMANHO_CHAVE_ACESSO} dígitos")
         return digitos

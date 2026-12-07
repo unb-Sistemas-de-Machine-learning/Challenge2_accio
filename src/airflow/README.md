@@ -4,13 +4,13 @@ Orquestração dos pipelines de dados com **Apache Airflow**.
 
 ## DAGs previstas
 1. `ingestao_receitas`: carrega e padroniza as receitas.
-2. `enriquecimento_receitas`: nutrição (TBCA), culinária, categoria e tempo de preparo.
+2. `enriquecimento_receitas`: nutrição (TACO), culinária, categoria, tempo, porções, embeddings e verificação de qualidade. Roda sozinha depois da `ingestao_receitas`, pelo Asset `receitas`.
 3. `geracao_notas_sinteticas`: gera notas sintéticas em lote e **termina publicando a versão do dataset**. O LLM aqui é uma chamada em lote, **não** é um agente.
 4. `qualidade_ocr`: mede a qualidade do OCR.
 
 O **treino do OCR é manual** (Colab ou Kaggle), não é uma DAG.
 
-**Já existe:** Airflow no Compose, uma DAG de exemplo e a `ingestao_receitas` (S2-09). **Ainda não:** as outras três DAGs acima. Como ligar e desligar está no [README da raiz](../../README.md#airflow-opcional).
+**Já existe:** Airflow no Compose, uma DAG de exemplo, a `ingestao_receitas` (S2-09) e a `enriquecimento_receitas` ([S2-12](../../docs/receitas.md#dag-enriquecimento_receitas-s2-12)). **Ainda não:** as DAGs 3 e 4. Como ligar e desligar está no [README da raiz](../../README.md#airflow-opcional).
 
 ## Organização
 | Caminho | Conteúdo |

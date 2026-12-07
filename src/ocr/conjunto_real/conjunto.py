@@ -1,12 +1,13 @@
 import json
 import os
-from dataclasses import dataclass
+from collections.abc import Callable
+from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
 from typing import Literal
 
 from PIL import Image, UnidentifiedImageError
-from pydantic import ConfigDict, ValidationError, model_validator
+from pydantic import ConfigDict, Field, ValidationError, model_validator
 
 from gerador.esquema import Nota
 from treino.dados import Amostra
@@ -26,9 +27,10 @@ class Anotacao(Nota):
 
     data: date | None = None
     enquadramento: Literal["inteira", "so_itens"] = "inteira"
-    anotado_por: str
-    conferido_por: str
-    dados_pessoais_borrados: Literal[True]
+    anotado_por: str = Field(min_length=1)
+    conferido_por: str | None = None
+    dados_pessoais_borrados: bool
+    pre_anotada_pelo_modelo: bool = False
 
     @model_validator(mode="after")
     def exigir_data_na_nota_inteira(self) -> "Anotacao":
@@ -50,12 +52,28 @@ class Problema:
     mensagem: str
 
 
+AVISO_SEM_BORRAR = "foto com dados pessoais visíveis: fica só nesta máquina"
+AVISO_SEM_CONFERENCIA = "anotação sem conferência por uma segunda pessoa"
+AVISO_PRE_ANOTADA = "anotação corrigida a partir da saída do modelo"
+DATA_EM_BRANCO = "AAAA-MM-DD"
+
+
 @dataclass(frozen=True)
 class Resultado:
     amostras: list[Amostra]
     problemas: list[Problema]
     itens: int
     enquadramentos: list[str]
+    avisos: list[Problema] = field(default_factory=list)
+
+    def contar_avisos(self) -> dict[str, int]:
+        return {
+            "sem_borrar": sum(a.mensagem == AVISO_SEM_BORRAR for a in self.avisos),
+            "sem_conferencia": sum(
+                a.mensagem == AVISO_SEM_CONFERENCIA for a in self.avisos
+            ),
+            "pre_anotada": sum(a.mensagem == AVISO_PRE_ANOTADA for a in self.avisos),
+        }
 
     @property
     def valido(self) -> bool:
@@ -105,7 +123,7 @@ def _ler_anotacao(arquivo: Path) -> tuple[Anotacao | None, list[str]]:
     except ValidationError as erro:
         return None, [_descrever(erro)]
     problemas = []
-    mesma_pessoa = (
+    mesma_pessoa = anotacao.conferido_por is not None and (
         anotacao.anotado_por.strip().casefold()
         == anotacao.conferido_por.strip().casefold()
     )
@@ -124,6 +142,7 @@ def validar_pasta(pasta: Path) -> Resultado:
     }
     anotacoes = {arquivo.stem: arquivo for arquivo in sorted(pasta.glob("*.json"))}
     problemas: list[Problema] = []
+    avisos: list[Problema] = []
     amostras: list[Amostra] = []
     enquadramentos: list[str] = []
     chaves: dict[str, str] = {}
@@ -147,7 +166,46 @@ def validar_pasta(pasta: Path) -> Resultado:
             amostras.append(Amostra(imagens[nome], anotacao.rotulo()))
             enquadramentos.append(anotacao.enquadramento)
             itens += len(anotacao.itens)
-    return Resultado(amostras, problemas, itens, enquadramentos)
+            avisos += [
+                Problema(anotacoes[nome].name, texto) for texto in _avisos(anotacao)
+            ]
+    return Resultado(amostras, problemas, itens, enquadramentos, avisos)
+
+
+def _avisos(anotacao: Anotacao) -> list[str]:
+    avisos = []
+    if not anotacao.dados_pessoais_borrados:
+        avisos.append(AVISO_SEM_BORRAR)
+    if anotacao.conferido_por is None:
+        avisos.append(AVISO_SEM_CONFERENCIA)
+    if anotacao.pre_anotada_pelo_modelo:
+        avisos.append(AVISO_PRE_ANOTADA)
+    return avisos
+
+
+def esqueleto(anotado_por: str) -> dict:
+    return {
+        "data": DATA_EM_BRANCO,
+        "enquadramento": "inteira",
+        "itens": [{"descricao": "", "quantidade": 1, "unidade": "UN"}],
+        "chave_acesso": None,
+        "anotado_por": anotado_por,
+        "conferido_por": None,
+        "dados_pessoais_borrados": False,
+    }
+
+
+def criar_esqueletos(pasta: Path, anotado_por: str) -> list[Path]:
+    criados = []
+    for imagem in sorted(pasta.iterdir()):
+        destino = imagem.with_suffix(".json")
+        if imagem.suffix.lower() in EXTENSOES_DE_IMAGEM and not destino.exists():
+            destino.write_text(
+                json.dumps(esqueleto(anotado_por), indent=2, ensure_ascii=False),
+                encoding="utf-8",
+            )
+            criados.append(destino)
+    return criados
 
 
 def carregar_conjunto_real(pasta: Path) -> Resultado:
@@ -158,3 +216,41 @@ def carregar_conjunto_real(pasta: Path) -> Resultado:
             "rode `python -m conjunto_real validar`"
         )
     return resultado
+
+
+def _sem_anotacao(destino: Path) -> bool:
+    if not destino.exists():
+        return True
+    return json.loads(destino.read_text(encoding="utf-8")).get("data") == DATA_EM_BRANCO
+
+
+def rascunho_do_modelo(nota) -> dict:
+    rascunho = esqueleto("") | {"pre_anotada_pelo_modelo": True}
+    if nota is None:
+        return rascunho
+    itens = [
+        {
+            "descricao": item.descricao or "",
+            "quantidade": item.quantidade or 1,
+            "unidade": str(item.unidade.value),
+        }
+        for item in nota.itens
+    ]
+    return rascunho | {
+        "data": nota.data.isoformat(),
+        "itens": itens or rascunho["itens"],
+        "chave_acesso": nota.chave_acesso,
+    }
+
+
+def pre_anotar(pasta: Path, ler: Callable[[bytes], object]) -> list[Path]:
+    criados = []
+    for imagem in sorted(pasta.iterdir()):
+        destino = imagem.with_suffix(".json")
+        if imagem.suffix.lower() in EXTENSOES_DE_IMAGEM and _sem_anotacao(destino):
+            rascunho = rascunho_do_modelo(ler(imagem.read_bytes()))
+            destino.write_text(
+                json.dumps(rascunho, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+            criados.append(destino)
+    return criados

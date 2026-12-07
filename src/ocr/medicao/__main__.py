@@ -18,12 +18,16 @@ from treino.donut import gerar_textos
 
 def _conjunto_sintetico(pasta: Path):
     amostras = ler_lote(pasta)
-    return amostras, etiquetas_do_manifesto(pasta, amostras)
+    return amostras, etiquetas_do_manifesto(pasta, amostras), {}
 
 
 def _conjunto_real(pasta: str | None):
     resultado = carregar_conjunto_real(pasta_das_notas_reais(pasta))
-    return resultado.amostras, {"enquadramento": resultado.enquadramentos}
+    return (
+        resultado.amostras,
+        {"enquadramento": resultado.enquadramentos},
+        {"avisos": resultado.contar_avisos()},
+    )
 
 
 def main(argumentos: list[str] | None = None) -> None:
@@ -50,9 +54,9 @@ def main(argumentos: list[str] | None = None) -> None:
 
     try:
         if parametros.conjunto == "sintetico":
-            amostras, etiquetas = _conjunto_sintetico(parametros.pasta)
+            amostras, etiquetas, ressalvas = _conjunto_sintetico(parametros.pasta)
         else:
-            amostras, etiquetas = _conjunto_real(parametros.pasta)
+            amostras, etiquetas, ressalvas = _conjunto_real(parametros.pasta)
     except ErroDeConfiguracao as erro:
         raise SystemExit(f"Erro: {erro}") from erro
 
@@ -71,10 +75,13 @@ def main(argumentos: list[str] | None = None) -> None:
         },
         "conjunto": parametros.conjunto,
         "segundos_por_nota": segundos / len(amostras),
+        **ressalvas,
         **medir(textos, [a.rotulo for a in amostras], etiquetas),
     }
     print(resumir(relatorio))
     print(f"\n{segundos / len(amostras):.1f} s por nota ({len(amostras)} notas)")
+    if ressalvas:
+        print(f"Ressalvas do conjunto real: {ressalvas['avisos']}")
     if parametros.saida:
         parametros.saida.write_text(
             json.dumps(relatorio, indent=2, ensure_ascii=False), encoding="utf-8"

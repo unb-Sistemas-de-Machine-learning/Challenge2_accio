@@ -2,13 +2,13 @@
 
 Camada de **dados de receitas e busca**: onde as receitas são carregadas, enriquecidas e buscadas.
 
-**Já existe:** carga, embeddings, índices e busca híbrida com RRF. **Também:** conjunto de consultas de avaliação em `avaliacao/consultas.json` ([doc](../../docs/avaliacao-conjuntos.md)). **Ainda não:** padronização de ingredientes, enriquecimento e re-rank.
+**Já existe:** carga, embeddings, índices e busca híbrida com RRF. **Também:** conjunto de consultas de avaliação em `avaliacao/consultas.json` ([doc](../../docs/avaliacao-conjuntos.md)). **Também:** padronização de ingredientes, nutrição pela TACO, classificação e re-rank.
 
 ## O que esta camada cobre
 - **Carga do RecipeNLG Lite** no PostgreSQL (issue S1-06).
 - **Padronização de ingredientes.**
-- **Enriquecimento nutricional** com a **TBCA (USP)**; plano B: TACO (Unicamp). Ingredientes em inglês são mapeados uma vez para o nome da TBCA, com cache. Sem correspondência confiável, o LLM estima e o valor fica marcado como **estimativa**.
-- **Classificação** de culinária, categoria da refeição e tempo de preparo.
+- **Enriquecimento nutricional** com a **TACO (Unicamp)**, no lugar da TBCA, que não tem arquivo para baixar. Ingredientes em inglês são mapeados uma vez para um alimento da TACO, com cache. Sem correspondência confiável, o LLM estima e o valor fica marcado como **estimativa**.
+- **Classificação** de culinária, categoria da refeição, tempo de preparo e porções.
 - **Embeddings e índices.**
 - **Busca híbrida** com **Reciprocal Rank Fusion (RRF)** e **re-rank**.
 - Conjunto de avaliação da busca.
@@ -123,6 +123,15 @@ python -m receitas.nutricao
 ```
 O mapa fica em cache na tabela `mapa_ingredientes`: rodar de novo só pergunta ao LLM os nomes novos. Para conferir a acurácia, gere a amostra (`python -m receitas.amostra_mapa`), preencha `sim` ou `nao` nas colunas de conferência e rode `python -m receitas.amostra_mapa acuracia`. Detalhes em [Receitas](../../docs/receitas.md#nutrição-s2-10).
 
+### 8. Classificação (culinária, categoria, tempo e porções)
+Precisa de `LLM_API_KEY` no ambiente. Classifica as receitas que ainda não estão no cache (`classificacao_receitas`) e recalcula a nutrição, que precisa das porções para o valor por porção:
+```bash
+python -m receitas.classificacao
+python -m receitas.amostra_classificacao            # sorteia 30 receitas para conferir
+python -m receitas.amostra_classificacao acuracia   # depois de preencher sim ou nao
+```
+Detalhes em [Receitas](../../docs/receitas.md#classificação-culinária-categoria-tempo-e-porções-s2-11).
+
 ## Outras tarefas
 ### Explorar os dados
 Dentro de `src/rag`, com os dados baixados:
@@ -168,7 +177,7 @@ Pela linha de comando, com `DATABASE_URL` definida: `python -m receitas.busca "c
 | `ingredientes` | a receita tem **todos** (nomes em inglês) |
 | `despensa` | a receita tem **ao menos um** |
 
-Filtros diferentes se acumulam. Receita sem o dado não passa no filtro. **Culinária, categoria, tempo e nutrição ainda estão vazios**, então esses filtros não devolvem nada até o enriquecimento (S2-10 e S2-11).
+Filtros diferentes se acumulam. Receita sem o dado não passa no filtro. Culinária e categoria aceitam só os valores da [classificação](../../docs/receitas.md#classificação-culinária-categoria-tempo-e-porções-s2-11), em inglês.
 
 ### Validar a busca
 Com `DATABASE_URL` definida e os embeddings gerados, dentro de `src/rag`:

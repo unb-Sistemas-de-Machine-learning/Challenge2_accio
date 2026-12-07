@@ -28,6 +28,7 @@ x-airflow: &airflow
     - ./src/rag/sql:/opt/airflow/src/rag/sql:ro
     - ./data/raw:/opt/airflow/data/raw
     - airflow-logs:/opt/airflow/logs
+    - airflow-hf-cache:/opt/airflow/hf-cache
   restart: on-failure
   depends_on: &airflow-depends-on
     db:
@@ -149,3 +150,4 @@ services:
 volumes:
   pgdata:
   airflow-logs:
+  airflow-hf-cache:
