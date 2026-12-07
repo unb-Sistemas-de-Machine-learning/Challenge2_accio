@@ -390,6 +390,8 @@ As tarefas que dependem de rede (TACO e LLM) têm 2 novas tentativas. A classifi
 
 **Por que tudo incremental:** cada etapa com custo (LLM ou modelo) consulta o próprio cache antes de trabalhar, então repetir a DAG não paga o LLM de novo. A nutrição é recalculada inteira porque é barata e porque um mapa novo de ingrediente pode mudar receitas antigas.
 
+**Custo medido (07/12):** o mapeamento dos ingredientes e a classificação das receitas num banco novo custaram **US$ 0,74** na DeepSeek, segundo o painel da conta. Fica fora desse valor a estimativa de açúcar dos 597 alimentos, feita antes com outra chave. Com saldo baixo, a DeepSeek limita a 5 chamadas simultâneas; `LLM_CHAMADAS_EM_PARALELO` ajusta o paralelismo.
+
 ### Checagem de faixa por porção
 Calorias por porção fora de **20 a 1.500 kcal** quase sempre indicam erro de porções ou de conversão (uma ave inteira contada pela unidade, óleo de fritura contado inteiro). Nesses casos as colunas por porção (`kcal`, `gordura_g`, `acucar_g`, ...) ficam **vazias**: a receita continua na busca, mas sai dos filtros de nutrição, e o perfil nutrição nunca mostra um número absurdo. O total (`nutricao_total`) é mantido. Decisão do Yan, 06/12.
 
