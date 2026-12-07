@@ -155,7 +155,8 @@ A imagem chega à tool pela configuração da execução, como o `usuario_id`: e
 - **Regra de cruzamento mora no pacote dos agentes.** O casamento de ingredientes, "água e sal presumidos" e o cálculo da cobertura estão em `ferramentas/receitas.py`. Ao trocar o vocabulário pela TBCA (S2-10), vale mover isso para `src/rag`.
 
 - **Filtros dependem do enriquecimento.** Tempo, categoria, culinária e nutrição por porção são preenchidos pela DAG `enriquecimento_receitas` (S2-10 a S2-12). Num banco sem enriquecimento, a busca com esses filtros volta vazia, o agente repete sem eles e avisa qual não pôde aplicar, e as receitas saem sem números.
-- **Cruzamento aproximado.** Casa por texto nos dois sentidos ("chicken breast" cobre "chicken"). Há falso positivo (leite cobre leite de amêndoas, tomate cobre extrato de tomate: 21 de 175 ingredientes na [avaliação](avaliacao-agentes.md)) e não reconhece sinônimos nem marcas.
+- **Cruzamento aproximado.** Casa por texto nos dois sentidos ("chicken breast" cobre "chicken") e descarta derivados por uma lista de palavras (leite não cobre leite de amêndoas). A lista não cobre todos os casos, e sinônimos não são reconhecidos ("wheat flour" não cobre "all purpose flour"). Ver a [avaliação](avaliacao-agentes.md).
+- **Pedido misto.** Quando os dois especialistas atuam, o texto do Inventário é montado por código a partir das ferramentas. Se ele não alterar nada, o usuário precisa pedir em outra mensagem.
 - **A tradução da despensa depende do modelo.** Se ele traduzir mal um item, a receita aparece com ingrediente faltando que o usuário tem.
 - **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; estão no custo medido na [avaliação](avaliacao-agentes.md).
 - **Re-rank sem ganho medido.** O cross-encoder está ligado, mas empatou com a busca híbrida nas 30 consultas ([`avaliacao-busca.md`](avaliacao-busca.md)).

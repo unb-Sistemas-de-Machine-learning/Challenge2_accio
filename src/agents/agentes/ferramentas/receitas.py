@@ -52,7 +52,7 @@ MARCAS_DE_OUTRO_PRODUTO = (
     "almond", "soy", "coconut", "oat", "non dairy", "condensed", "evaporated",
     "paste", "puree", "tomato pure", "sauce", "soup", "broth", "stock", "bouillon",
     "powder", "noodle", "rice noodle", "dough", "mix", "sides", "vinegar", "starch",
-    "chip", "green onion", "spring onion", "fried onion", "green bean", "sweet potato",
+    "chip", "sun dried", "green onion", "spring onion", "fried onion", "green bean", "sweet potato",
 )  # fmt: skip
 
 

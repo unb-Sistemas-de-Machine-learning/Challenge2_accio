@@ -87,6 +87,30 @@ A causa é o cruzamento por texto: "milk" está contido em "almond milk". É o c
 
 Os prompts já proíbem afirmar uma alteração não confirmada e comentar a parte de receitas. O modelo descumpriu a instrução: **regra importante precisa de garantia em código, não só no prompt**.
 
+## Correções e nova execução
+
+Dois defeitos tinham solução em código e foram corrigidos no mesmo dia:
+
+- **Pedido misto:** o texto do Inventário passou a ser montado a partir do que as ferramentas devolveram ("Atualizei leite: agora 3 L"). Se nada mudou, ele diz isso. O texto livre do modelo é descartado nesses turnos.
+- **Cruzamento:** um ingrediente só conta se for o mesmo produto. Palavras como *almond*, *paste*, *sauce*, *sides* e expressões como *spring onion* e *sweet potato* separam o derivado do alimento (a montagem das receitas ganhou a mesma instrução, `receitas-citadas-v2`).
+
+As 11 conversas com falha foram repetidas:
+
+| Medida, nas 11 conversas | Antes | Depois |
+|---|---|---|
+| Turnos mistos com o Inventário fora do papel | 4 de 5 | 0 de 5 |
+| Alteração afirmada sem ter sido feita | 1 | 0 |
+| Ingredientes "tenho" errados | 21 de 120 | 1 de 90 |
+| Despensa certa nas duas conversas que falharam | 0 de 2 | 0 de 2 |
+| Tempo médio e custo | 18,2 s, US$ 0,0025 | 17,6 s, US$ 0,0024 |
+
+**O que a correção não resolve:**
+- Em "trouxe 2 kg de batata" e "acabou o macarrão", dentro de um pedido de receita, o Inventário **continua não alterando a despensa**. A resposta agora é honesta e pede uma mensagem separada, mas a tarefa não é feita.
+- Em uma resposta, o texto do agente de Receitas disse "você já tem tudo" contrariando o cruzamento (faltavam cenoura e cebolinha). O cartão da receita estava certo.
+- O erro restante ("tomate seco") entrou na lista depois desta execução.
+
+Estes números mostram que a correção funcionou **nos casos que a motivaram**, não que vale para qualquer pedido. As receitas sugeridas mudam entre execuções, e não conferimos o contrário (alimento que há em casa mostrado como falta).
+
 ## Limitações da avaliação
 
 - Poucas conversas (46) e uma única execução: o modelo não é determinístico, e outra rodada pode dar números um pouco diferentes.
@@ -105,4 +129,4 @@ Com o Postgres no ar, as receitas carregadas, os pesos do OCR e o `.env` preench
 OCR_REVISAO=r7 OCR_PASTA_DOS_PESOS=../../weights/ocr/r7 PYTHONPATH=.:../api:../rag:../ocr python -m agentes.avaliar
 ```
 
-Resultados em [`resultados_agentes.json`](../src/agents/avaliacao/resultados_agentes.json) e revisão em [`revisao_manual.json`](../src/agents/avaliacao/revisao_manual.json). O avaliador fica fora do CI porque usa o LLM pago; o CI testa as funções de medição.
+Resultados em [`resultados_agentes.json`](../src/agents/avaliacao/resultados_agentes.json), nova execução em [`resultados_pos_correcao.json`](../src/agents/avaliacao/resultados_pos_correcao.json) e revisão em [`revisao_manual.json`](../src/agents/avaliacao/revisao_manual.json). O avaliador fica fora do CI porque usa o LLM pago; o CI testa as funções de medição.

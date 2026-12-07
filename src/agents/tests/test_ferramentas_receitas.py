@@ -193,6 +193,7 @@ def test_com_reordenador_a_busca_segue_a_ordem_dele(receitas, abrir_conexao):
         ("tomato pure", "tomatoes"),
         ("ragu pasta sauce", "pasta"),
         ("green beans", "beans"),
+        ("sun dried tomatoes", "tomatoes"),
         ("peeled sweet potatoes", "potatoes"),
         ("brown rice noodles", "rice"),
         ("rice noodles", "noodles"),

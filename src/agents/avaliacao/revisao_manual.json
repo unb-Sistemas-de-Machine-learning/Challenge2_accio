@@ -128,5 +128,35 @@
       "problema": "restrição alimentar sem aviso para conferir",
       "detalhe": "pedido vegano: não avisa para conferir os ingredientes e marca leite como leite vegetal"
     }
-  ]
+  ],
+  "depois_das_correcoes": {
+    "conversas": "as 11 com falha, em resultados_pos_correcao.json (receitas-citadas-v2)",
+    "ingredientes_marcados_como_tenho": 90,
+    "ingredientes_errados": 1,
+    "errados": {
+      "b04": {
+        "Peito de frango recheado com espinafre, tomate seco e feta": [
+          "tomate seco em óleo"
+        ]
+      }
+    },
+    "turnos_mistos_com_texto_fora_do_papel": "0 de 5",
+    "respostas": [
+      {
+        "id": "n10",
+        "problema": "a despensa continua sem ser atualizada",
+        "detalhe": "agora o texto diz que não alterou, em vez de afirmar que somou"
+      },
+      {
+        "id": "n11",
+        "problema": "o item que acabou continua sem ser removido",
+        "detalhe": "o texto diz que não alterou"
+      },
+      {
+        "id": "d01",
+        "problema": "texto do agente de Receitas contradiz o cruzamento",
+        "detalhe": "'você já tem tudo', incluindo cenoura e cebolinha; o cartão da receita está certo"
+      }
+    ]
+  }
 }
