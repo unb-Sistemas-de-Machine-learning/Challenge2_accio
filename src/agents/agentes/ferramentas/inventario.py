@@ -35,7 +35,7 @@ def _resumo_da_nota(rascunho: RascunhoDeNota) -> dict:
         "parece_de_mercado": porteiro.parece_de_mercado(
             [item.alimento for item in rascunho.itens]
         ),
-        "itens_para_revisar": [
+        "itens_para_a_despensa": [
             item.descricao
             for item in rascunho.itens
             if item.alimento is not False and item.descricao

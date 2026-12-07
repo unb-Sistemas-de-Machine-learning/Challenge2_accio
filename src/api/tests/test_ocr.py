@@ -132,3 +132,12 @@ def test_subida_sem_chave_jwt_falha_com_mensagem_clara(monkeypatch):
 
 def test_pasta_dos_pesos_tem_padrao_fora_do_codigo():
     assert not Path(servico_ocr.PASTA_PADRAO).is_absolute()
+
+
+def test_o_marcador_de_token_desconhecido_nao_chega_ao_nome_do_item():
+    item = {"descricao": "LENTILHA T<unk> CAMIL", "quantidade": 1, "unidade": "UN"}
+    resultado = ResultadoDoOcr({**NOTA, "itens": [item]}, None, 0.1)
+
+    nota, _ = servico_ocr.ler_nota(OcrFalso(resultado), b"foto")
+
+    assert nota.itens[0].descricao == "LENTILHA T CAMIL"
