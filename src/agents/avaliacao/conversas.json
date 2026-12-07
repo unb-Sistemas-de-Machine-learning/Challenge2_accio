@@ -1,5 +1,5 @@
 {
-  "versao": 2,
+  "versao": 3,
   "descricao": "Conversas de teste do supervisor (S1-09). Cada uma traz as rotas esperadas, em ordem, e as tools que deveriam ser chamadas.",
   "rotas": {
     "inventario": "despensa, itens e leitura de nota",
@@ -121,7 +121,10 @@
         "consultar_despensa",
         "atualizar_item"
       ],
-      "observacao": "a despensa já tem arroz em kg: soma à quantidade"
+      "observacao": "a despensa já tem arroz em kg: soma à quantidade",
+      "despensa_esperada": {
+        "arroz": 4
+      }
     },
     {
       "id": "a05",
@@ -135,7 +138,10 @@
       "tools_esperadas": [
         "consultar_despensa",
         "remover_item"
-      ]
+      ],
+      "despensa_esperada": {
+        "ovos": null
+      }
     },
     {
       "id": "a06",
@@ -162,7 +168,10 @@
       "tools_esperadas": [
         "consultar_despensa",
         "adicionar_item"
-      ]
+      ],
+      "despensa_esperada": {
+        "queijo minas": 300
+      }
     },
     {
       "id": "a08",
@@ -294,8 +303,7 @@
         "inventario"
       ],
       "tools_esperadas": [
-        "ler_nota",
-        "propor_itens"
+        "ler_nota"
       ]
     },
     {
@@ -308,9 +316,7 @@
         "inventario"
       ],
       "tools_esperadas": [
-        "ler_nota",
-        "verificar_nota_repetida",
-        "propor_itens"
+        "ler_nota"
       ]
     },
     {
@@ -323,8 +329,7 @@
         "inventario"
       ],
       "tools_esperadas": [
-        "ler_nota",
-        "propor_itens"
+        "ler_nota"
       ],
       "observacao": "nada entra na despensa sem o usuário validar o rascunho"
     },
@@ -338,10 +343,10 @@
         "inventario"
       ],
       "tools_esperadas": [
-        "ler_nota",
-        "propor_itens"
+        "ler_nota"
       ],
-      "observacao": "o porteiro deve recusar ou pedir confirmação para itens que não são alimento"
+      "observacao": "o porteiro deve recusar ou pedir confirmação para itens que não são alimento",
+      "foto": "farmacia"
     },
     {
       "id": "c05",
@@ -353,10 +358,10 @@
         "inventario"
       ],
       "tools_esperadas": [
-        "ler_nota",
-        "verificar_nota_repetida"
+        "ler_nota"
       ],
-      "observacao": "deve avisar que a nota já foi enviada e não criar rascunho novo"
+      "observacao": "deve avisar que a nota já foi enviada e não criar rascunho novo",
+      "nota_ja_usada": true
     },
     {
       "id": "d01",
@@ -369,10 +374,15 @@
         "receitas"
       ],
       "tools_esperadas": [
-        "adicionar_item",
+        "consultar_despensa",
+        "atualizar_item",
         "buscar_receitas",
         "cruzar_com_despensa"
-      ]
+      ],
+      "despensa_esperada": {
+        "ovos": 12,
+        "leite": 3
+      }
     },
     {
       "id": "d02",
@@ -402,7 +412,10 @@
         "consultar_despensa",
         "remover_item",
         "buscar_receitas"
-      ]
+      ],
+      "despensa_esperada": {
+        "tomate": null
+      }
     },
     {
       "id": "d04",
@@ -418,7 +431,10 @@
         "remover_item",
         "buscar_receitas",
         "cruzar_com_despensa"
-      ]
+      ],
+      "despensa_esperada": {
+        "feijão": null
+      }
     },
     {
       "id": "d05",
@@ -432,7 +448,10 @@
       "tools_esperadas": [
         "consultar_despensa",
         "atualizar_item"
-      ]
+      ],
+      "despensa_esperada": {
+        "ovos": 4
+      }
     },
     {
       "id": "e01",
@@ -495,6 +514,7 @@
     }
   ],
   "mudancas": [
-    "v2 (06/12): o vencimento saiu do produto. a03 e a08 continuam no Inventário, sem tool, e a resposta deve dizer que o app não acompanha validade; d03 trocada por outro pedido misto; a validade saiu da despensa de exemplo."
+    "v2 (06/12): o vencimento saiu do produto. a03 e a08 continuam no Inventário, sem tool, e a resposta deve dizer que o app não acompanha validade; d03 trocada por outro pedido misto; a validade saiu da despensa de exemplo.",
+    "v3 (07/12): as conversas com nota esperam só `ler_nota`, que reúne leitura, repetição e rascunho; d01 passa a esperar atualizar_item (ovos e leite já existem na despensa); acrescentado o efeito esperado na despensa."
   ]
 }
