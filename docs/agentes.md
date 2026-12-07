@@ -8,7 +8,7 @@ O chat do app é atendido por três agentes feitos em LangGraph: um **supervisor
 flowchart TD
     U([mensagem do usuário]) --> S[supervisor<br/>decide o plano]
     S -->|etapas vazias| F([resposta do supervisor])
-    S -->|inventario| I[Inventário<br/>5 tools da despensa]
+    S -->|inventario| I[Inventário<br/>despensa e leitura de nota]
     S -->|receitas| R[Receitas<br/>busca, cruzamento, modo de preparo]
     I -->|próxima etapa do plano| R
     I -->|plano acabou| F2([fim])
@@ -35,6 +35,7 @@ Todas importam os **mesmos serviços** que a API usa (decisão D9), em processo,
 | Inventário | `adicionar_item` | Cria um item (origem `chat`) |
 | Inventário | `atualizar_item` | Muda a quantidade total |
 | Inventário | `remover_item` | Remove um item |
+| Inventário | `ler_nota` | Lê a foto com o OCR, checa repetição e cria o rascunho para revisão |
 | Receitas | `consultar_despensa` | A mesma tool de leitura do Inventário |
 | Receitas | `buscar_receitas` | Busca híbrida (RRF) do RAG, 5 melhores, com filtros |
 | Receitas | `cruzar_com_despensa` | Diz o que a receita tem, o que falta e a cobertura |
@@ -47,7 +48,7 @@ Um dado inválido (unidade fora das sete aceitas, quantidade negativa, item inex
 - **D7, idioma.** O acervo de receitas está em inglês e o usuário fala português. O agente de Receitas reescreve o pedido em inglês, extrai os filtros pedidos e responde em português, traduzindo título e ingredientes e mantendo o título original entre parênteses.
 - **D8, vocabulário (provisória).** A despensa tem nomes em português ("arroz") e as receitas, em inglês ("rice"). O **modelo traduz** os nomes da despensa ao chamar `cruzar_com_despensa`; a comparação e a lista do que falta são determinísticas, com busca de texto em inglês do Postgres (ignora plural e caixa). Água e sal são presumidos e não entram em "falta". A solução definitiva, com o nome da TBCA como chave dos dois lados, depende da S2-10.
 - **D9, tools em processo.** Importar os serviços evita rede interna e duplicação de regra. A API e os agentes compartilham o código e os testes dele.
-- **Prompts versionados.** Ficam em `agentes/prompts/*.md`, com a versão na primeira linha (`supervisor-v3`, `inventario-v4`, `receitas-v4`; a última troca, em 06/12, tirou o vencimento). A versão fica disponível em `agente.versao_do_prompt`, para ir ao metadado do trace (S2-15).
+- **Prompts versionados.** Ficam em `agentes/prompts/*.md`, com a versão na primeira linha (`supervisor-v3`, `inventario-v5`, `receitas-v4`; a última troca, em 07/12, acrescentou a leitura de nota). A versão fica disponível em `agente.versao_do_prompt`, para ir ao metadado do trace (S2-15).
 - **Anti-alucinação.** O agente de Receitas só sugere receitas que a busca devolveu, cita título e id, e só afirma o que a pessoa consegue fazer depois de `cruzar_com_despensa`. O modo de preparo é a tradução do texto de `ver_receita`, sem passos acrescentados.
 
 ## Rastreio no LangFuse (S2-15)
@@ -132,6 +133,21 @@ O perfil também vira tag no LangFuse (`perfil:nutricao`). Os dois perfis usam o
 - **Rastreio:** o turno e a montagem das receitas vão ao LangFuse com as tags `app`, a do perfil e a do ambiente (`AMBIENTE_DO_CHAT`, padrão `teste`; na demo, `demo`).
 - **Contrato:** receita que não passa na validação do contrato fica de fora, sem derrubar a resposta.
 
+## Leitura de nota e porteiro (S3-01)
+
+A foto da nota vai no próprio `POST /chat` (`imagem_base64`). O caminho é:
+
+1. O supervisor manda a mensagem com foto direto ao Inventário, sem chamar o modelo para decidir: o destino é sempre o mesmo.
+2. O Inventário chama `ler_nota`, que usa os **mesmos serviços** do `POST /notas`: OCR, detecção de nota repetida e gravação do rascunho.
+3. O **porteiro** marca o que não é alimento (limpeza, higiene, casa, animais, farmácia, refeição de restaurante). Se mais da metade dos itens for assim, a nota "não parece de mercado".
+4. A resposta traz o texto do agente e o `rascunho_nota_id`; o app abre a tela de revisão. **Nada entra na despensa sem o usuário confirmar**, e no turno com foto as tools de adicionar e alterar recusam gravar.
+
+A imagem chega à tool pela configuração da execução, como o `usuario_id`: ela não é enviada ao modelo de linguagem, não fica na memória da conversa e não vai para o LangFuse (há teste para os três). O modelo vê as descrições dos itens lidos.
+
+**Decisões.** O porteiro é código no serviço de ingestão, e não instrução no prompt, para valer igual na Despensa e no Chat, ser testável sem LLM e custar zero. O catálogo do gerador de notas não serve como classificador, porque só tem alimentos. Um item recusado pelo porteiro e deixado de fora não conta como correção do OCR.
+
+**Limitações.** Além do alcance da lista, o OCR foi treinado só com notas de supermercado sintéticas: numa nota de farmácia ou restaurante a leitura pode sair errada antes de o porteiro agir. A confirmação de item duvidoso é feita na tela de revisão, não em conversa.
+
 ## Limitações conhecidas
 
 - **Falha de infraestrutura.** Banco fora do ar, LLM sem resposta ou estouro do limite de passos não derrubam o turno: `conversar` registra o erro no log e devolve uma mensagem fixa ("Não consegui atender agora"), com o nome da exceção no campo `erro`. As tools tratam só erros de regra (item inexistente, dado inválido); o resto sobe até aí.
@@ -143,7 +159,7 @@ O perfil também vira tag no LangFuse (`perfil:nutricao`). Os dois perfis usam o
 - **A tradução da despensa depende do modelo.** Se ele traduzir mal um item, a receita aparece com ingrediente faltando que o usuário tem.
 - **Custo.** Cada pedido de receita pode fazer até 5 chamadas de `cruzar_com_despensa` e `ver_receita` devolve o modo de preparo inteiro; entram na estimativa de custo da S3-12.
 - **Sem re-rank.** As 5 receitas são as 5 primeiras do RRF; o cross-encoder entra na S2-13.
-- **Sem leitura de nota.** `ler_nota` e o porteiro são a S3-01; o `nota_id` do pedido de chat ainda é ignorado.
+- **Porteiro por lista de termos.** Marca erra e abreviação incomum passa; o usuário decide na revisão. O `nota_id` do pedido de chat continua sem uso.
 - **Latência.** Um pedido de receitas faz de 4 a 8 chamadas ao LLM no especialista e mais uma para montar as receitas; a resposta é síncrona e leva dezenas de segundos (medição na S3-12).
 - **Memória em processo.** Reiniciar a API apaga as conversas.
 - **Sem vencimento.** Decisão de 06/12: o app não registra validade (a nota fiscal não traz essa data, e o cadastro manual foi retirado das telas). A coluna `validade` e o `GET /despensa/vencimentos` continuam na API, sem uso. Avisar o que está para vencer fica como trabalho futuro.

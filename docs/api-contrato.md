@@ -67,7 +67,7 @@ Todo erro tem o mesmo formato: `{"codigo": "...", "detalhe": "..."}`.
 
 - **Uma chamada para ler e gravar o rascunho** (`POST /notas` em multipart). O app faz uma chamada só, e a regra de duplicata fica na API, que os agentes também usam.
 - **Unidades fixas** (`UN`, `KG`, `G`, `L`, `ML`, `PCT`, `CX`), as mesmas do OCR; quantidade sempre maior que zero.
-- **Chat síncrono e em JSON**, sem streaming e sem imagem: para ler uma nota, o app usa `POST /notas` e, se quiser que o agente a revise, passa o `nota_id` na mensagem. Isso mantém a leitura de imagem num lugar só. A definição final de como o agente usa o rascunho é da S2-14 e **precisa de confirmação de quem faz os agentes**.
+- **Chat síncrono e em JSON**, sem streaming. Uma foto de nota vai em `imagem_base64`; o agente de Inventário a lê com os mesmos serviços do `POST /notas` e a resposta traz `rascunho_nota_id` para o app abrir a revisão (S3-01, ver [`agentes.md`](agentes.md#leitura-de-nota-e-porteiro-s3-01)). O campo `nota_id` do pedido não é usado.
 - **Contas próprias** (D14): cadastro e login por e-mail/senha na API; hash Argon2id no banco; JWT HS256 com uma hora de validade. Expo SecureStore guarda o token no dispositivo. Sem verificação ou recuperação por e-mail nesta etapa.
 - **Isolamento por proprietário**: todas as rotas de dados usam o UUID do JWT; o cliente não envia `usuario_id`. IDs de outra conta respondem `404`, sem revelar a existência do registro.
 - **Perfil prático e nutrição**: o chat recebe o `perfil`. Cada receita citada traz descrição, ingredientes disponíveis e faltantes com quantidades, número de porções, tempo e modo de preparo com medidas. `valores_nutricionais` é por porção e inclui a indicação `estimada`.

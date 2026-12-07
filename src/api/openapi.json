@@ -677,6 +677,19 @@
             "description": "Vazio na primeira mensagem; a resposta devolve o id",
             "title": "Conversa Id"
           },
+          "imagem_base64": {
+            "anyOf": [
+              {
+                "maxLength": 14000000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Foto da nota (JPEG, PNG ou WebP) para o Inventário ler; a resposta traz `rascunho_nota_id`",
+            "title": "Imagem Base64"
+          },
           "mensagem": {
             "minLength": 1,
             "title": "Mensagem",

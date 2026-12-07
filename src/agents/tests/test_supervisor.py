@@ -115,12 +115,16 @@ def test_so_a_resposta_final_do_especialista_entra_no_historico(abrir_conexao):
     assert saida["resposta"] == "Você não tem nada."
 
 
-def test_a_foto_anexada_chega_ao_supervisor_como_marca_no_texto():
-    grafo, modelo, *_ = montar(Decisao(etapas=["inventario"]))
+def test_a_foto_anexada_vai_ao_inventario_sem_consultar_o_roteador():
+    grafo, modelo, inventario, _ = montar()
 
-    conversar(grafo, "lê essa nota pra mim", "c1", com_imagem=True)
+    saida = conversar(grafo, "lê essa nota pra mim", "c1", com_imagem=True)
 
-    assert modelo.recebido[0][1].content == "[imagem anexada]\nlê essa nota pra mim"
+    assert saida["rota"] == ["inventario"]
+    assert modelo.recebido == []
+    assert inventario.recebido[0][-1].content == (
+        "[imagem anexada]\nlê essa nota pra mim"
+    )
 
 
 class AgenteQuebrado:

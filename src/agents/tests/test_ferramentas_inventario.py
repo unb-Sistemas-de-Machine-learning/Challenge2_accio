@@ -19,6 +19,7 @@ def test_cada_ferramenta_tem_descricao_para_o_modelo(ferramentas):
         "adicionar_item",
         "atualizar_item",
         "remover_item",
+        "ler_nota",
     }
     assert all(len(t.description) > 40 for t in ferramentas.values())
 

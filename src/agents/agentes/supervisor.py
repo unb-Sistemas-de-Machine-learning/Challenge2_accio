@@ -9,6 +9,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from pydantic import BaseModel, Field
 
+from agentes.inventario import rascunho_do_turno
 from agentes.prompts import carregar_prompt
 from agentes.receitas import cruzamentos_do_turno, receitas_citadas_validas
 from agentes.usuario import PERFIL_PADRAO
@@ -47,6 +48,7 @@ class Estado(MessagesState):
     etapas: list[str]
     receitas_citadas: list[int]
     cruzamentos: list[dict]
+    rascunho_nota_id: int | None
 
 
 def criar_supervisor(
@@ -59,27 +61,22 @@ def criar_supervisor(
     roteador = modelo.with_structured_output(Decisao, method="function_calling")
 
     def supervisor(estado: Estado) -> dict:
+        limpo = {"receitas_citadas": [], "cruzamentos": [], "rascunho_nota_id": None}
+        # Foto tem destino único: não gasta uma chamada ao modelo para decidir.
+        if str(estado["messages"][-1].content).startswith(MARCA_DE_IMAGEM):
+            return {**limpo, "rota": ["inventario"], "etapas": ["inventario"]}
         decisao = roteador.invoke([SystemMessage(prompt), *estado["messages"]])
         if decisao.etapas:
-            return {
-                "rota": decisao.etapas,
-                "etapas": decisao.etapas,
-                "receitas_citadas": [],
-                "cruzamentos": [],
-            }
+            return {**limpo, "rota": decisao.etapas, "etapas": decisao.etapas}
         texto = decisao.resposta or RESPOSTA_SEM_DECISAO
-        return {
-            "rota": [],
-            "etapas": [],
-            "receitas_citadas": [],
-            "cruzamentos": [],
-            "messages": [AIMessage(texto)],
-        }
+        return {**limpo, "rota": [], "etapas": [], "messages": [AIMessage(texto)]}
 
     def como_no(agente):
         def no(estado: Estado) -> dict:
             resultado = agente.invoke({"messages": estado["messages"]})
             saida = {"etapas": estado["etapas"][1:]}
+            if rascunho := rascunho_do_turno(resultado["messages"]):
+                saida["rascunho_nota_id"] = rascunho
             estruturada = resultado.get("structured_response")
             if estruturada is None:
                 ultima = resultado["messages"][-1]
@@ -131,19 +128,22 @@ def conversar(
     callbacks: tuple = (),
     usuario_id: UUID | str | None = None,
     perfil: str = PERFIL_PADRAO,
+    imagem: bytes | None = None,
 ) -> dict:
     """Um turno da conversa: devolve a resposta, a rota seguida e o estado.
 
     Com `rastreador` (CallbackHandler do LangFuse), o turno vira um traço na
     sessão `conversa_id`, com a tag do `ambiente` ("teste" ou "demo").
-    `usuario_id` chega às tools pela configuração, fora do alcance do modelo."""
-    if com_imagem:
+    `usuario_id` e `imagem` chegam às tools pela configuração, fora do alcance
+    do modelo; os bytes da foto também não entram na memória nem no rastreio."""
+    if com_imagem or imagem is not None:
         texto = f"{MARCA_DE_IMAGEM}\n{texto}"
     config = {
         "configurable": {
             "thread_id": conversa_id,
             "usuario_id": usuario_id,
             "perfil": perfil,
+            "imagem": imagem,
         },
         "recursion_limit": LIMITE_DE_PASSOS,
         "run_name": "turno",
@@ -163,6 +163,7 @@ def conversar(
             "rota": [],
             "receitas_citadas": [],
             "cruzamentos": [],
+            "rascunho_nota_id": None,
             "estado": None,
             "erro": type(erro).__name__,
         }
@@ -181,6 +182,7 @@ def conversar(
         "rota": estado["rota"],
         "receitas_citadas": estado.get("receitas_citadas", []),
         "cruzamentos": estado.get("cruzamentos", []),
+        "rascunho_nota_id": estado.get("rascunho_nota_id"),
         "estado": estado,
         "erro": None,
     }

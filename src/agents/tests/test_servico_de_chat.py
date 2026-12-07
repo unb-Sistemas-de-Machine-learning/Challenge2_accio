@@ -44,6 +44,7 @@ def test_responde_e_monta_as_receitas_com_o_cruzamento_do_turno():
     assert saida == {
         "resposta": "Faça a 7.",
         "receitas_citadas": [{"id": 7}],
+        "rascunho_nota_id": None,
         "erro": None,
     }
     assert servico.montar.chamadas == [
