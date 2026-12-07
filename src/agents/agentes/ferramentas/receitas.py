@@ -4,6 +4,7 @@ from langchain_core.tools import BaseTool, tool
 from receitas.busca import buscar
 from receitas.embeddings import Codificador
 from receitas.filtros import Filtros
+from receitas.rerank import Reordenador
 
 from agentes.banco import AbrirConexao
 
@@ -60,7 +61,9 @@ def _resumo_da_receita(receita: dict) -> dict:
 
 
 def criar_ferramentas_de_receitas(
-    abrir_conexao: AbrirConexao, codificar: Codificador
+    abrir_conexao: AbrirConexao,
+    codificar: Codificador,
+    reordenar: Reordenador | None = None,
 ) -> list[BaseTool]:
     @tool
     def buscar_receitas(
@@ -95,7 +98,12 @@ def criar_ferramentas_de_receitas(
             )
             with abrir_conexao() as conexao:
                 candidatas = buscar(
-                    conexao, consulta, codificar, filtros, RESULTADOS_POR_BUSCA
+                    conexao,
+                    consulta,
+                    codificar,
+                    filtros,
+                    RESULTADOS_POR_BUSCA,
+                    reordenar=reordenar,
                 )
         except ValueError as erro:
             return [{"erro": str(erro)}]

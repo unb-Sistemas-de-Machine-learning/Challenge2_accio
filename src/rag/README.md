@@ -28,7 +28,7 @@ Tudo em **um único PostgreSQL**.
 - pytest.
 
 ## Métricas
-**Recall@k** e **MRR**, comparando vetorial puro, híbrido e híbrido com re-rank.
+**Recall@k** e **MRR**, comparando vetorial puro, híbrido e híbrido com re-rank: `python -m receitas.avaliacao_busca` (resultado e conclusões em [`docs/avaliacao-busca.md`](../../docs/avaliacao-busca.md)).
 
 ## Licença e limitação
 O RecipeNLG Lite é em inglês e tem licença **só não comercial**. Isso é registrado como limitação no Docs.

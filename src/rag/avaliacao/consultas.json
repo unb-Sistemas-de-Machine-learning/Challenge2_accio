@@ -9,7 +9,8 @@
   "como_foi_montado": {
     "candidatos": "para cada consulta em inglês, os 15 primeiros da busca vetorial, da busca por palavra e da busca híbrida (RRF com título parecido), unidos",
     "julgamento": "feito por uma IA (Claude), lendo título e ingredientes de cada candidato contra o critério da consulta, em 02/12/2026; sem revisão humana ainda",
-    "relevancia": "binária (relevante ou não); só candidatos do conjunto foram julgados, então uma receita relevante que nenhum método trouxe não aparece"
+    "relevancia": "binária (relevante ou não); só candidatos do conjunto foram julgados, então uma receita relevante que nenhum método trouxe não aparece",
+    "acrescimo_de_07_12": "15 receitas retornadas pela avaliação (S2-13) e ainda sem julgamento foram julgadas pela mesma IA e pelos mesmos critérios, já vistos os resultados parciais; sem revisão humana"
   },
   "consultas": [
     {
@@ -418,7 +419,7 @@
       "pt": "sopa de abóbora",
       "en": "pumpkin soup",
       "criterio": "Sopa ou creme em que abóbora (pumpkin ou squash) é o ingrediente principal.",
-      "candidatos_julgados": 29,
+      "candidatos_julgados": 30,
       "relevantes": [
         {
           "hash": "5d3ae60865780820b99677eb6711ab85d37b30a8c546698877b58c5cd0e93908",
@@ -537,6 +538,10 @@
         {
           "hash": "462f7788c307cee1728bd210ee31266f3329f2d08b8974422cb09223110f677e",
           "titulo": "pumpkin spice quinoa breakfast cookies"
+        },
+        {
+          "hash": "d932abb8058972519321f78c098242c6a0b054814616cbbbf02faa47bdcf8d00",
+          "titulo": "easy pumpkin spice granola"
         }
       ]
     },
@@ -809,7 +814,7 @@
       "pt": "algo com abacate",
       "en": "avocado recipes",
       "criterio": "O abacate é ingrediente principal ou componente que aparece no título do prato; não conta quando é só molho, salsa, bruschetta ou guarnição.",
-      "candidatos_julgados": 36,
+      "candidatos_julgados": 39,
       "relevantes": [
         {
           "hash": "f4f17594448bd669b218fa1b42a701ba7e582d0cfd4010d3693cadc5723edb46",
@@ -918,6 +923,18 @@
         {
           "hash": "99abc8c362e741e6e4979625f61d2337db33867d4b3e20658e93726c2565cec0",
           "titulo": "crunchy veggie wrap with hummus and avocado"
+        },
+        {
+          "hash": "1864736b20c0f6607e604fe42a200485c2ca98f2d432467d7b5ff01ba7760bc2",
+          "titulo": "avocado cream pasta with chicken and bacon"
+        },
+        {
+          "hash": "f38392f629f4d2e96ea86b4c7dbd957e5ccdfcc06a9bbacc35b13482a3844f7f",
+          "titulo": "avocado salad with citrus vinaigrette"
+        },
+        {
+          "hash": "0762e622b97f8fc1d516408421bc2a5b592f029c5f1905c4dbd2f66ab95ad0b8",
+          "titulo": "gaby dalkin's avocado cilantro hummus"
         }
       ],
       "julgados_nao_relevantes": [
@@ -1213,7 +1230,7 @@
       "pt": "massa italiana com molho de tomate",
       "en": "italian pasta with tomato sauce",
       "criterio": "Prato de massa com molho de tomate como base.",
-      "candidatos_julgados": 33,
+      "candidatos_julgados": 34,
       "relevantes": [
         {
           "hash": "7c05a5f3154b218a43b1e19aa1326ca33b89eb829bf467d3ad00c76e5dbde24f",
@@ -1348,6 +1365,10 @@
         {
           "hash": "91e35a60f30b27de66199655e07a51a76df05a9dd6cb27c64fcfd7e024ef3be7",
           "titulo": "italian pasta salad with tuna"
+        },
+        {
+          "hash": "8a62a07fc62809a45195ae64cdd144b78e474240c80b7d46163a2408e02b39c2",
+          "titulo": "italian pasta stew"
         }
       ]
     },
@@ -1633,7 +1654,7 @@
       "pt": "receita japonesa",
       "en": "japanese recipe",
       "criterio": "Prato claramente japonês (sushi, teriyaki, ramen, miso, tempura, udon, yakitori).",
-      "candidatos_julgados": 30,
+      "candidatos_julgados": 31,
       "relevantes": [
         {
           "hash": "b229f8509ddeb0fa8a772e9a154e22e673ea4371bcaae567463e74bf917aafa3",
@@ -1756,6 +1777,10 @@
         {
           "hash": "fcaa0ae2e012566abc4dcbd92bef68eabb1c0ad6e33b089be1db9450596e703e",
           "titulo": "vietnamese beef noodle soup recipe pho bo"
+        },
+        {
+          "hash": "4d1fb9db21eddfb0004a6ca26c57fd7face610bd59b229bf7863750673da77ad",
+          "titulo": "japanese chicken salad"
         }
       ]
     },
@@ -1765,7 +1790,7 @@
       "pt": "sobremesa de chocolate",
       "en": "chocolate dessert",
       "criterio": "Sobremesa em que o chocolate é o sabor característico (bolo, mousse, brownie, trufa, pudim).",
-      "candidatos_julgados": 32,
+      "candidatos_julgados": 33,
       "relevantes": [
         {
           "hash": "8b8eb9ab81a31106f88da141b167cc2bfe5d8afe3e694cd9c070eaec311654e9",
@@ -1896,7 +1921,12 @@
           "titulo": "chocolate peppermint patty sandwich cookies"
         }
       ],
-      "julgados_nao_relevantes": []
+      "julgados_nao_relevantes": [
+        {
+          "hash": "ef95ce61bd013fc97579ba400576ac8084207886d2c5681fde9b4848dc569cf8",
+          "titulo": "european style hot chocolate"
+        }
+      ]
     },
     {
       "id": "r15",
@@ -2260,7 +2290,7 @@
       "pt": "panqueca fofinha",
       "en": "fluffy pancakes",
       "criterio": "Receita de panqueca doce de café da manhã (pancake) ou crepe americano; panquecas salgadas de outras cozinhas não contam.",
-      "candidatos_julgados": 27,
+      "candidatos_julgados": 28,
       "relevantes": [
         {
           "hash": "390fc5eb41ca7c224a68ecb6c5b4f3d62825387181998c24083d062e3ece634b",
@@ -2329,6 +2359,10 @@
         {
           "hash": "495af355de6d2041ab7d81613778aaecfe83b926a6108fe4967d25415a725d2b",
           "titulo": "two step pancakes"
+        },
+        {
+          "hash": "9d5a1e205d462e838246c91ad10d4e571c6c5210d63fd9f7ab5c611c258a8099",
+          "titulo": "poppy seed pancakes"
         }
       ],
       "julgados_nao_relevantes": [
@@ -2380,7 +2414,7 @@
       "pt": "massa sem carne",
       "en": "pasta without meat",
       "criterio": "Prato de massa sem nenhuma carne, peixe, frutos do mar, embutido ou caldo de carne nos ingredientes (queijo e ovo podem).",
-      "candidatos_julgados": 32,
+      "candidatos_julgados": 33,
       "relevantes": [
         {
           "hash": "277dbf9bab183742d3fed5a2fefb4ffffa0780752c1c47f7c7fef20c8f89b456",
@@ -2511,6 +2545,10 @@
         {
           "hash": "4d921737f0ac9fef9f6b5bbcff0d621a06c83530c916d8b0a54936e81efe146b",
           "titulo": "bow tie pasta with braised pork white wine and bacon"
+        },
+        {
+          "hash": "da52fc7e2933b0a0352f50a672ce971bced64c4ebded3840ba0fb9669e96c5a4",
+          "titulo": "orecchiette pasta with chicken sausage and broccoli"
         }
       ]
     },
@@ -2520,7 +2558,7 @@
       "pt": "sobremesa vegana",
       "en": "vegan dessert",
       "criterio": "Sobremesa (bolo, biscoito, pudim, torta) sem leite, manteiga, creme, queijo, iogurte, ovo, mel ou gelatina nos ingredientes; vale o declarado vegano no título e substituto vegetal do leite.",
-      "candidatos_julgados": 30,
+      "candidatos_julgados": 31,
       "relevantes": [
         {
           "hash": "eadd2e170e723e00c3954df1b4246de61645d25c25b7c5a601bcbe4912d08391",
@@ -2643,6 +2681,10 @@
         {
           "hash": "68cf319c2985a6fbbd2f4e00e7a40856739c8195de83f232fbf2277533da1020",
           "titulo": "coconut dessert soup with sweet potatoes bo bo cha cha"
+        },
+        {
+          "hash": "fcac4317a423b735f8eb8ee7626091684bc5c6d5b466e244ecf7b9d9071f15bf",
+          "titulo": "roasted vegan thanksgiving feast platter"
         }
       ]
     },
@@ -2800,7 +2842,7 @@
       "pt": "receita sem leite",
       "en": "dairy free dish",
       "criterio": "Qualquer prato ou sobremesa sem leite, queijo, manteiga, creme, iogurte ou soro nos ingredientes; vale o declarado como sem laticínios no título.",
-      "candidatos_julgados": 27,
+      "candidatos_julgados": 28,
       "relevantes": [
         {
           "hash": "e52dab9db9c082ebe4444eb3abe482872ac03dd4a3edb502b25cce5c01fb7124",
@@ -2911,6 +2953,10 @@
         {
           "hash": "8cb41f198d00e3aacc60588f3777ffd63db2a1d7e8cf20d669bdcbb897f05e15",
           "titulo": "refined sugar free gluten free sweet potato casserole"
+        },
+        {
+          "hash": "ca6502a22a57adcd2a5aaa1dfa797a2c24fb19b0cfe44415a8685d986d02352f",
+          "titulo": "dal bukhara"
         }
       ]
     },
@@ -2920,7 +2966,7 @@
       "pt": "algo para esquentar num dia frio",
       "en": "something to warm me up on a cold day",
       "criterio": "Sopa, ensopado, guisado, chili ou bebida quente; algo servido quente e reconfortante.",
-      "candidatos_julgados": 31,
+      "candidatos_julgados": 32,
       "relevantes": [
         {
           "hash": "749b30053d140b998c061f2008c506afb54bb4b69e0817836bcf86858157a49e",
@@ -3047,6 +3093,10 @@
         {
           "hash": "894e34614f00d40bd99daeb9f139cf4f8829e0b5d4405dcfa30da3ae0bbd10e6",
           "titulo": "warm chocolate chip cookie sundae"
+        },
+        {
+          "hash": "5363e98457cd08507ea906cda35f9f47341f6dafac45b3031e2c0532c55f9e47",
+          "titulo": "day at the beach ice cream cake"
         }
       ]
     },
@@ -3332,7 +3382,7 @@
       "pt": null,
       "en": "chiken fryed rice",
       "criterio": "Arroz frito com frango (chicken fried rice); arroz frito de outro ingrediente não conta.",
-      "candidatos_julgados": 25,
+      "candidatos_julgados": 26,
       "relevantes": [
         {
           "hash": "6c8edd41194f213fc80912b76ccdaa6174a0d08d9c59e636900984d0522f1e0c",
@@ -3435,6 +3485,10 @@
         {
           "hash": "5ce01b0de9bafb316f28e52a95b90b61f81a02bc8d04281e1865dcf8e101fd65",
           "titulo": "kimchi fried rice with sesame egg"
+        },
+        {
+          "hash": "f9ed5479c2c93d543aadb84160089f949358b8e56e04de1ad890241c30cc09e0",
+          "titulo": "pineapple shrimp fried rice"
         }
       ]
     },
@@ -3444,7 +3498,7 @@
       "pt": null,
       "en": "spagheti carbonara",
       "criterio": "Espaguete à carbonara ou variação com ovo, queijo e bacon ou pancetta.",
-      "candidatos_julgados": 17,
+      "candidatos_julgados": 18,
       "relevantes": [
         {
           "hash": "baea6edf470312c0dcf0b3d7032ce0b1d966c1022a574b39e23d7ada121dbf2a",
@@ -3515,6 +3569,10 @@
         {
           "hash": "5612d51b04b1f94d616f8a463952c1934d2897a87140b743c667ee03c692ca0f",
           "titulo": "italian crescent casserole"
+        },
+        {
+          "hash": "464bec0d099cec3aef22924eee8bf92b50aa6767b4df02b77bfbc5f5da3f9ca1",
+          "titulo": "fusilli with sausage and mushrooms"
         }
       ]
     },
@@ -3524,7 +3582,7 @@
       "pt": "tenho arroz, feijão e ovo",
       "en": "rice beans eggs",
       "criterio": "Prato que leva pelo menos dois dos três ingredientes como parte principal.",
-      "candidatos_julgados": 31,
+      "candidatos_julgados": 32,
       "relevantes": [
         {
           "hash": "6c8edd41194f213fc80912b76ccdaa6174a0d08d9c59e636900984d0522f1e0c",
@@ -3601,6 +3659,10 @@
         {
           "hash": "4847cab9f4211a9b851efefc2a298cabf15ee24673d4066bd55a4d443495a15c",
           "titulo": "fried rice in a mug"
+        },
+        {
+          "hash": "1f43b160fcdc7ec3a04df8657a3be303542f679b0cf4c080691467be83a772ec",
+          "titulo": "shrimp fried rice"
         }
       ],
       "julgados_nao_relevantes": [

@@ -11,7 +11,7 @@ from app.migracoes import aplicar_migracoes
 from langchain_core.callbacks import BaseCallbackHandler
 
 from agentes.banco import abrir_conexao
-from agentes.codificador import codificar
+from agentes.codificador import codificar, reordenar
 from agentes.config import carregar_configuracao
 from agentes.inventario import criar_agente_de_inventario
 from agentes.llm import criar_modelo
@@ -101,7 +101,7 @@ def main() -> None:
     grafo = criar_supervisor(
         llm,
         criar_agente_de_inventario(llm, abrir_conexao),
-        criar_agente_de_receitas(llm, abrir_conexao, codificar),
+        criar_agente_de_receitas(llm, abrir_conexao, codificar, reordenar),
     )
     langfuse = None if args.sem_rastreio else criar_cliente_langfuse(config)
     conversa_id = args.conversa_id or f"terminal-{uuid.uuid4().hex[:6]}"

@@ -19,6 +19,7 @@ Dois arquivos pequenos, versionados, sem dado pessoal. Servem para medir a busca
 2. Para cada consulta em inglês, juntei os **15 primeiros** de três métodos: busca vetorial, busca por palavra e busca híbrida (RRF com título parecido). Deu 891 candidatos, de 17 a 36 por consulta.
 3. Uma IA (Claude) leu título e ingredientes de cada candidato e julgou contra o critério da consulta, em 02/12/2026. Quando a lista de ingredientes estava cortada e a decisão dependia dela, leu a lista inteira. O resultado: **458 relevantes** e 433 não relevantes (mediana de 14 relevantes por consulta, de 2 a 36).
 4. O arquivo guarda também os candidatos julgados **não relevantes**, para qualquer pessoa poder auditar.
+5. Em 07/12, ao medir a busca (S2-13), mais 15 receitas sem julgamento foram avaliadas com os mesmos critérios (5 relevantes); ver [`avaliacao-busca.md`](avaliacao-busca.md).
 
 ### Como usar nas métricas
 - **Recall@k** passa a ser `acertos no top k / min(k, número de relevantes)`. Com 14 relevantes em média, o Recall clássico (acertos sobre todos os relevantes) nunca passaria de 0,36 no top 5, e não diferenciaria os métodos. O limite `min(k, relevantes)` pergunta "o top k está cheio de relevantes?".
