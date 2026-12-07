@@ -49,7 +49,7 @@ def frango(receitas):
 
 
 def test_o_prompt_declara_a_versao():
-    assert carregar_prompt("receitas_citadas")[1] == "receitas-citadas-v1"
+    assert carregar_prompt("receitas_citadas")[1] == "receitas-citadas-v2"
 
 
 def test_monta_a_receita_no_formato_do_contrato_com_os_numeros_do_acervo(

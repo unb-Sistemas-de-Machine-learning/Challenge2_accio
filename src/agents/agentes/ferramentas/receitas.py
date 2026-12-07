@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 from langchain_core.tools import BaseTool, tool
@@ -31,11 +32,11 @@ CAMPOS_DA_BUSCA = (
 )
 
 INGREDIENTES_DA_RECEITA = """
-    SELECT item, EXISTS (
-        SELECT 1 FROM unnest(%(termos)s::text[]) AS termo
+    SELECT item, ARRAY(
+        SELECT termo FROM unnest(%(termos)s::text[]) AS termo
         WHERE to_tsvector('english', item) @@ phraseto_tsquery('english', termo)
            OR to_tsvector('english', termo) @@ phraseto_tsquery('english', item)
-    ) AS tem
+    ) AS parecidos
     FROM receitas,
          unnest(string_to_array(ner_texto, ', ')) WITH ORDINALITY AS i(item, ordem)
     WHERE id = %(receita_id)s
@@ -44,6 +45,27 @@ INGREDIENTES_DA_RECEITA = """
 RECEITA_COMPLETA = (
     "SELECT titulo, ingredientes_texto, instrucoes, link FROM receitas WHERE id = %s"
 )
+
+
+# Palavras que fazem do ingrediente outro produto: "tomato paste" não é "tomato".
+MARCAS_DE_OUTRO_PRODUTO = (
+    "almond", "soy", "coconut", "oat", "non dairy", "condensed", "evaporated",
+    "paste", "puree", "tomato pure", "sauce", "soup", "broth", "stock", "bouillon",
+    "powder", "noodle", "rice noodle", "dough", "mix", "sides", "vinegar", "starch",
+    "chip", "sun dried", "green onion", "spring onion", "fried onion", "green bean", "sweet potato",
+)  # fmt: skip
+
+
+def _marcas(texto: str) -> set[str]:
+    return {
+        marca
+        for marca in MARCAS_DE_OUTRO_PRODUTO
+        if re.search(rf"\b{marca}(es|s)?\b", texto.lower())
+    }
+
+
+def mesmo_produto(ingrediente: str, item_da_despensa: str) -> bool:
+    return _marcas(ingrediente) == _marcas(item_da_despensa)
 
 
 def _numero(valor):
@@ -163,8 +185,8 @@ def criar_ferramentas_de_receitas(
                 {"termos": termos, "receita_id": receita_id},
             ).fetchall()
         tem, falta, assumidos = [], [], []
-        for ingrediente, possui in linhas:
-            if possui:
+        for ingrediente, parecidos in linhas:
+            if any(mesmo_produto(ingrediente, termo) for termo in parecidos):
                 tem.append(ingrediente)
             elif ingrediente.lower() in BASICOS_ASSUMIDOS:
                 assumidos.append(ingrediente)

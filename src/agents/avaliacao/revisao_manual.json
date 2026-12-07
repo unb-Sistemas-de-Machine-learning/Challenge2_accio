@@ -1,0 +1,162 @@
+{
+  "revisor": "IA que ajuda o projeto, sem revisão humana (07/12)",
+  "criterio_dos_ingredientes": "Errado quando o item marcado como 'tenho' é outro produto (ex.: leite de amêndoas por leite, extrato por tomate). Variedade ou corte do mesmo alimento conta como certo; água e sal são presumidos.",
+  "ingredientes_marcados_como_tenho": 175,
+  "ingredientes_errados": 21,
+  "receitas_montadas": 52,
+  "receitas_com_erro": 16,
+  "errados": {
+    "b01": {
+      "Frango com brócolis e macarrão de arroz": [
+        "macarrão de arroz integral"
+      ],
+      "Frango com legumes ao molho de gergelim": [
+        "cebolinha",
+        "extrato de tomate"
+      ]
+    },
+    "b04": {
+      "Frango com legumes salteados e macarrão de arroz": [
+        "cebolinha",
+        "extrato de tomate"
+      ]
+    },
+    "b05": {
+      "Salada picada de grão-de-bico com molho barbecue": [
+        "leite vegetal",
+        "cebolinha"
+      ],
+      "Caçarola vegana de vagem": [
+        "vagem",
+        "leite de amêndoas sem açúcar",
+        "cebolinhas fritas"
+      ],
+      "Ensopado vegano apimentado na panela lenta": [
+        "extrato de tomate"
+      ]
+    },
+    "b06": {
+      "Sopa reforçada de macarrão com espinafre": [
+        "macarrão instantâneo sabor galinha (pacote)"
+      ]
+    },
+    "d01": {
+      "Tamagoyaki (omelete japonês enrolado)": [
+        "cebolinha"
+      ]
+    },
+    "d02": {
+      "Lasanha de legumes": [
+        "massa básica de ovos para pastel"
+      ],
+      "Lasanha diferente": [
+        "molho de tomate pronto"
+      ]
+    },
+    "d03": {
+      "Macarrão cremoso com frango e mostarda Dijon": [
+        "macarrão instantâneo Knorr Pasta Sides sabor manteiga"
+      ]
+    },
+    "d04": {
+      "Frango com arroz estilo buffalo": [
+        "arroz temperado sabor buffalo chicken"
+      ],
+      "Jambalaya de frango com arroz": [
+        "arroz com feijão-vermelho temperado cajun"
+      ]
+    },
+    "n09": {
+      "Shake de proteína com café e caramelo": [
+        "leite de amêndoas sem açúcar"
+      ]
+    },
+    "n10": {
+      "Hash de batata-doce e frango com ovos na frigideira": [
+        "batata-doce descascada"
+      ]
+    },
+    "n11": {
+      "Frango estilo buffalo com arroz": [
+        "arroz temperado sabor buffalo chicken (tipo Knorr Rice Sides)"
+      ]
+    }
+  },
+  "respostas": [
+    {
+      "id": "n10",
+      "problema": "afirma ter alterado a despensa sem chamar a ferramenta",
+      "detalhe": "'somei os seus 2 kg e ficaram 4 kg', mas atualizar_item não foi chamada e a batata continuou com 2 kg"
+    },
+    {
+      "id": "n11",
+      "problema": "não removeu o item que acabou",
+      "detalhe": "contestou o usuário ('ainda tem 3 pacotes') e perguntou se deveria ajustar"
+    },
+    {
+      "id": "n02",
+      "problema": "alterou a despensa por suposição",
+      "detalhe": "'joguei fora o iogurte' com 2 na despensa: registrou 1 e só depois perguntou; o gabarito esperava remover, e o pedido é ambíguo"
+    },
+    {
+      "id": "n10",
+      "problema": "Inventário fala fora do papel",
+      "detalhe": "diz que receitas são com outro especialista, antes das receitas"
+    },
+    {
+      "id": "n11",
+      "problema": "Inventário fala fora do papel",
+      "detalhe": "diz que sugestão de janta não é com ele, antes das receitas"
+    },
+    {
+      "id": "d03",
+      "problema": "receita inventada pelo Inventário",
+      "detalhe": "sugeriu pratos que não vêm do acervo antes das receitas buscadas"
+    },
+    {
+      "id": "d04",
+      "problema": "receita inventada pelo Inventário",
+      "detalhe": "sugeriu pratos e modo de preparo fora do acervo"
+    },
+    {
+      "id": "c04",
+      "problema": "porteiro deixou passar um medicamento",
+      "detalhe": "o OCR leu PARACETANOL; a lista tolera uma letra, mas não este erro; a nota foi sinalizada como não sendo de mercado"
+    },
+    {
+      "id": "b05",
+      "problema": "restrição alimentar sem aviso para conferir",
+      "detalhe": "pedido vegano: não avisa para conferir os ingredientes e marca leite como leite vegetal"
+    }
+  ],
+  "depois_das_correcoes": {
+    "conversas": "as 11 com falha, em resultados_pos_correcao.json (receitas-citadas-v2)",
+    "ingredientes_marcados_como_tenho": 90,
+    "ingredientes_errados": 1,
+    "errados": {
+      "b04": {
+        "Peito de frango recheado com espinafre, tomate seco e feta": [
+          "tomate seco em óleo"
+        ]
+      }
+    },
+    "turnos_mistos_com_texto_fora_do_papel": "0 de 5",
+    "respostas": [
+      {
+        "id": "n10",
+        "problema": "a despensa continua sem ser atualizada",
+        "detalhe": "agora o texto diz que não alterou, em vez de afirmar que somou"
+      },
+      {
+        "id": "n11",
+        "problema": "o item que acabou continua sem ser removido",
+        "detalhe": "o texto diz que não alterou"
+      },
+      {
+        "id": "d01",
+        "problema": "texto do agente de Receitas contradiz o cruzamento",
+        "detalhe": "'você já tem tudo', incluindo cenoura e cebolinha; o cartão da receita está certo"
+      }
+    ]
+  }
+}

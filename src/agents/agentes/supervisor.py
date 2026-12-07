@@ -9,7 +9,7 @@ from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, START, MessagesState, StateGraph
 from pydantic import BaseModel, Field
 
-from agentes.inventario import rascunho_do_turno
+from agentes.inventario import rascunho_do_turno, resumo_das_alteracoes
 from agentes.prompts import carregar_prompt
 from agentes.receitas import cruzamentos_do_turno, receitas_citadas_validas
 from agentes.usuario import PERFIL_PADRAO
@@ -71,12 +71,17 @@ def criar_supervisor(
         texto = decisao.resposta or RESPOSTA_SEM_DECISAO
         return {**limpo, "rota": [], "etapas": [], "messages": [AIMessage(texto)]}
 
-    def como_no(agente):
+    def como_no(agente, nome: str):
         def no(estado: Estado) -> dict:
             resultado = agente.invoke({"messages": estado["messages"]})
             saida = {"etapas": estado["etapas"][1:]}
             if rascunho := rascunho_do_turno(resultado["messages"]):
                 saida["rascunho_nota_id"] = rascunho
+            # No pedido misto o texto livre do Inventário inventava pratos e
+            # alterações; vale só o que as ferramentas confirmaram.
+            if nome == "inventario" and "receitas" in estado["rota"]:
+                resumo = resumo_das_alteracoes(resultado["messages"])
+                return {**saida, "messages": [AIMessage(resumo)]}
             estruturada = resultado.get("structured_response")
             if estruturada is None:
                 ultima = resultado["messages"][-1]
@@ -99,8 +104,8 @@ def criar_supervisor(
 
     grafo = StateGraph(Estado)
     grafo.add_node("supervisor", supervisor)
-    grafo.add_node("inventario", como_no(inventario))
-    grafo.add_node("receitas", como_no(receitas))
+    grafo.add_node("inventario", como_no(inventario, "inventario"))
+    grafo.add_node("receitas", como_no(receitas, "receitas"))
     grafo.add_edge(START, "supervisor")
     destinos = {"inventario": "inventario", "receitas": "receitas", END: END}
     for origem in ("supervisor", "inventario", "receitas"):
