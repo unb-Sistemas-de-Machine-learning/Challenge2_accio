@@ -369,3 +369,23 @@ def test_descartar_so_vale_para_rascunho(banco):
         with pytest.raises(ErroDeApi) as erro:
             _descartar(banco, nota_id)
         assert erro.value.status_http == status
+
+
+def test_porteiro_marca_o_nao_alimento_e_deixa_lo_de_fora_nao_conta_como_correcao(
+    banco,
+):
+    nota = _nota(
+        itens=[
+            {"descricao": "LEITE INT 1L", "quantidade": 2, "unidade": "UN"},
+            {"descricao": "DETERGENTE 500ML", "quantidade": 1, "unidade": "UN"},
+        ]
+    )
+    rascunho = _registrar(banco, nota)
+    assert [i.alimento for i in rascunho.itens] == [None, False]
+
+    confirmacao = _confirmacao(rascunho)
+    confirmacao.itens.pop()
+    confirmada = _confirmar(banco, rascunho.nota_id, confirmacao)
+
+    assert [i.nome for i in confirmada.itens_na_despensa] == ["LEITE INT 1L"]
+    assert confirmada.correcoes_registradas == 0
