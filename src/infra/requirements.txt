@@ -1,0 +1,10 @@
+# Dependências da imagem de produção: API, agentes, busca e OCR num processo só.
+--extra-index-url https://download.pytorch.org/whl/cpu
+-r ../api/requirements.txt
+-r ../agents/requirements.txt
+-r ../ocr/requirements.txt
+-r ../ocr/requirements-treino.txt
+# Mesmas versões de src/rag/requirements-embeddings.txt (o openai fixado lá é só do enriquecimento).
+sentence-transformers==6.3.0
+torch==2.15.0
+torchvision==0.29.2
