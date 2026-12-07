@@ -71,3 +71,15 @@ def test_unidade_desconhecida_e_rejeitada():
 
     with pytest.raises(ValidationError):
         Nota(**dados)
+
+
+def test_chave_de_acesso_digitada_como_numero_vira_texto():
+    nota = Nota(**nota_valida(chave_acesso=int(CHAVE_VALIDA)))
+
+    assert nota.chave_acesso == CHAVE_VALIDA
+
+
+@pytest.mark.parametrize("valor", [True, 3.5, ["1"]])
+def test_chave_de_acesso_de_outro_tipo_e_rejeitada_sem_quebrar(valor):
+    with pytest.raises(ValidationError, match="chave_acesso"):
+        Nota(**nota_valida(chave_acesso=valor))

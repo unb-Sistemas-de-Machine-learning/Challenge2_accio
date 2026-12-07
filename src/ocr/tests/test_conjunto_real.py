@@ -5,6 +5,7 @@ from PIL import Image
 
 from conjunto_real.__main__ import main
 from conjunto_real.conjunto import (
+    AVISO_PRE_ANOTADA,
     AVISO_SEM_BORRAR,
     AVISO_SEM_CONFERENCIA,
     VARIAVEL_DA_PASTA,
@@ -12,8 +13,10 @@ from conjunto_real.conjunto import (
     carregar_conjunto_real,
     criar_esqueletos,
     pasta_das_notas_reais,
+    pre_anotar,
     validar_pasta,
 )
+from gerador.esquema import Nota
 
 CHAVE = "35261112345678000190650010000123410001234512"
 
@@ -118,7 +121,11 @@ def test_foto_sem_borrar_e_sem_conferencia_entra_com_aviso(tmp_path):
         ("a.json", AVISO_SEM_BORRAR),
         ("b.json", AVISO_SEM_CONFERENCIA),
     ]
-    assert resultado.contar_avisos() == {"sem_borrar": 1, "sem_conferencia": 1}
+    assert resultado.contar_avisos() == {
+        "sem_borrar": 1,
+        "sem_conferencia": 1,
+        "pre_anotada": 0,
+    }
 
 
 @pytest.mark.parametrize("conferente", ["Ana", " ana "])
@@ -266,3 +273,41 @@ def test_nota_inteira_sem_data_e_recusada(tmp_path):
     _criar(tmp_path, anotacao=sem_data)
 
     assert "data é obrigatória" in _mensagens(tmp_path)[0]
+
+
+def test_pre_anotacao_so_vale_depois_que_alguem_assina_a_correcao(tmp_path):
+    _criar(tmp_path, "pronta")
+    _criar(tmp_path, "nova", com_json=False)
+    _criar(tmp_path, "esqueleto", com_json=False)
+    criar_esqueletos(tmp_path, "Ana")
+    lida = Nota(**{k: _anotacao()[k] for k in ("data", "itens")})
+    leituras = []
+
+    def ler(conteudo):
+        leituras.append(conteudo)
+        return lida
+
+    criados = pre_anotar(tmp_path, ler)
+
+    assert [c.name for c in criados] == ["esqueleto.json", "nova.json"]
+    assert len(leituras) == 2
+    assert len(validar_pasta(tmp_path).problemas) == 2
+    for criado in criados:
+        rascunho = json.loads(criado.read_text(encoding="utf-8"))
+        assert rascunho["anotado_por"] == ""
+        criado.write_text(json.dumps(rascunho | {"anotado_por": "Ana"}), "utf-8")
+    resultado = validar_pasta(tmp_path)
+    assert resultado.valido and len(resultado.amostras) == 3
+    assert resultado.contar_avisos()["pre_anotada"] == 2
+    assert AVISO_PRE_ANOTADA in {a.mensagem for a in resultado.avisos}
+
+
+def test_leitura_que_falhou_vira_esqueleto_marcado(tmp_path):
+    _criar(tmp_path, "ilegivel", com_json=False)
+
+    (criado,) = pre_anotar(tmp_path, lambda _: None)
+
+    rascunho = json.loads(criado.read_text(encoding="utf-8"))
+    assert rascunho["pre_anotada_pelo_modelo"] is True
+    assert rascunho["data"] == "AAAA-MM-DD"
+    assert not validar_pasta(tmp_path).valido

@@ -7,6 +7,7 @@ from conjunto_real.conjunto import (
     ErroDeConfiguracao,
     criar_esqueletos,
     pasta_das_notas_reais,
+    pre_anotar,
     validar_pasta,
 )
 
@@ -22,7 +23,13 @@ def main(argumentos: list[str] | None = None) -> int:
         "esqueleto", help="cria o JSON em branco ao lado de cada foto sem anotação"
     )
     esqueleto.add_argument("--anotado-por", required=True)
-    for comando in (validar, esqueleto):
+    pre = comandos.add_parser(
+        "pre-anotar",
+        help="escreve a leitura do modelo como rascunho de cada foto sem anotação",
+    )
+    pre.add_argument("--adaptador", type=Path, required=True)
+    pre.add_argument("--dispositivo", choices=["cpu", "mps", "cuda"], default="cpu")
+    for comando in (validar, esqueleto, pre):
         comando.add_argument(
             "--pasta", type=Path, help="padrão: variável de ambiente NOTAS_REAIS_DIR"
         )
@@ -37,6 +44,20 @@ def main(argumentos: list[str] | None = None) -> int:
     if parametros.comando == "esqueleto":
         criados = criar_esqueletos(pasta, parametros.anotado_por)
         print(f"{len(criados)} esqueleto(s) criado(s) em {pasta}")
+        return 0
+    if parametros.comando == "pre-anotar":
+        import torch
+
+        from inferencia.leitor import LeitorDeNotas
+
+        leitor = LeitorDeNotas.carregar(
+            parametros.adaptador, dispositivo=torch.device(parametros.dispositivo)
+        )
+        criados = pre_anotar(pasta, lambda conteudo: leitor.ler(conteudo).nota)
+        print(
+            f"{len(criados)} rascunho(s) do modelo criado(s) em {pasta}. Corrija cada "
+            "um olhando a foto e só então preencha anotado_por."
+        )
         return 0
     resultado = validar_pasta(pasta)
     for problema in resultado.problemas:

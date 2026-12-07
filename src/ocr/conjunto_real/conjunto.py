@@ -1,5 +1,6 @@
 import json
 import os
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -29,6 +30,7 @@ class Anotacao(Nota):
     anotado_por: str = Field(min_length=1)
     conferido_por: str | None = None
     dados_pessoais_borrados: bool
+    pre_anotada_pelo_modelo: bool = False
 
     @model_validator(mode="after")
     def exigir_data_na_nota_inteira(self) -> "Anotacao":
@@ -52,6 +54,8 @@ class Problema:
 
 AVISO_SEM_BORRAR = "foto com dados pessoais visíveis: fica só nesta máquina"
 AVISO_SEM_CONFERENCIA = "anotação sem conferência por uma segunda pessoa"
+AVISO_PRE_ANOTADA = "anotação corrigida a partir da saída do modelo"
+DATA_EM_BRANCO = "AAAA-MM-DD"
 
 
 @dataclass(frozen=True)
@@ -68,6 +72,7 @@ class Resultado:
             "sem_conferencia": sum(
                 a.mensagem == AVISO_SEM_CONFERENCIA for a in self.avisos
             ),
+            "pre_anotada": sum(a.mensagem == AVISO_PRE_ANOTADA for a in self.avisos),
         }
 
     @property
@@ -173,12 +178,14 @@ def _avisos(anotacao: Anotacao) -> list[str]:
         avisos.append(AVISO_SEM_BORRAR)
     if anotacao.conferido_por is None:
         avisos.append(AVISO_SEM_CONFERENCIA)
+    if anotacao.pre_anotada_pelo_modelo:
+        avisos.append(AVISO_PRE_ANOTADA)
     return avisos
 
 
 def esqueleto(anotado_por: str) -> dict:
     return {
-        "data": "AAAA-MM-DD",
+        "data": DATA_EM_BRANCO,
         "enquadramento": "inteira",
         "itens": [{"descricao": "", "quantidade": 1, "unidade": "UN"}],
         "chave_acesso": None,
@@ -209,3 +216,41 @@ def carregar_conjunto_real(pasta: Path) -> Resultado:
             "rode `python -m conjunto_real validar`"
         )
     return resultado
+
+
+def _sem_anotacao(destino: Path) -> bool:
+    if not destino.exists():
+        return True
+    return json.loads(destino.read_text(encoding="utf-8")).get("data") == DATA_EM_BRANCO
+
+
+def rascunho_do_modelo(nota) -> dict:
+    rascunho = esqueleto("") | {"pre_anotada_pelo_modelo": True}
+    if nota is None:
+        return rascunho
+    itens = [
+        {
+            "descricao": item.descricao or "",
+            "quantidade": item.quantidade or 1,
+            "unidade": str(item.unidade.value),
+        }
+        for item in nota.itens
+    ]
+    return rascunho | {
+        "data": nota.data.isoformat(),
+        "itens": itens or rascunho["itens"],
+        "chave_acesso": nota.chave_acesso,
+    }
+
+
+def pre_anotar(pasta: Path, ler: Callable[[bytes], object]) -> list[Path]:
+    criados = []
+    for imagem in sorted(pasta.iterdir()):
+        destino = imagem.with_suffix(".json")
+        if imagem.suffix.lower() in EXTENSOES_DE_IMAGEM and _sem_anotacao(destino):
+            rascunho = rascunho_do_modelo(ler(imagem.read_bytes()))
+            destino.write_text(
+                json.dumps(rascunho, indent=2, ensure_ascii=False), encoding="utf-8"
+            )
+            criados.append(destino)
+    return criados

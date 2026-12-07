@@ -30,6 +30,14 @@ python -m conjunto_real esqueleto --anotado-por Angelo
 
 O esqueleto é recusado pelo validador até ser preenchido (data `AAAA-MM-DD` e descrição vazia).
 
+Alternativa mais rápida, usada em 06/12: o modelo escreve a própria leitura como **rascunho**, e quem anota corrige olhando a foto:
+
+```bash
+python -m conjunto_real pre-anotar --adaptador ../../weights/ocr/r7 --dispositivo mps
+```
+
+O rascunho vem com `anotado_por` vazio e `pre_anotada_pelo_modelo: true`. Só passa no validador depois que alguém corrige e assina, para nenhuma nota entrar na medição sem revisão. Quando o modelo não consegue ler a foto, o rascunho é um esqueleto. **Viés:** a medição roda o mesmo modelo, que devolve a mesma leitura. Um erro que escapar da correção conta como acerto, e por isso o relatório conta as notas pré-anotadas (`avisos.pre_anotada`).
+
 ## O JSON de cada nota
 
 Os três primeiros campos são o esquema do OCR ([`ocr-esquema.md`](ocr-esquema.md)); `anotado_por` e `dados_pessoais_borrados` são de controle e obrigatórios; `conferido_por` e `enquadramento` são opcionais. Exemplo com dados inventados:
@@ -84,5 +92,5 @@ aviso, nota_01.json: anotação sem conferência por uma segunda pessoa
 
 - Vinte notas dão uma medida grosseira: uma nota a mais ou a menos muda a fração de notas 100% corretas em cinco pontos.
 - O validador não vê a imagem: que os dados pessoais estão cobertos é palavra de quem conferiu.
-- **Conjunto de 06/12:** 15 notas, anotadas só pelo Ângelo, sem conferência por uma segunda pessoa e sem borrar os dados pessoais. Para reduzir o risco, as fotos ficam apenas no computador dele, fora do repositório, e a medição só imprime métricas e descrições de itens. Erros de anotação não conferidos podem aparecer como erro do modelo; o número é indicativo e sai com essa ressalva.
+- **Conjunto de 06 e 07/12:** 14 fotos separadas e 13 notas na medição (uma saiu por repetir a chave de acesso de outra). 5 foram digitadas do zero e 8 pré-anotadas pelo modelo e corrigidas. Duas unidades `PC` (peça), fora do esquema, foram anotadas como `UN`. Anotadas só pelo Ângelo, sem conferência por uma segunda pessoa e sem borrar os dados pessoais. Para reduzir o risco, as fotos ficam apenas no computador dele, fora do repositório, e a medição só imprime métricas e descrições de itens. Erros de anotação não conferidos podem aparecer como erro do modelo; o número é indicativo e sai com essa ressalva.
 - O esquema não tem desconto nem item cancelado (D18); se uma nota real tiver, anote só os itens que valem e registre na conversa do grupo.
