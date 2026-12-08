@@ -21,12 +21,14 @@ x-airflow: &airflow
     LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com}
     LLM_MODEL: ${LLM_MODEL:-deepseek-chat}
     PYTHONPATH: /opt/airflow/src/rag:/opt/airflow/src/airflow
+    QUALIDADE_OCR_RELATORIOS: /opt/airflow/relatorios/qualidade_ocr
   volumes:
     - ./src/airflow/dags:/opt/airflow/dags:ro
     - ./src/airflow/tarefas:/opt/airflow/src/airflow/tarefas:ro
     - ./src/rag/receitas:/opt/airflow/src/rag/receitas:ro
     - ./src/rag/sql:/opt/airflow/src/rag/sql:ro
     - ./data/raw:/opt/airflow/data/raw
+    - ./relatorios:/opt/airflow/relatorios
     - airflow-logs:/opt/airflow/logs
     - airflow-hf-cache:/opt/airflow/hf-cache
   restart: on-failure
