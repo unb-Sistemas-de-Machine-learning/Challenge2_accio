@@ -158,3 +158,13 @@ Telas prioritárias: Despensa (inicial), Enviar nota, Validação, Chat, Perfil.
 O app abre num **menu da VIMA** (decisão de 07/12/2026). Depois da escolha, aparece a barra **Despensa | Receitas | Nota | Chat | Perfil**, com a aba Nota em destaque; o botão Menu volta ao início. A Validação faz parte do fluxo da nota e não ocupa aba.
 
 Aparência: o app abre no tema claro; o menu e o Perfil permitem escolher escuro ou o do sistema.
+
+## 12. GitHub e documentação
+
+| Onde | Arquivos |
+|---|---|
+| README | `docs/assets/readme/`: banner claro e escuro, "como funciona" e créditos |
+| Site da documentação | `docs/assets/docs/`: capa, arquitetura e fluxo da nota; tema em `docs/stylesheets/vima.css` |
+| Prévia social do repositório | `vima-social-preview.png`, enviada nas configurações do GitHub |
+
+Os diagramas descrevem o que o código faz. Mudou um módulo ou um passo do fluxo, mude o diagrama.

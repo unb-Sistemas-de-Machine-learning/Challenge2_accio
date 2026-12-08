@@ -25,6 +25,16 @@ navegador ──HTTPS :443──► VM vima-api (São Paulo)
 | Versão web do app | Testar por um link, sem instalar. Instalar no iPhone de terceiros exigiria a conta paga da Apple. |
 | Caddy na frente | Obtém e renova o certificado HTTPS sozinho. Site e API no mesmo endereço, sem liberar acesso entre origens. |
 
+## Ligar e desligar
+
+A VM se desliga sozinha às 02h e é religada à mão quando alguém vai testar. Isso evita
+gastar o crédito de estudante com a máquina ociosa.
+
+Ligar automaticamente no primeiro acesso foi avaliado e ficou de fora. Uma VM desligada
+não recebe pedidos, então seria preciso outro serviço sempre ativo para receber a
+visita, ligar a máquina e pedir para aguardar, com outro endereço e mais uma permissão
+na conta.
+
 ## Serviços
 
 O arquivo [`compose.prod.yaml`](../compose.prod.yaml) define quatro serviços:

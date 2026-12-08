@@ -65,3 +65,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Site da documentação e kits de marca
+site/
+vima-*.zip
