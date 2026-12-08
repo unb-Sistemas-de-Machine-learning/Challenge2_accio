@@ -173,8 +173,10 @@ jobs:
           LANGFUSE_SECRET_KEY: so_para_validar
         run: docker compose -f compose.prod.yaml config --quiet
 
-      - name: Confere a sintaxe do script do banco
-        run: bash -n src/airflow/scripts/preparar-banco.sh
+      - name: Confere a sintaxe dos scripts
+        run: |
+          bash -n src/airflow/scripts/preparar-banco.sh
+          bash -n src/infra/azure/publicar.sh
 
       - name: Constrói a imagem do Airflow
         run: $DC build airflow-init
@@ -185,6 +187,31 @@ jobs:
           -v "$PWD/src/airflow/scripts:/opt/airflow/scripts:ro"
           --entrypoint python airflow-scheduler
           /opt/airflow/scripts/verificar_dags.py
+
+  imagens:
+    name: Imagens de produção (${{ matrix.nome }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nome: api
+            dockerfile: src/infra/Dockerfile
+          - nome: web
+            dockerfile: src/infra/web.Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Constrói a imagem
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.dockerfile }}
+          push: false
+          cache-from: type=gha,scope=${{ matrix.nome }}
+          cache-to: type=gha,scope=${{ matrix.nome }}
 
   agentes:
     name: Agentes (lint e testes)
