@@ -1,14 +1,21 @@
-import { useState } from "react";
 import { Link } from "expo-router";
-import { KeyboardAvoidingView, Platform, Text, TextInput, View } from "react-native";
-import AppButton from "../../../components/AppButton";
+import { useState } from "react";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
-import { colors } from "../../../theme/colors";
+import Aviso from "../../../components/Aviso";
+import Botao from "../../../components/Botao";
+import Campo from "../../../components/Campo";
+import Logotipo from "../../../components/Logotipo";
+import Texto from "../../../components/Texto";
+import Ilustracao from "../../../ilustracoes/Ilustracao";
+import Moldura from "../../../ilustracoes/Moldura";
+import { useTheme } from "../../../theme";
 
 type Props = { modo: "login" | "cadastro" };
 
 export default function FormularioAutenticacao({ modo }: Props) {
   const { entrar, cadastrar } = useAutenticacao();
+  const { colors, screenPadding, spacing } = useTheme();
   const [email, setEmail] = useState("");
   const [senha, setSenha] = useState("");
   const [enviando, setEnviando] = useState(false);
@@ -39,89 +46,72 @@ export default function FormularioAutenticacao({ modo }: Props) {
   return (
     <KeyboardAvoidingView
       behavior={Platform.OS === "ios" ? "padding" : undefined}
-      style={{ flex: 1 }}
+      style={{ flex: 1, backgroundColor: colors.background }}
     >
-      <View
-        style={{
-          flex: 1,
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{
+          flexGrow: 1,
           justifyContent: "center",
-          alignSelf: "center",
-          width: "100%",
-          maxWidth: 480,
-          padding: 24,
-          gap: 16,
+          gap: spacing.md,
+          padding: screenPadding,
         }}
       >
-        <View style={{ gap: 6 }}>
-          <Text style={{ color: colors.text, fontSize: 26, fontWeight: "bold" }}>
-            {cadastro ? "Criar conta" : "Entrar"}
-          </Text>
-          <Text style={{ color: colors.muted }}>
+        <View style={{ gap: spacing.sm }}>
+          <Moldura tinta="tomate">
+            <Ilustracao nome="feira" largura={260} />
+          </Moldura>
+          <Logotipo largura={160} />
+          <Texto variante="title1">
+            {cadastro ? "Crie sua conta" : "Mais vida no seu dia."}
+          </Texto>
+          <Texto tom="textSecondary">
             {cadastro
-              ? "Crie sua conta para manter sua despensa e preferências privadas."
-              : "Entre para acessar sua despensa e suas preferências."}
-          </Text>
+              ? "Sua despensa e suas preferências ficam só com você."
+              : "Começando pelo que você já tem em casa."}
+          </Texto>
         </View>
 
-        <View style={{ gap: 6 }}>
-          <Text style={{ color: colors.text, fontWeight: "600" }}>E-mail</Text>
-          <TextInput
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            textContentType="emailAddress"
-            accessibilityLabel="E-mail"
-            placeholder="voce@exemplo.com"
-            placeholderTextColor={colors.muted}
-            style={campoStyle}
-          />
-        </View>
+        <Campo
+          rotulo="E-mail"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoComplete="email"
+          keyboardType="email-address"
+          textContentType="emailAddress"
+          placeholder="voce@exemplo.com"
+        />
+        <Campo
+          rotulo="Senha"
+          value={senha}
+          onChangeText={setSenha}
+          autoCapitalize="none"
+          autoComplete={cadastro ? "new-password" : "current-password"}
+          textContentType={cadastro ? "newPassword" : "password"}
+          secureTextEntry
+          placeholder="Mínimo de 8 caracteres"
+        />
 
-        <View style={{ gap: 6 }}>
-          <Text style={{ color: colors.text, fontWeight: "600" }}>Senha</Text>
-          <TextInput
-            value={senha}
-            onChangeText={setSenha}
-            autoCapitalize="none"
-            autoComplete={cadastro ? "new-password" : "current-password"}
-            textContentType={cadastro ? "newPassword" : "password"}
-            secureTextEntry
-            accessibilityLabel="Senha"
-            placeholder="Mínimo de 8 caracteres"
-            placeholderTextColor={colors.muted}
-            style={campoStyle}
-          />
-        </View>
+        {erro ? <Aviso tom="danger" texto={erro} /> : null}
 
-        {erro ? (
-          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-            {erro}
-          </Text>
-        ) : null}
-
-        <AppButton
-          title={cadastro ? "Criar conta" : "Entrar"}
+        <Botao
+          titulo={cadastro ? "Criar conta" : "Entrar"}
+          carregando={enviando}
           onPress={() => void enviar()}
-          disabled={enviando}
         />
 
         <Link href={cadastro ? "/login" : "/cadastro"} asChild>
-          <Text style={{ color: colors.primaryPressed, textAlign: "center" }}>
+          <Texto
+            accessibilityRole="link"
+            variante="button"
+            tom="link"
+            style={{ textAlign: "center", paddingVertical: spacing.sm }}
+          >
             {cadastro ? "Já tenho uma conta" : "Ainda não tenho conta"}
-          </Text>
+          </Texto>
         </Link>
-      </View>
+      </ScrollView>
     </KeyboardAvoidingView>
   );
 }
-
-const campoStyle = {
-  borderWidth: 1,
-  borderColor: colors.border,
-  padding: 12,
-  borderRadius: 8,
-  color: colors.text,
-  backgroundColor: colors.surface,
-};

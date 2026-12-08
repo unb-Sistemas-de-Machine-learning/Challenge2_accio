@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { requisitarApi } from "../../../api/cliente";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { DadosProduto, isProduto, Produto } from "../types";
@@ -17,15 +17,17 @@ export function useDespensa() {
   const [erro, setErro] = useState("");
   const [resultado, setResultado] = useState("");
 
-  async function requisitar(path: string, init?: RequestInit): Promise<Response> {
-    if (!token) throw new Error("Entre novamente para acessar sua despensa.");
-    return requisitarApi(path, token, init, invalidarSessao);
-  }
+  const requisitar = useCallback(
+    async (path: string, init?: RequestInit): Promise<Response> => {
+      if (!token) throw new Error("Entre novamente para acessar sua despensa.");
+      return requisitarApi(path, token, init, invalidarSessao);
+    },
+    [token, invalidarSessao],
+  );
 
-  async function carregar() {
+  const carregar = useCallback(async () => {
     setCarregando(true);
     setErro("");
-    setProdutos([]);
     listaCarregada.current = false;
     try {
       const resposta = await requisitar("/despensa");
@@ -40,7 +42,7 @@ export function useDespensa() {
     } finally {
       setCarregando(false);
     }
-  }
+  }, [requisitar]);
 
   async function adicionar(dados: DadosProduto): Promise<boolean> {
     setSalvando(true);
@@ -85,7 +87,7 @@ export function useDespensa() {
           );
         }
       }
-      setResultado(`POST /despensa/itens -> ${resposta.status}`);
+      setResultado(`${criado.nome} está na sua despensa.`);
       return true;
     } catch (falha) {
       setErro(mensagemDoErro(falha, "Não foi possível adicionar o produto."));
@@ -111,7 +113,7 @@ export function useDespensa() {
       setProdutos((atuais) =>
         atuais.map((produto) => (produto.id === atualizado.id ? atualizado : produto)),
       );
-      setResultado(`PATCH /despensa/itens/${atualizado.id} -> ${resposta.status}`);
+      setResultado(`${atualizado.nome} foi atualizado.`);
       return true;
     } catch (falha) {
       setErro(mensagemDoErro(falha, "Não foi possível atualizar o produto."));
@@ -127,7 +129,7 @@ export function useDespensa() {
     try {
       await requisitar(`/despensa/itens/${produto.id}`, { method: "DELETE" });
       setProdutos((atuais) => atuais.filter((item) => item.id !== produto.id));
-      setResultado(`DELETE /despensa/itens/${produto.id} -> 204`);
+      setResultado(`${produto.nome} saiu da despensa.`);
       return true;
     } catch (falha) {
       setErro(mensagemDoErro(falha, "Não foi possível excluir o produto."));

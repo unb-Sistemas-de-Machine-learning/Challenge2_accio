@@ -1,6 +1,6 @@
-import ReceitaResultadoModal from "../features/receitas/components/ReceitaResultadoModal";
-import ReceitasForm from "../features/receitas/components/ReceitasForm";
-import { usePedidoReceitas } from "../features/receitas/hooks/usePedidoReceitas";
+import ReceitaResultadoModal from "../../features/receitas/components/ReceitaResultadoModal";
+import ReceitasForm from "../../features/receitas/components/ReceitasForm";
+import { usePedidoReceitas } from "../../features/receitas/hooks/usePedidoReceitas";
 
 export default function ReceitasPage() {
   const receitas = usePedidoReceitas();

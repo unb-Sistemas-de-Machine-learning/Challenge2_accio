@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { useAutenticacao } from "../auth/ContextoAutenticacao";
-import PerfilForm from "../features/perfil/components/PerfilForm";
-import { usePerfilPedido } from "../features/perfil/hooks/usePerfilPedido";
+import { useAutenticacao } from "../../auth/ContextoAutenticacao";
+import PerfilForm from "../../features/perfil/components/PerfilForm";
+import { usePerfilPedido } from "../../features/perfil/hooks/usePerfilPedido";
 
 export default function PerfilPage() {
   const perfil = usePerfilPedido();

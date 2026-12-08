@@ -1,6 +1,24 @@
-import { ActivityIndicator, Pressable, ScrollView, Text, TextInput, View } from "react-native";
-import AppButton from "../../../components/AppButton";
-import { colors } from "../../../theme/colors";
+import Feather from "@expo/vector-icons/Feather";
+import { Pressable, View } from "react-native";
+import Aviso from "../../../components/Aviso";
+import Botao from "../../../components/Botao";
+import Campo from "../../../components/Campo";
+import Carregando from "../../../components/Carregando";
+import Chip from "../../../components/Chip";
+import Tela from "../../../components/Tela";
+import Texto from "../../../components/Texto";
+import { useTheme } from "../../../theme";
+import { APARENCIAS, definirAparencia, useAparencia } from "../../../theme/aparencia";
+import AvisoDeCuidado from "../../receitas/components/AvisoDeCuidado";
+
+const MODOS = [
+  { valor: "pratico", titulo: "Prático", texto: "Tempo e ingredientes, sem números." },
+  {
+    valor: "nutricao",
+    titulo: "Nutrição",
+    texto: "Mostra calorias e nutrientes, sempre como estimativa.",
+  },
+] as const;
 
 type Props = {
   email: string;
@@ -37,131 +55,96 @@ export default function PerfilForm({
   onSalvar,
   onSair,
 }: Props) {
-  return (
-    <ScrollView contentContainerStyle={{ padding: 20, gap: 14 }}>
-      <Text style={{ color: colors.text, fontSize: 22, fontWeight: "bold" }}>
-        Perfil
-      </Text>
-      <Text style={{ color: colors.muted }}>{email}</Text>
+  const { colors, radii, sizes, spacing } = useTheme();
+  const aparencia = useAparencia();
 
+  return (
+    <Tela titulo="Seu perfil" apoio={email} desenho="pao" tinta="neutro">
       {carregando ? (
-        <ActivityIndicator size="large" color={colors.primaryPressed} />
+        <Carregando texto="Abrindo suas preferências." />
       ) : (
         <>
-          <Text style={{ color: colors.muted }}>
-            Suas preferências são salvas nesta conta e usadas para orientar as
-            sugestões de receitas.
-          </Text>
-
-          <View style={{ gap: 8 }}>
-            <Text style={{ color: colors.text, fontWeight: "bold" }}>
-              Modo do perfil
-            </Text>
-            <View style={{ flexDirection: "row", gap: 10 }}>
-              {(
-                [
-                  ["pratico", "Prático"],
-                  ["nutricao", "Nutrição"],
-                ] as const
-              ).map(([valor, titulo]) => {
-                const selecionado = perfil === valor;
-                return (
-                  <Pressable
-                    key={valor}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: selecionado }}
-                    onPress={() => setPerfil(valor)}
-                    style={{
-                      flex: 1,
-                      minHeight: 46,
-                      justifyContent: "center",
-                      alignItems: "center",
-                      borderWidth: 1,
-                      borderColor: selecionado ? colors.primaryPressed : colors.border,
-                      borderRadius: 8,
-                      backgroundColor: selecionado
-                        ? colors.primarySoft
-                        : colors.surface,
-                    }}
-                  >
-                    <Text style={{ color: colors.text, fontWeight: "600" }}>
-                      {titulo}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+          <View accessibilityRole="radiogroup" style={{ gap: spacing.xs }}>
+            <Texto variante="section">Como você quer ver as receitas</Texto>
+            {MODOS.map((modo) => {
+              const selecionado = perfil === modo.valor;
+              return (
+                <Pressable
+                  key={modo.valor}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selecionado }}
+                  onPress={() => setPerfil(modo.valor)}
+                  style={{
+                    flexDirection: "row",
+                    alignItems: "center",
+                    gap: spacing.sm,
+                    padding: spacing.sm,
+                    borderRadius: radii.control,
+                    borderWidth: sizes.hairline,
+                    borderColor: selecionado ? colors.action : colors.border,
+                    backgroundColor: selecionado ? colors.surfaceMuted : colors.surface,
+                  }}
+                >
+                  <Feather
+                    name={selecionado ? "check-circle" : "circle"}
+                    size={sizes.iconLg}
+                    color={selecionado ? colors.action : colors.textSecondary}
+                  />
+                  <View style={{ flex: 1 }}>
+                    <Texto variante="bodyStrong">{modo.titulo}</Texto>
+                    <Texto variante="support" tom="textSecondary">
+                      {modo.texto}
+                    </Texto>
+                  </View>
+                </Pressable>
+              );
+            })}
           </View>
 
-          <View style={{ gap: 6 }}>
-            <Text style={{ color: colors.text, fontWeight: "bold" }}>
-              Aversões e alergias
-            </Text>
-            <TextInput
-              value={aversoesAlergias}
-              onChangeText={setAversoesAlergias}
-              placeholder="Ex.: amendoim, camarão, coentro"
-              placeholderTextColor={colors.muted}
-              accessibilityLabel="Aversões e alergias, separadas por vírgula"
-              multiline
-              textAlignVertical="top"
-              style={campoStyle}
-            />
-          </View>
-
-          <View style={{ gap: 6 }}>
-            <Text style={{ color: colors.text, fontWeight: "bold" }}>
-              Preferências
-            </Text>
-            <TextInput
-              value={preferencias}
-              onChangeText={setPreferencias}
-              placeholder="Ex.: vegetariano, comida apimentada, baixo custo"
-              placeholderTextColor={colors.muted}
-              accessibilityLabel="Preferências alimentares, separadas por vírgula"
-              multiline
-              textAlignVertical="top"
-              style={campoStyle}
-            />
-          </View>
-
-          {erro ? (
-            <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-              {erro}
-            </Text>
-          ) : null}
-          {resultado ? (
-            <Text style={{ color: colors.text }}>{resultado}</Text>
-          ) : null}
-          <AppButton
-            title={salvando ? "Salvando..." : "Salvar preferências"}
-            onPress={onSalvar}
-            disabled={salvando}
+          <Campo
+            rotulo="Alergias e o que você evita"
+            value={aversoesAlergias}
+            onChangeText={setAversoesAlergias}
+            placeholder="Ex.: amendoim, camarão, coentro"
+            multiline
           />
+          <Campo
+            rotulo="Preferências"
+            value={preferencias}
+            onChangeText={setPreferencias}
+            placeholder="Ex.: vegetariano, comida apimentada"
+            multiline
+          />
+
+          {erro ? <Aviso tom="danger" texto={erro} /> : null}
+          {resultado ? <Aviso tom="success" texto={resultado} /> : null}
+          <Botao titulo="Salvar preferências" carregando={salvando} onPress={onSalvar} />
         </>
       )}
 
-      {erroSessao ? (
-        <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-          {erroSessao}
-        </Text>
-      ) : null}
-      <AppButton
-        title={saindo ? "Saindo..." : "Sair da conta"}
+      <View style={{ gap: spacing.xs }}>
+        <Texto variante="section">Aparência</Texto>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.xs }}>
+          {APARENCIAS.map((opcao) => (
+            <Chip
+              key={opcao.valor}
+              titulo={opcao.titulo}
+              selecionado={aparencia === opcao.valor}
+              onPress={() => definirAparencia(opcao.valor)}
+            />
+          ))}
+        </View>
+      </View>
+
+      <AvisoDeCuidado />
+      {erroSessao ? <Aviso tom="danger" texto={erroSessao} /> : null}
+      <Botao
+        titulo="Sair da conta"
+        icone="log-out"
+        variante="secundario"
+        carregando={saindo}
         onPress={onSair}
-        disabled={saindo}
-        variant="secondary"
       />
-    </ScrollView>
+    </Tela>
   );
 }
-
-const campoStyle = {
-  minHeight: 96,
-  borderWidth: 1,
-  borderColor: colors.border,
-  padding: 12,
-  borderRadius: 8,
-  color: colors.text,
-  backgroundColor: colors.surface,
-};

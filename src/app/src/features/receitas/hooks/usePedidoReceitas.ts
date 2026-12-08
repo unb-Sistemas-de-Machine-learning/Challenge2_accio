@@ -65,7 +65,7 @@ export function usePedidoReceitas() {
       return;
     }
     if (!Number.isInteger(pratos) || pratos <= 0) {
-      setErro("Informe uma quantidade de pratos maior que zero.");
+      setErro("Informe uma quantidade de porções maior que zero.");
       return;
     }
 
@@ -123,7 +123,7 @@ export function usePedidoReceitas() {
         throw new Error("A API retornou dados de receita em formato inválido.");
       }
       if (resultado.receitas_citadas.length === 0) {
-        throw new Error("A API não retornou nenhuma receita.");
+        throw new Error("Nenhuma receita combinou com o pedido. Tente tirar alguma restrição.");
       }
 
       setMostrarNutricao(perfilSalvo.perfil === "nutricao");
