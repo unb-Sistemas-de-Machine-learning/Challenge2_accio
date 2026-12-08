@@ -20,7 +20,7 @@ Projeto da disciplina Tópicos Especiais em Engenharia de Software (UnB), Challe
 | Agentes | LangGraph (supervisor, Inventário e Receitas) | [src/agents](src/agents) |
 | Dados | PostgreSQL com pgvector, busca híbrida e re-rank | [src/rag](src/rag) |
 | Orquestração | Apache Airflow (4 DAGs) | [src/airflow](src/airflow) |
-| Infra | Docker, GitHub Actions, AWS | [src/infra](src/infra) |
+| Infra | Docker, GitHub Actions, Azure | [src/infra](src/infra) |
 
 A decisão de cada camada, os riscos e as métricas ficam no documento técnico (Docs), que é a fonte da verdade. Não há relatório separado.
 
@@ -35,7 +35,7 @@ A decisão de cada camada, os riscos e as métricas ficam no documento técnico 
 │   ├── rag/       embeddings, índices, busca híbrida (RRF) e re-rank
 │   ├── airflow/   DAGs e funções das tarefas
 │   ├── app/       app mobile (Expo)
-│   └── infra/     Docker Compose, Dockerfiles, CI/CD, AWS
+│   └── infra/     Docker Compose, Dockerfiles, CI/CD, Azure
 ├── docs/          glossário e documentação de apoio
 ├── CLAUDE.md      instruções do assistente de programação em par
 └── README.md

@@ -162,6 +162,17 @@ jobs:
           docker compose --env-file .env.example config --quiet
           $DC config --quiet
 
+      - name: Valida o Compose de produção
+        env:
+          POSTGRES_PASSWORD: so_para_validar
+          JWT_SECRET_KEY: so_para_validar
+          HF_USUARIO: so_para_validar
+          HF_TOKEN: so_para_validar
+          LLM_API_KEY: so_para_validar
+          LANGFUSE_PUBLIC_KEY: so_para_validar
+          LANGFUSE_SECRET_KEY: so_para_validar
+        run: docker compose -f compose.prod.yaml config --quiet
+
       - name: Confere a sintaxe do script do banco
         run: bash -n src/airflow/scripts/preparar-banco.sh
 
