@@ -27,6 +27,8 @@ theme:
         icon: material/white-balance-sunny
         name: Usar o tema claro
   features:
+    - navigation.tabs
+    - navigation.tabs.sticky
     - navigation.sections
     - navigation.footer
     - navigation.top

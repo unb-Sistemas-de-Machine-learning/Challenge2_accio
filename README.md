@@ -6,9 +6,9 @@
 </p>
 
 <p align="center">
-  <a href="https://vima-app.brazilsouth.cloudapp.azure.com"><strong>Experimentar</strong></a> ·
-  <a href="https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/"><strong>Documentação</strong></a> ·
-  <a href="https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/arquitetura/"><strong>Arquitetura</strong></a>
+  <a href="#visualizar"><strong>Visualizar</strong></a> ·
+  <a href="#como-rodar"><strong>Como rodar</strong></a> ·
+  <a href="https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/"><strong>Documentação</strong></a>
 </p>
 
 A VIMA ajuda a aproveitar o que já há em casa. Você fotografa a nota do mercado, um modelo
@@ -16,7 +16,15 @@ de OCR **treinado pelo grupo** lê os itens, você confere e a despensa é atual
 com agentes sugere receitas com o que você tem, no perfil **prático** (tempo e
 ingredientes) ou **nutrição** (calorias, gordura e açúcar).
 
-O servidor fica ligado nos períodos de teste e se desliga às 02h.
+## Visualizar
+
+**[vima-app.brazilsouth.cloudapp.azure.com](https://vima-app.brazilsouth.cloudapp.azure.com)**, no celular ou no computador, sem instalar nada.
+
+O servidor é ligado para testes e apresentações e se desliga às 02h. Se o endereço não abrir, ele está desativado no momento.
+
+## Como rodar
+
+Veja o passo a passo em **[Como rodar](https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/como-rodar/)**.
 
 ## Como funciona
 
@@ -33,7 +41,7 @@ O servidor fica ligado nos períodos de teste e se desliga às 02h.
 | Dados | PostgreSQL com pgvector, busca híbrida e re-rank; Apache Airflow |
 | Entrega | Docker, GitHub Actions, Azure |
 
-Decisões, métricas, riscos e como rodar estão na
+Decisões, métricas e riscos estão na
 [documentação](https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/).
 
 ## Equipe
