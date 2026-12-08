@@ -1,6 +1,6 @@
 # Airflow no Docker Compose
 
-O Airflow é o orquestrador dos pipelines de dados. Nesta etapa (S1-07) ele sobe no ambiente local e roda uma DAG de exemplo; as DAGs do projeto vêm depois. Como ligar e desligar está no [README](../README.md#airflow-opcional).
+O Airflow é o orquestrador dos pipelines de dados. Ele roda no ambiente local, com a DAG de exemplo, a `ingestao_receitas` e a `enriquecimento_receitas`. Como ligar e desligar está no [Como rodar](como-rodar.md#airflow-opcional).
 
 ## Serviços do perfil `airflow`
 | Serviço | Função |
