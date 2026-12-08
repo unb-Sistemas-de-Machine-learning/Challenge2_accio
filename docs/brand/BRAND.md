@@ -1,6 +1,6 @@
 # VIMA: guia de marca para quem implementa
 
-Este documento é a fonte de verdade da marca dentro do repositório. Vale para pessoas e para o Claude Code.
+Este documento é a fonte de verdade da marca dentro do repositório. Vale para todo mundo que mexe na interface.
 Os valores exatos estão em `src/app/src/theme/`. Aqui estão as regras de uso.
 
 Referência visual: canvas "VIMA — Identidade visual" (Entrega 01). Tudo aqui ainda é proposta, sujeita à aprovação do grupo.
