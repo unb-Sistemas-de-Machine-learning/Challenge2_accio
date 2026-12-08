@@ -21,6 +21,28 @@ mudar um lugar só.
 Limitações: o guia e o logotipo são a primeira proposta; ícone e splash só aparecem
 em um build nativo; a interface ainda não passou por teste com usuários.
 
+## Versão web
+
+O mesmo código gera o site, para que qualquer pessoa teste por um link, no celular ou
+no computador, sem instalar nada. Instalar o app no iPhone de terceiros exigiria a
+conta paga de desenvolvedor da Apple.
+
+```bash
+cd src/app && EXPO_PUBLIC_API_URL=/api npx expo export --platform web
+```
+
+O site sai em `dist/` e chama a API em `/api`, no mesmo endereço.
+
+Diferenças em relação ao celular:
+
+- O token de acesso fica no `localStorage` do navegador. No celular fica no cofre do
+  aparelho (`expo-secure-store`), que não existe na web.
+- Em telas largas, o conteúdo fica numa coluna central.
+- A aba Nota oferece uma nota sintética de exemplo, lida com um clique.
+
+Limitação: o `localStorage` pode ser lido por qualquer script da própria página, então
+é menos protegido que o cofre do celular.
+
 ## Chat e Perfil (S3-03)
 
 ## O que é

@@ -14,7 +14,7 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const { loaded, error } = useBrandFonts();
-  const { scheme, colors } = useTheme();
+  const { scheme, colors, sizes } = useTheme();
   const base = scheme === "dark" ? DarkTheme : DefaultTheme;
   const [aparenciaPronta, setAparenciaPronta] = useState(false);
   const pronto = (loaded || Boolean(error)) && aparenciaPronta;
@@ -44,9 +44,13 @@ export default function RootLayout() {
       }}
     >
       <StatusBar style="auto" />
-      <ProvedorAutenticacao>
-        <NavegacaoAutenticada />
-      </ProvedorAutenticacao>
+      <View style={{ flex: 1, alignItems: "center", backgroundColor: colors.surfaceMuted }}>
+        <View style={{ flex: 1, width: "100%", maxWidth: sizes.columnMax }}>
+          <ProvedorAutenticacao>
+            <NavegacaoAutenticada />
+          </ProvedorAutenticacao>
+        </View>
+      </View>
     </ThemeProvider>
   );
 }

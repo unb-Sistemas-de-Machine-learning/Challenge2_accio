@@ -21,7 +21,7 @@ export default function Folha({
   bloqueada = false,
   fecharAoTocarFora = true,
 }: Props) {
-  const { colors, radii, screenPadding, spacing } = useTheme();
+  const { colors, radii, screenPadding, sizes, spacing } = useTheme();
   const insets = useSafeAreaInsets();
   const reduzirMovimento = useReducaoDeMovimento();
 
@@ -53,6 +53,9 @@ export default function Folha({
         <View
           accessibilityViewIsModal
           style={{
+            width: "100%",
+            maxWidth: sizes.columnMax,
+            alignSelf: "center",
             maxHeight: "94%",
             gap: spacing.md,
             paddingTop: spacing.md,

@@ -1,4 +1,5 @@
 import { useColorScheme } from 'react-native';
+import { useAparencia } from './aparencia';
 import { darkColors, lightColors, palette, type ThemeColors } from './colors';
 import { fontFamily, textStyles, type TextVariant } from './typography';
 import { elevation, motion, radii, screenPadding, sizes, spacing } from './tokens';
@@ -26,6 +27,9 @@ export function getTheme(scheme: ColorScheme) {
 
 export type Theme = ReturnType<typeof getTheme>;
 export function useTheme(): Theme {
-  const scheme = useColorScheme() === 'dark' ? 'dark' : 'light';
+  const escolhida = useAparencia();
+  const doSistema = useColorScheme();
+  const efetiva = escolhida === 'system' ? doSistema : escolhida;
+  const scheme = efetiva === 'dark' ? 'dark' : 'light';
   return getTheme(scheme);
 }

@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import Aviso from "../../components/Aviso";
 import Botao from "../../components/Botao";
 import Tela from "../../components/Tela";
@@ -37,6 +37,7 @@ export default function NotaPage() {
             <Texto variante="receipt">3. Papel esticado, sem dobras</Texto>
           </PapelDaNota>
         )}
+        <Aviso tom="info" texto="Cubra o CPF e outros dados pessoais antes de fotografar." />
         {notas.aviso ? <Aviso {...notas.aviso} /> : null}
         {notas.aviso?.tom === "success" ? (
           <Botao titulo="Ver despensa" variante="terciario" onPress={() => router.navigate("/despensa")} />
@@ -54,6 +55,15 @@ export default function NotaPage() {
           desabilitado={notas.enviando}
           onPress={() => void notas.escolherFoto("galeria")}
         />
+        {Platform.OS === "web" ? (
+          <Botao
+            titulo="Testar com uma nota de exemplo"
+            icone="file-text"
+            variante="terciario"
+            desabilitado={notas.enviando}
+            onPress={() => void notas.enviarExemplo()}
+          />
+        ) : null}
       </Tela>
       {notas.rascunho ? (
         <NotaRevisaoModal
