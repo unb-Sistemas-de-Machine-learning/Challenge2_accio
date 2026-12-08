@@ -1,66 +1,48 @@
-import { Pressable, Text, View } from "react-native";
-import { colors } from "../../../theme/colors";
+import { View } from "react-native";
+import Texto from "../../../components/Texto";
+import { useTheme } from "../../../theme";
+import CartaoDeReceita from "../../receitas/components/CartaoDeReceita";
 import type { ReceitaDaResposta } from "../../receitas/types";
 import type { Mensagem } from "../hooks/useChat";
 
 type Props = {
   mensagem: Mensagem;
-  onAbrirReceita: (
-    receita: ReceitaDaResposta,
-    mostrarNutricao: boolean,
-  ) => void;
+  onAbrirReceita: (receita: ReceitaDaResposta, mostrarNutricao: boolean) => void;
 };
 
 export default function ChatMensagem({ mensagem, onAbrirReceita }: Props) {
+  const { colors, radii, sizes, spacing } = useTheme();
   const minha = mensagem.autor === "voce";
 
   return (
-    <View
-      style={{
-        alignSelf: minha ? "flex-end" : "flex-start",
-        maxWidth: "88%",
-        gap: 8,
-        padding: 12,
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: colors.border,
-        backgroundColor: minha ? colors.primarySoft : colors.surface,
-      }}
-    >
-      <Text selectable style={{ color: colors.text, lineHeight: 21 }}>
-        {mensagem.texto}
-      </Text>
+    <View style={{ gap: spacing.xs }}>
+      <View
+        accessibilityLabel={`${minha ? "Você" : "VIMA"}: ${mensagem.texto}`}
+        style={{
+          alignSelf: minha ? "flex-end" : "flex-start",
+          maxWidth: "88%",
+          padding: spacing.sm,
+          borderRadius: radii.card,
+          borderWidth: sizes.hairline,
+          borderColor: colors.divider,
+          backgroundColor: minha ? colors.surfaceMuted : colors.surface,
+        }}
+      >
+        <Texto selectable>{mensagem.texto}</Texto>
+      </View>
       {mensagem.receitas.map((receita) => (
-        <Pressable
+        <CartaoDeReceita
           key={receita.id}
-          accessibilityRole="button"
-          accessibilityLabel={`Abrir receita ${receita.titulo}`}
+          receita={receita}
+          mostrarNutricao={mensagem.mostrarNutricao}
           onPress={() => onAbrirReceita(receita, mensagem.mostrarNutricao)}
-          style={{
-            gap: 2,
-            padding: 10,
-            borderRadius: 8,
-            borderWidth: 1,
-            borderColor: colors.primary,
-          }}
-        >
-          <Text style={{ color: colors.text, fontWeight: "700" }}>
-            {receita.titulo}
-          </Text>
-          <Text style={{ color: colors.muted, fontSize: 12 }}>
-            {receita.tempo_preparo_min} min · {receita.porcoes} porções
-            {mensagem.mostrarNutricao &&
-            receita.valores_nutricionais.calorias_kcal !== null
-              ? ` · ${Math.round(receita.valores_nutricionais.calorias_kcal)} kcal (estimativa)`
-              : ""}
-          </Text>
-        </Pressable>
+        />
       ))}
       {mensagem.mostrarNutricao ? (
-        <Text style={{ color: colors.muted, fontSize: 12 }}>
-          Calorias e nutrientes são estimativas, em parte feitas por IA, e podem
-          errar. Não são aconselhamento nutricional.
-        </Text>
+        <Texto variante="support" tom="textSecondary">
+          Calorias e nutrientes são estimativas, em parte feitas por IA, e podem errar. Não são
+          aconselhamento nutricional.
+        </Texto>
       ) : null}
     </View>
   );

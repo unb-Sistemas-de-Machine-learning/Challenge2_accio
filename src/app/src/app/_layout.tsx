@@ -1,23 +1,60 @@
-import { Stack } from "expo-router";
-import { ActivityIndicator, Text, View } from "react-native";
-import AppButton from "../components/AppButton";
-import Navbar from "../components/navbar";
-import { colors } from "../theme/colors";
-import {
-  ProvedorAutenticacao,
-  useAutenticacao,
-} from "../auth/ContextoAutenticacao";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, View } from "react-native";
+import { ProvedorAutenticacao, useAutenticacao } from "../auth/ContextoAutenticacao";
+import Aviso from "../components/Aviso";
+import Botao from "../components/Botao";
+import Texto from "../components/Texto";
+import { useBrandFonts, useTheme } from "../theme";
+import { restaurarAparencia } from "../theme/aparencia";
+
+void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const { loaded, error } = useBrandFonts();
+  const { scheme, colors } = useTheme();
+  const base = scheme === "dark" ? DarkTheme : DefaultTheme;
+  const [aparenciaPronta, setAparenciaPronta] = useState(false);
+  const pronto = (loaded || Boolean(error)) && aparenciaPronta;
+
+  useEffect(() => {
+    void restaurarAparencia().finally(() => setAparenciaPronta(true));
+  }, []);
+
+  useEffect(() => {
+    if (pronto) void SplashScreen.hideAsync();
+  }, [pronto]);
+
+  if (!pronto) return null;
+
   return (
-    <ProvedorAutenticacao>
-      <NavegacaoAutenticada />
-    </ProvedorAutenticacao>
+    <ThemeProvider
+      value={{
+        ...base,
+        colors: {
+          ...base.colors,
+          primary: colors.action,
+          background: colors.background,
+          card: colors.surface,
+          text: colors.text,
+          border: colors.divider,
+        },
+      }}
+    >
+      <StatusBar style="auto" />
+      <ProvedorAutenticacao>
+        <NavegacaoAutenticada />
+      </ProvedorAutenticacao>
+    </ThemeProvider>
   );
 }
 
 function NavegacaoAutenticada() {
   const { estado, erro, restaurarSessao } = useAutenticacao();
+  const { colors, screenPadding, spacing } = useTheme();
+
   if (estado === "carregando") {
     return (
       <View
@@ -28,7 +65,7 @@ function NavegacaoAutenticada() {
           backgroundColor: colors.background,
         }}
       >
-        <ActivityIndicator size="large" color={colors.primaryPressed} />
+        <ActivityIndicator size="large" color={colors.action} />
       </View>
     );
   }
@@ -38,19 +75,17 @@ function NavegacaoAutenticada() {
         style={{
           flex: 1,
           justifyContent: "center",
-          padding: 24,
-          gap: 16,
+          gap: spacing.md,
+          padding: screenPadding,
           backgroundColor: colors.background,
         }}
       >
-        <Text style={{ color: colors.text, fontSize: 18, fontWeight: "bold" }}>
-          Não foi possível restaurar sua sessão
-        </Text>
-        <Text style={{ color: colors.danger }}>{erro}</Text>
-        <AppButton
-          title="Tentar novamente"
-          onPress={() => void restaurarSessao()}
-        />
+        <Texto variante="title1">Não consegui abrir sua sessão</Texto>
+        <Texto tom="textSecondary">
+          Sua despensa continua guardada. Confira a conexão e tente de novo.
+        </Texto>
+        <Aviso tom="danger" texto={erro} />
+        <Botao titulo="Tentar de novo" onPress={() => void restaurarSessao()} />
       </View>
     );
   }
@@ -59,22 +94,16 @@ function NavegacaoAutenticada() {
   return (
     <Stack
       screenOptions={{
-        header: () => <Navbar />,
+        headerShown: false,
         contentStyle: { backgroundColor: colors.background },
       }}
     >
       <Stack.Protected guard={autenticado} redirectTo="/login">
-        <Stack.Screen name="index" options={{ title: "Início" }} />
-        <Stack.Screen name="health" options={{ title: "Health" }} />
-        <Stack.Screen name="despensa" options={{ title: "Despensa" }} />
-        <Stack.Screen name="chat" options={{ title: "Chat" }} />
-        <Stack.Screen name="receitas" options={{ title: "Receitas" }} />
-        <Stack.Screen name="perfil" options={{ title: "Perfil" }} />
-        <Stack.Screen name="notas" options={{ title: "Notas" }} />
+        <Stack.Screen name="(abas)" />
       </Stack.Protected>
       <Stack.Protected guard={!autenticado} redirectTo="/">
-        <Stack.Screen name="login" options={{ headerShown: false }} />
-        <Stack.Screen name="cadastro" options={{ headerShown: false }} />
+        <Stack.Screen name="login" />
+        <Stack.Screen name="cadastro" />
       </Stack.Protected>
     </Stack>
   );

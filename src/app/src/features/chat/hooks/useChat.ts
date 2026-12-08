@@ -101,7 +101,7 @@ export function useChat() {
       return resultado.rascunho_nota_id;
     } catch (falha) {
       setErro(
-        `Não foi possível responder: ${
+        `Não consegui responder agora. ${
           falha instanceof Error ? falha.message : String(falha)
         }`,
       );

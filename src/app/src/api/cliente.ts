@@ -22,6 +22,9 @@ async function mensagemDeErro(resposta: Response): Promise<string> {
       if (typeof erro.detail === "string") return erro.detail;
     }
   } catch {
+    if (resposta.status >= 500) {
+      return "O servidor teve um problema. Tente de novo em instantes.";
+    }
     return texto;
   }
   return texto;
@@ -36,7 +39,12 @@ export async function requisitarApi(
   const headers = new Headers(init.headers);
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
-  const resposta = await fetch(`${API}${caminho}`, { ...init, headers });
+  let resposta: Response;
+  try {
+    resposta = await fetch(`${API}${caminho}`, { ...init, headers });
+  } catch {
+    throw new Error("Não consegui falar com o servidor. Confira a conexão e tente de novo.");
+  }
   if (!resposta.ok) {
     const erro = new ErroDaApi(
       await mensagemDeErro(resposta),

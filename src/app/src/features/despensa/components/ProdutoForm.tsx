@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { Pressable, Text, TextInput, View } from "react-native";
-import AppButton from "../../../components/AppButton";
-import { colors } from "../../../theme/colors";
+import { View } from "react-native";
+import Aviso from "../../../components/Aviso";
+import Botao from "../../../components/Botao";
+import Campo from "../../../components/Campo";
+import Chip from "../../../components/Chip";
+import Texto from "../../../components/Texto";
+import { useTheme } from "../../../theme";
 import { DadosProduto, Produto, UNIDADES, Unidade } from "../types";
 
 type Props = {
@@ -9,20 +13,14 @@ type Props = {
   salvando: boolean;
   erro: string;
   onSalvar: (dados: DadosProduto) => Promise<boolean>;
-  onCancelar: () => void;
 };
 
-export default function ProdutoForm({
-  produto,
-  salvando,
-  erro,
-  onSalvar,
-  onCancelar,
-}: Props) {
+export default function ProdutoForm({ produto, salvando, erro, onSalvar }: Props) {
+  const { spacing } = useTheme();
   const [nome, setNome] = useState(produto?.nome ?? "");
   const [nomeTbca, setNomeTbca] = useState(produto?.nome_tbca ?? "");
   const [quantidade, setQuantidade] = useState(
-    produto ? String(produto.quantidade) : "",
+    produto ? String(produto.quantidade).replace(".", ",") : "",
   );
   const [unidade, setUnidade] = useState<Unidade>(produto?.unidade ?? "UN");
   const [erroValidacao, setErroValidacao] = useState("");
@@ -32,7 +30,7 @@ export default function ProdutoForm({
     const quantidadeNumerica = Number(quantidade.replace(",", "."));
 
     if (!nomeLimpo) {
-      setErroValidacao("Informe o nome do produto.");
+      setErroValidacao("Informe o nome do item.");
       return;
     }
     if (!Number.isFinite(quantidadeNumerica) || quantidadeNumerica <= 0) {
@@ -50,84 +48,42 @@ export default function ProdutoForm({
   }
 
   return (
-    <View style={{ gap: 10 }}>
-      <Text>Nome</Text>
-      <TextInput
-        value={nome}
-        onChangeText={setNome}
-        placeholder="Ex.: leite"
-        placeholderTextColor={colors.muted}
-        accessibilityLabel={produto ? "Editar nome do produto" : "Nome do produto"}
-        style={inputStyle}
-      />
-      <Text>Nome correspondente na TBCA (opcional)</Text>
-      <TextInput
-        value={nomeTbca}
-        onChangeText={setNomeTbca}
-        placeholder="Ex.: Leite, de vaca, integral"
-        placeholderTextColor={colors.muted}
-        accessibilityLabel={
-          produto ? "Editar nome do produto na TBCA" : "Nome do produto na TBCA"
-        }
-        style={inputStyle}
-      />
-      <Text>Quantidade</Text>
-      <TextInput
+    <View style={{ gap: spacing.md }}>
+      <Campo rotulo="Nome" value={nome} onChangeText={setNome} placeholder="Ex.: leite" />
+      <Campo
+        rotulo="Quantidade"
         value={quantidade}
         onChangeText={setQuantidade}
         keyboardType="decimal-pad"
         placeholder="Ex.: 1"
-        placeholderTextColor={colors.muted}
-        accessibilityLabel={
-          produto ? "Editar quantidade do produto" : "Quantidade do produto"
-        }
-        style={inputStyle}
       />
-      <Text>Unidade</Text>
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-        {UNIDADES.map((opcao) => (
-          <Pressable
-            key={opcao}
-            accessibilityRole="button"
-            accessibilityState={{ selected: unidade === opcao }}
-            onPress={() => setUnidade(opcao)}
-            style={{
-              borderWidth: 1,
-              borderColor: unidade === opcao ? colors.primary : colors.border,
-              backgroundColor:
-                unidade === opcao ? colors.primarySoft : colors.surface,
-              borderRadius: 8,
-              paddingHorizontal: 10,
-              paddingVertical: 8,
-            }}
-          >
-            <Text style={{ color: colors.text }}>{opcao}</Text>
-          </Pressable>
-        ))}
+      <View style={{ gap: spacing.xxs }}>
+        <Texto variante="bodyStrong">Unidade</Texto>
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.xs }}>
+          {UNIDADES.map((opcao) => (
+            <Chip
+              key={opcao}
+              titulo={opcao}
+              selecionado={unidade === opcao}
+              onPress={() => setUnidade(opcao)}
+            />
+          ))}
+        </View>
       </View>
-      {erroValidacao || erro ? (
-        <Text style={{ color: colors.danger }}>{erroValidacao || erro}</Text>
-      ) : null}
-      <AppButton
-        title={salvando ? "Salvando..." : produto ? "Salvar alterações" : "Adicionar produto"}
-        onPress={() => void salvar()}
-        disabled={salvando}
+      <Campo
+        rotulo="Nome na tabela de alimentos (opcional)"
+        value={nomeTbca}
+        onChangeText={setNomeTbca}
+        placeholder="Ex.: Leite, de vaca, integral"
       />
-      <AppButton
-        title="Voltar para a lista"
-        onPress={onCancelar}
-        disabled={salvando}
-        variant="secondary"
+      {erroValidacao || erro ? (
+        <Aviso tom="danger" texto={erroValidacao || erro} />
+      ) : null}
+      <Botao
+        titulo={produto ? "Salvar alterações" : "Adicionar à despensa"}
+        carregando={salvando}
+        onPress={() => void salvar()}
       />
     </View>
   );
 }
-
-const inputStyle = {
-  borderWidth: 1,
-  borderColor: colors.border,
-  borderRadius: 8,
-  padding: 10,
-  color: colors.text,
-  backgroundColor: colors.surface,
-};

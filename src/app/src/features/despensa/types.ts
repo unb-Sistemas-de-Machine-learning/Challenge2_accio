@@ -29,3 +29,7 @@ export function isProduto(valor: unknown): valor is Produto {
     (UNIDADES as readonly string[]).includes(produto.unidade)
   );
 }
+
+export function formatarQuantidade(quantidade: number, unidade: Unidade): string {
+  return `${quantidade.toLocaleString("pt-BR")} ${unidade}`;
+}

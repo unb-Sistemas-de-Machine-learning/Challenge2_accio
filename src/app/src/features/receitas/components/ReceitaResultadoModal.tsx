@@ -1,15 +1,16 @@
+import Feather from "@expo/vector-icons/Feather";
 import { useState } from "react";
-import {
-  Linking,
-  Modal,
-  Pressable,
-  ScrollView,
-  Text,
-  View,
-} from "react-native";
-import AppButton from "../../../components/AppButton";
-import { colors } from "../../../theme/colors";
+import { Linking, ScrollView, View } from "react-native";
+import Aviso from "../../../components/Aviso";
+import Botao from "../../../components/Botao";
+import Chip from "../../../components/Chip";
+import Folha from "../../../components/Folha";
+import Selo from "../../../components/Selo";
+import Texto from "../../../components/Texto";
+import { useTheme } from "../../../theme";
+import { presencaDeIngredientes } from "../types";
 import type { ReceitaDaResposta } from "../types";
+import AvisoDeCuidado from "./AvisoDeCuidado";
 
 type Props = {
   receita: ReceitaDaResposta;
@@ -29,9 +30,15 @@ export default function ReceitaResultadoModal({
   mostrarNutricao,
   onFechar,
 }: Props) {
+  const { colors, sizes, spacing } = useTheme();
   const [secao, setSecao] = useState<Secao | null>(null);
   const [erroLink, setErroLink] = useState("");
   const nutricional = receita.valores_nutricionais;
+  const presenca = presencaDeIngredientes(receita);
+  const ingredientes = [
+    ...receita.ingredientes_que_tenho.map((item) => ({ ...item, tem: true })),
+    ...receita.ingredientes_que_faltam.map((item) => ({ ...item, tem: false })),
+  ];
   const valores = [
     ["Calorias", valorNutricional(nutricional.calorias_kcal, "kcal")],
     ["Proteínas", valorNutricional(nutricional.proteinas_g, "g")],
@@ -57,206 +64,101 @@ export default function ReceitaResultadoModal({
   }
 
   return (
-    <Modal
-      visible
-      transparent
-      animationType="slide"
-      onRequestClose={onFechar}
-    >
-      <View style={{ flex: 1, justifyContent: "center", padding: 16 }}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Fechar receita"
-          onPress={onFechar}
-          style={{
-            position: "absolute",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: colors.overlay,
-          }}
-        />
-        <View
-          style={{
-            height: "85%",
-            maxHeight: "90%",
-            gap: 12,
-            padding: 18,
-            borderRadius: 14,
-            backgroundColor: colors.surface,
-          }}
-        >
-          <Text style={{ color: colors.text, fontSize: 20, fontWeight: "700" }}>
-            {receita.titulo}
-          </Text>
+    <Folha titulo={receita.titulo} onFechar={onFechar}>
+      <ScrollView contentContainerStyle={{ gap: spacing.md }}>
+        <Texto>{receita.descricao}</Texto>
+        <Texto variante="support" tom="textSecondary">
+          {receita.porcoes} porções · {receita.tempo_preparo_min} min de preparo
+        </Texto>
 
-          <ScrollView
-            style={{ flex: 1 }}
-            contentContainerStyle={{ gap: 12 }}
-          >
-            <Text style={{ color: colors.text }}>{receita.descricao}</Text>
-            {receita.link ? (
-              <View style={{ gap: 4 }}>
-                <Pressable
-                  accessibilityRole="link"
-                  accessibilityLabel="Abrir link da receita"
-                  onPress={() => void abrirLink()}
-                >
-                  <Text selectable style={{ color: colors.primaryPressed }}>
-                    {receita.link}
-                  </Text>
-                </Pressable>
-                {erroLink ? (
-                  <Text style={{ color: colors.danger }}>{erroLink}</Text>
-                ) : null}
+        <View style={{ gap: spacing.xxs }}>
+          <Texto variante="section">{presenca ?? "Ingredientes"}</Texto>
+          {ingredientes.map((ingrediente, indice) => (
+            <View
+              key={`${ingrediente.nome}-${indice}`}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: spacing.xs,
+                paddingVertical: spacing.xs,
+                borderBottomWidth: sizes.hairline,
+                borderBottomColor: colors.divider,
+              }}
+            >
+              <Feather
+                name={ingrediente.tem ? "check" : "plus"}
+                size={sizes.icon}
+                color={ingrediente.tem ? colors.success.fg : colors.textSecondary}
+              />
+              <View style={{ flex: 1 }}>
+                <Texto>{ingrediente.nome}</Texto>
+                <Texto variante="support" tom="textSecondary">
+                  {ingrediente.tem ? "Na despensa" : "Falta"}
+                </Texto>
               </View>
-            ) : null}
-            <Text style={{ color: colors.muted }}>
-              {receita.porcoes} porções · {receita.tempo_preparo_min} min de
-              preparo
-            </Text>
-
-            <View style={{ gap: 6 }}>
-              <Text style={{ color: colors.text, fontWeight: "700" }}>
-                Ingredientes que você tem
-              </Text>
-              {receita.ingredientes_que_tenho.length ? (
-                receita.ingredientes_que_tenho.map((ingrediente, indice) => (
-                  <Text
-                    key={`${ingrediente.nome}-${indice}`}
-                    style={{ color: colors.text }}
-                  >
-                    • {ingrediente.nome} — {ingrediente.quantidade}
-                  </Text>
-                ))
-              ) : (
-                <Text style={{ color: colors.muted }}>Nenhum identificado.</Text>
-              )}
+              <Texto variante="receipt" tom="textSecondary">
+                {ingrediente.quantidade}
+              </Texto>
             </View>
-
-            <View style={{ gap: 6 }}>
-              <Text style={{ color: colors.text, fontWeight: "700" }}>
-                Ingredientes que faltam
-              </Text>
-              {receita.ingredientes_que_faltam.length ? (
-                receita.ingredientes_que_faltam.map((ingrediente, indice) => (
-                  <Text
-                    key={`${ingrediente.nome}-${indice}`}
-                    style={{ color: colors.text }}
-                  >
-                    • {ingrediente.nome} — {ingrediente.quantidade}
-                  </Text>
-                ))
-              ) : (
-                <Text style={{ color: colors.muted }}>
-                  Você tem todos os ingredientes.
-                </Text>
-              )}
-            </View>
-
-            <View style={{ flexDirection: "row", gap: 8 }}>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityState={{ selected: secao === "preparo" }}
-                onPress={() =>
-                  setSecao(secao === "preparo" ? null : "preparo")
-                }
-                style={botaoSecaoStyle(secao === "preparo")}
-              >
-                <Text
-                  style={{
-                    color: colors.text,
-                    fontWeight: "600",
-                    textAlign: "center",
-                  }}
-                >
-                  Modo de preparo
-                </Text>
-              </Pressable>
-              {mostrarNutricao ? (
-                <Pressable
-                  accessibilityRole="button"
-                  accessibilityState={{ selected: secao === "nutricao" }}
-                  onPress={() =>
-                    setSecao(secao === "nutricao" ? null : "nutricao")
-                  }
-                  style={botaoSecaoStyle(secao === "nutricao")}
-                >
-                  <Text
-                    style={{
-                      color: colors.text,
-                      fontWeight: "600",
-                      textAlign: "center",
-                    }}
-                  >
-                    Valores nutricionais
-                  </Text>
-                </Pressable>
-              ) : null}
-            </View>
-
-            {secao === "preparo" ? (
-              <View style={{ gap: 8 }}>
-                <Text style={{ color: colors.text, fontWeight: "700" }}>
-                  Modo de preparo
-                </Text>
-                {receita.modo_preparo.map((etapa, indice) => (
-                  <Text key={`${indice}-${etapa}`} style={{ color: colors.text }}>
-                    {indice + 1}. {etapa}
-                  </Text>
-                ))}
-              </View>
-            ) : null}
-
-            {mostrarNutricao && secao === "nutricao" ? (
-              <View style={{ gap: 8 }}>
-                <Text style={{ color: colors.text, fontWeight: "700" }}>
-                  Valores por porção
-                  {nutricional.estimada ? " (estimativas)" : ""}
-                </Text>
-                {valores.map(([nome, valor]) => (
-                  <View
-                    key={nome}
-                    style={{
-                      flexDirection: "row",
-                      justifyContent: "space-between",
-                      gap: 12,
-                    }}
-                  >
-                    <Text style={{ color: colors.text }}>{nome}</Text>
-                    <Text style={{ color: colors.text }}>{valor}</Text>
-                  </View>
-                ))}
-                <Text style={{ color: colors.muted, fontSize: 12 }}>
-                  Calorias e nutrientes são estimativas, em parte feitas por IA, e
-                  podem errar. Não são aconselhamento nutricional.
-                </Text>
-              </View>
-            ) : null}
-          </ScrollView>
-
-          <AppButton
-            title="Fechar"
-            variant="secondary"
-            onPress={onFechar}
-          />
+          ))}
         </View>
-      </View>
-    </Modal>
-  );
-}
 
-function botaoSecaoStyle(selecionado: boolean) {
-  return {
-    minHeight: 44,
-    flex: 1,
-    justifyContent: "center" as const,
-    alignItems: "center" as const,
-    paddingHorizontal: 12,
-    borderWidth: 1,
-    borderRadius: 8,
-    borderColor: selecionado ? colors.primary : colors.border,
-    backgroundColor: selecionado ? colors.primarySoft : colors.surface,
-  };
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.xs }}>
+          <Chip
+            titulo="Modo de preparo"
+            selecionado={secao === "preparo"}
+            onPress={() => setSecao(secao === "preparo" ? null : "preparo")}
+          />
+          {mostrarNutricao ? (
+            <Chip
+              titulo="Valores nutricionais"
+              selecionado={secao === "nutricao"}
+              onPress={() => setSecao(secao === "nutricao" ? null : "nutricao")}
+            />
+          ) : null}
+        </View>
+
+        {secao === "preparo" ? (
+          <View style={{ gap: spacing.sm }}>
+            {receita.modo_preparo.map((etapa, indice) => (
+              <View key={`${indice}-${etapa}`} style={{ flexDirection: "row", gap: spacing.xs }}>
+                <Texto variante="bodyStrong">{indice + 1}.</Texto>
+                <Texto style={{ flex: 1 }}>{etapa}</Texto>
+              </View>
+            ))}
+          </View>
+        ) : null}
+
+        {mostrarNutricao && secao === "nutricao" ? (
+          <View style={{ gap: spacing.xs }}>
+            <Texto variante="section">Por porção</Texto>
+            <Selo tom="info" titulo="Estimado" />
+            {valores.map(([nome, valor]) => (
+              <View
+                key={nome}
+                style={{ flexDirection: "row", justifyContent: "space-between", gap: spacing.sm }}
+              >
+                <Texto variante="support">{nome}</Texto>
+                <Texto variante="receipt">{valor}</Texto>
+              </View>
+            ))}
+            <Texto variante="support" tom="textSecondary">
+              Base: tabela TACO (Unicamp). Parte dos valores é estimada por IA e pode errar.
+            </Texto>
+          </View>
+        ) : null}
+
+        {receita.link ? (
+          <Botao
+            titulo="Ver receita original"
+            icone="external-link"
+            variante="terciario"
+            onPress={() => void abrirLink()}
+          />
+        ) : null}
+        {erroLink ? <Aviso tom="danger" texto={erroLink} /> : null}
+        <AvisoDeCuidado />
+      </ScrollView>
+    </Folha>
+  );
 }

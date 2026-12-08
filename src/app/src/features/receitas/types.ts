@@ -172,3 +172,9 @@ export function lerRespostaDoChat(valor: unknown): RespostaDoChat | null {
     receitas_citadas: receitas,
   };
 }
+
+export function presencaDeIngredientes(receita: ReceitaDaResposta): string | null {
+  const tem = receita.ingredientes_que_tenho.length;
+  const total = tem + receita.ingredientes_que_faltam.length;
+  return total ? `Você tem ${tem} de ${total} ingredientes` : null;
+}

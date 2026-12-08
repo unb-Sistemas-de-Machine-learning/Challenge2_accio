@@ -2,6 +2,7 @@ import { useState } from "react";
 import { File as ExpoFile } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import { requisitarApi } from "../../../api/cliente";
+import type { Mensagem } from "../../../components/Aviso";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { selecionarFoto } from "../selecionarFoto";
 import type { OrigemDaFoto } from "../selecionarFoto";
@@ -32,7 +33,7 @@ function anexarImagem(formulario: FormData, imagem: ImagePicker.ImagePickerAsset
 
 export function useEnvioNota() {
   const { token, invalidarSessao } = useAutenticacao();
-  const [resultado, setResultado] = useState("");
+  const [aviso, setAviso] = useState<Mensagem | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [rascunho, setRascunho] = useState<RascunhoDaNota | null>(null);
   const [confirmando, setConfirmando] = useState(false);
@@ -49,7 +50,7 @@ export function useEnvioNota() {
     anexarImagem(formulario, imagem);
     setEnviando(true);
     setErro("");
-    setResultado("Enviando a foto da nota...");
+    setAviso(null);
 
     try {
       const resposta = await requisitar("/notas", {
@@ -63,18 +64,19 @@ export function useEnvioNota() {
         throw new Error("A API retornou um rascunho de nota inválido.");
       }
       if (novoRascunho.status !== "rascunho") {
-        setResultado(
-          novoRascunho.repetida
-            ? `Esta nota já foi enviada e está ${novoRascunho.status}.`
-            : `A API retornou uma nota com status ${novoRascunho.status}.`,
-        );
+        setAviso({
+          tom: "info",
+          texto: `Esta nota já foi enviada e está ${novoRascunho.status}.`,
+        });
         return;
       }
 
       setRascunho(novoRascunho);
-      setResultado("");
     } catch (erro) {
-      setResultado(`Não foi possível ler a nota: ${mensagemDoErro(erro)}`);
+      setAviso({
+        tom: "danger",
+        texto: `Não consegui ler a nota. Você pode tentar outra foto. Detalhe: ${mensagemDoErro(erro)}`,
+      });
     } finally {
       setEnviando(false);
     }
@@ -108,9 +110,13 @@ export function useEnvioNota() {
 
       const itensAdicionados = confirmacao.length;
       setRascunho(null);
-      setResultado(
-        `Nota confirmada. ${itensAdicionados} produto(s) adicionado(s) à despensa.`,
-      );
+      setAviso({
+        tom: "success",
+        texto:
+          itensAdicionados === 1
+            ? "1 item adicionado à despensa."
+            : `${itensAdicionados} itens adicionados à despensa.`,
+      });
       return true;
     } catch (falha) {
       setErro(`Não foi possível concluir a nota: ${mensagemDoErro(falha)}`);
@@ -130,7 +136,7 @@ export function useEnvioNota() {
         method: "POST",
       });
       setRascunho(null);
-      setResultado("Rascunho da nota cancelado.");
+      setAviso({ tom: "info", texto: "Revisão cancelada. Nada entrou na despensa." });
       return true;
     } catch (falha) {
       setErro(`Não foi possível cancelar a nota: ${mensagemDoErro(falha)}`);
@@ -141,20 +147,20 @@ export function useEnvioNota() {
   }
 
   async function escolherFoto(origem: OrigemDaFoto) {
-    setResultado("");
+    setAviso(null);
     setErro("");
 
     const selecao = await selecionarFoto(origem);
     if (!selecao) return;
     if ("aviso" in selecao) {
-      setResultado(selecao.aviso);
+      setAviso({ tom: "warning", texto: selecao.aviso });
       return;
     }
     await enviarImagem(selecao.imagem);
   }
 
   async function abrirRascunho(notaId: number) {
-    setResultado("");
+    setAviso(null);
     setErro("");
 
     try {
@@ -165,12 +171,15 @@ export function useEnvioNota() {
       }
       setRascunho(novoRascunho);
     } catch (falha) {
-      setResultado(`Não foi possível abrir a revisão: ${mensagemDoErro(falha)}`);
+      setAviso({
+        tom: "danger",
+        texto: `Não foi possível abrir a revisão: ${mensagemDoErro(falha)}`,
+      });
     }
   }
 
   return {
-    resultado,
+    aviso,
     enviando,
     rascunho,
     confirmando,

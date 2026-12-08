@@ -1,4 +1,27 @@
-# App mobile: Chat e Perfil (S3-03)
+# App mobile
+
+## Identidade visual (VIMA)
+
+O app segue a marca **VIMA** ("Mais vida no seu dia"), descrita em
+[`brand/BRAND.md`](brand/BRAND.md). Cores, fontes, espaçamentos e raios são tokens em
+`src/app/src/theme/`; as telas não escrevem esses valores à mão, então mudar a marca é
+mudar um lugar só.
+
+- O app abre num menu; depois, cinco abas (Despensa, Receitas, Nota, Chat, Perfil),
+  com a Nota em destaque por ser a entrada do fluxo comprar, organizar, cozinhar.
+- Tema claro por padrão, com opção de escuro ou o do sistema, salva no aparelho.
+- Ilustrações em SVG dos ingredientes do dia a dia, para o app ter cara de cozinha
+  de casa. Na despensa, o desenho é escolhido pelo nome do item; sem desenho, vai um
+  ícone de pacote.
+- Estados sempre com ícone e texto; áreas de toque de 44 pontos; redução de
+  movimento respeitada.
+- Valores nutricionais levam o selo "Estimado" e citam a base (TACO).
+- Fontes: Fraunces nos títulos, Inter na interface e JetBrains Mono nos itens da nota.
+
+Limitações: o guia e o logotipo são a primeira proposta; ícone e splash só aparecem
+em um build nativo; a interface ainda não passou por teste com usuários.
+
+## Chat e Perfil (S3-03)
 
 ## O que é
 
@@ -17,7 +40,7 @@ resposta volta com o texto e as receitas citadas.
    memória da conversa fica no processo da API; se ele reiniciar, a restrição
    alimentar não se perde.
 4. A foto da nota enviada no chat vai no próprio `POST /chat`: o agente de Inventário
-   a lê, responde na conversa e o app abre a revisão item a item. A tela Despensa
+   a lê, responde na conversa e o app abre a revisão item a item. A aba Nota
    continua enviando por `POST /notas`; as duas usam os mesmos serviços e a mesma
    revisão, onde o que não parece alimento começa de fora. Nada entra na despensa
    sem o usuário confirmar.
