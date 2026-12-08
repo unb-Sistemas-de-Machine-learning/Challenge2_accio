@@ -65,13 +65,31 @@ services:
       LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?defina no .env}
       LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
     ports:
-      - "${API_HOST_PORT:-8000}:8000"
+      - "127.0.0.1:${API_HOST_PORT:-8000}:8000"
     volumes:
       - modelos:/modelos
     depends_on:
       preparar:
         condition: service_completed_successfully
 
+  web:
+    build:
+      context: .
+      dockerfile: src/infra/web.Dockerfile
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
 volumes:
   pgdata:
   modelos:
+  caddy:

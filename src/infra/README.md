@@ -7,6 +7,7 @@ Infraestrutura, contêineres e entrega.
 - `requirements.txt`: dependências dessa imagem.
 - `db/init/`: extensões criadas na primeira subida do banco.
 - `azure/cloud-init.yaml`: instala o Docker na VM quando ela é criada.
+- `web.Dockerfile` e `Caddyfile`: geram o site a partir de `src/app` e o servem com HTTPS.
 
 Fora desta pasta: `compose.yaml` (ambiente local), `compose.prod.yaml` (produção) e
 `.github/workflows` (integração contínua).
