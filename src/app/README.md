@@ -109,6 +109,11 @@ EXPO_PUBLIC_API_URL=http://<IP do computador>:8001 npx expo start
 Leia o QR code com a câmera (iPhone) ou com o Expo Go (Android). O Expo Go precisa
 estar na versão que aceita o SDK 58.
 
+## Rodar na web
+
+`npm run web` para desenvolver; `EXPO_PUBLIC_API_URL=/api npx expo export --platform web`
+para gerar o site. Detalhes em [docs/app.md](../../docs/app.md).
+
 ## Frente
 
 App (Rodrigo).

@@ -1,6 +1,6 @@
-import * as SecureStore from "expo-secure-store";
 import { useSyncExternalStore } from "react";
-import { Appearance } from "react-native";
+import { Appearance, Platform } from "react-native";
+import { gravarValor, lerValor } from "../armazenamento";
 
 export const APARENCIAS = [
   { valor: "light", titulo: "Claro" },
@@ -16,7 +16,9 @@ let atual: Aparencia = "light";
 
 function aplicar(aparencia: Aparencia) {
   atual = aparencia;
-  Appearance.setColorScheme(aparencia === "system" ? "unspecified" : aparencia);
+  if (Platform.OS !== "web") {
+    Appearance.setColorScheme(aparencia === "system" ? "unspecified" : aparencia);
+  }
   ouvintes.forEach((avisar) => avisar());
 }
 
@@ -28,13 +30,13 @@ function assinar(ouvinte: () => void) {
 }
 
 export async function restaurarAparencia() {
-  const salva = await SecureStore.getItemAsync(CHAVE).catch(() => null);
+  const salva = await lerValor(CHAVE).catch(() => null);
   aplicar(APARENCIAS.find((opcao) => opcao.valor === salva)?.valor ?? "light");
 }
 
 export function definirAparencia(aparencia: Aparencia) {
   aplicar(aparencia);
-  void SecureStore.setItemAsync(CHAVE, aparencia);
+  void gravarValor(CHAVE, aparencia);
 }
 
 export function useAparencia(): Aparencia {

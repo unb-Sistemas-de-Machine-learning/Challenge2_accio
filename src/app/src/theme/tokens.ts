@@ -29,6 +29,7 @@ export const sizes = {
   icon: 20,
   iconLg: 24,
   hairline: 1,
+  columnMax: 480,
 } as const;
 export const elevation = {
   none: {} as ViewStyle,

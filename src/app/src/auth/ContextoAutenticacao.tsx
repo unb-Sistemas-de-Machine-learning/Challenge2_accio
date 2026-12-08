@@ -6,7 +6,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import * as SecureStore from "expo-secure-store";
+import { apagarValor, gravarValor, lerValor } from "../armazenamento";
 import {
   ErroDaApi,
   lerSessao,
@@ -51,7 +51,7 @@ export function ProvedorAutenticacao({
 
   const invalidarSessao = useCallback(async () => {
     try {
-      await SecureStore.deleteItemAsync(CHAVE_TOKEN);
+      await apagarValor(CHAVE_TOKEN);
       setToken(null);
       setUsuario(null);
       setErro("");
@@ -68,7 +68,7 @@ export function ProvedorAutenticacao({
   }, []);
 
   const lerSessaoSalva = useCallback(async () => {
-    const tokenSalvo = await SecureStore.getItemAsync(CHAVE_TOKEN);
+    const tokenSalvo = await lerValor(CHAVE_TOKEN);
     if (!tokenSalvo) return null;
 
     try {
@@ -81,7 +81,7 @@ export function ProvedorAutenticacao({
       return { token: tokenSalvo, usuario: usuarioAtual };
     } catch (falha) {
       if (falha instanceof ErroDaApi && falha.status === 401) {
-        await SecureStore.deleteItemAsync(CHAVE_TOKEN);
+        await apagarValor(CHAVE_TOKEN);
         return null;
       }
       throw falha;
@@ -140,7 +140,7 @@ export function ProvedorAutenticacao({
       if (!sessao) {
         throw new Error("A API retornou uma sessão em formato inválido.");
       }
-      await SecureStore.setItemAsync(CHAVE_TOKEN, sessao.access_token);
+      await gravarValor(CHAVE_TOKEN, sessao.access_token);
       setToken(sessao.access_token);
       setUsuario(sessao.usuario);
       setErro("");

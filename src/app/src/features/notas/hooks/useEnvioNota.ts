@@ -82,6 +82,14 @@ export function useEnvioNota() {
     }
   }
 
+  async function enviarExemplo() {
+    const resposta = await fetch("/exemplos/nota.jpg");
+    const file = new File([await resposta.blob()], "nota-exemplo.jpg", {
+      type: "image/jpeg",
+    });
+    await enviarImagem({ file } as ImagePicker.ImagePickerAsset);
+  }
+
   async function concluirNota(
     itens: ItemConfirmacaoNota[],
   ): Promise<boolean> {
@@ -179,6 +187,7 @@ export function useEnvioNota() {
   }
 
   return {
+    enviarExemplo,
     aviso,
     enviando,
     rascunho,
