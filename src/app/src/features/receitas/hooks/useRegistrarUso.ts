@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { registrarUsoDaReceita } from "../api";
 import type { ReceitaDaResposta, UtilizacaoDeReceita } from "../types";
+import { mensagemDeFalha } from "../../../api/cliente";
 
 export function useRegistrarUso() {
   const { token, invalidarSessao } = useAutenticacao();
@@ -22,9 +23,7 @@ export function useRegistrarUso() {
       );
     } catch (falha) {
       setErro(
-        falha instanceof Error
-          ? falha.message
-          : "Não foi possível registrar esta receita.",
+        mensagemDeFalha(falha, "Não foi possível registrar esta receita."),
       );
       return null;
     } finally {

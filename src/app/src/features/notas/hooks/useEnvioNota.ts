@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { File as ExpoFile } from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
-import { requisitarApi } from "../../../api/cliente";
+import { requisitarApi, mensagemDeFalha } from "../../../api/cliente";
 import type { Mensagem } from "../../../components/Aviso";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { selecionarFoto } from "../selecionarFoto";
@@ -10,7 +10,7 @@ import { lerRascunhoDaNota } from "../types";
 import type { ItemConfirmacaoNota, RascunhoDaNota } from "../types";
 
 function mensagemDoErro(erro: unknown): string {
-  return erro instanceof Error ? erro.message : String(erro);
+  return mensagemDeFalha(erro, "Não foi possível concluir. Tente de novo.");
 }
 
 function anexarImagem(formulario: FormData, imagem: ImagePicker.ImagePickerAsset) {

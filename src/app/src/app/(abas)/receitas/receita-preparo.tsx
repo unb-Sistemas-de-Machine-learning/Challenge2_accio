@@ -18,6 +18,8 @@ import AvisoDeCuidado from "../../../features/receitas/components/AvisoDeCuidado
 import { lerReceitaDaResposta, lerResultadoDeDesconto } from "../../../features/receitas/types";
 import type { ReceitaDaResposta, ResultadoDeDesconto } from "../../../features/receitas/types";
 import { useTheme } from "../../../theme";
+import { mensagemDeFalha } from "../../../api/cliente";
+import { textoDePorcoes } from "../../../features/shared/formatar";
 
 function decodificarReceita(valor: string | string[] | undefined): ReceitaDaResposta | null {
   if (typeof valor !== "string") return null;
@@ -98,9 +100,7 @@ export default function ReceitaPreparoPage() {
         } catch (falha) {
           if (ativo) {
             setErro(
-              falha instanceof Error
-                ? falha.message
-                : "Não foi possível verificar o estado da despensa.",
+              mensagemDeFalha(falha, "Não foi possível verificar o estado da despensa."),
             );
           }
         } finally {
@@ -126,7 +126,7 @@ export default function ReceitaPreparoPage() {
     try {
       setPrevia(await previsualizarDesconto({ token, invalidarSessao }, usoId));
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : "Não foi possível conferir os itens.");
+      setErro(mensagemDeFalha(falha, "Não foi possível conferir os itens."));
     } finally {
       setPrevisualizando(false);
     }
@@ -145,7 +145,7 @@ export default function ReceitaPreparoPage() {
       router.setParams({ desconto: JSON.stringify(desconto) });
       setPrevia(null);
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : "Não foi possível atualizar a despensa.");
+      setErro(mensagemDeFalha(falha, "Não foi possível atualizar a despensa."));
     } finally {
       setDescontando(false);
     }
@@ -170,9 +170,7 @@ export default function ReceitaPreparoPage() {
       });
     } catch (falha) {
       setErro(
-        falha instanceof Error
-          ? falha.message
-          : "Não foi possível iniciar esta receita novamente.",
+        mensagemDeFalha(falha, "Não foi possível iniciar esta receita novamente."),
       );
     } finally {
       setRepetindo(false);
@@ -182,7 +180,11 @@ export default function ReceitaPreparoPage() {
   if (!receita) {
     return (
       <Tela titulo="Receita indisponível" desenho="tomate" tinta="tomate">
-        <Aviso tom="danger" texto="Os dados desta receita não puderam ser carregados." />
+        <Aviso
+          tom="danger"
+          titulo="Não deu para abrir esta receita"
+          texto="Volte para a lista e escolha a receita de novo."
+        />
         <Botao titulo="Voltar" variante="secundario" onPress={() => router.back()} />
       </Tela>
     );
@@ -197,7 +199,7 @@ export default function ReceitaPreparoPage() {
     <>
       <Tela
         titulo={receita.titulo}
-        apoio={`${receita.porcoes} porções · ${receita.tempo_preparo_min} min`}
+        apoio={`${textoDePorcoes(receita.porcoes)} · ${receita.tempo_preparo_min} min`}
         desenho="tomate"
         tinta="tomate"
       >

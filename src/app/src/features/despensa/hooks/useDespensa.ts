@@ -1,10 +1,10 @@
 import { useCallback, useRef, useState } from "react";
-import { requisitarApi } from "../../../api/cliente";
+import { requisitarApi, mensagemDeFalha } from "../../../api/cliente";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { DadosProduto, isProduto, Produto } from "../types";
 
 function mensagemDoErro(erro: unknown, fallback: string): string {
-  return erro instanceof Error ? erro.message : fallback;
+  return mensagemDeFalha(erro, fallback);
 }
 
 export function useDespensa() {

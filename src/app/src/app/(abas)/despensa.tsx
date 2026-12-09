@@ -67,10 +67,12 @@ export default function DespensaPage() {
       >
         {despensa.resultado ? <Aviso tom="success" texto={despensa.resultado} /> : null}
         {despensa.erro && !formulario && !paraExcluir ? (
-          <>
-            <Aviso tom="danger" texto={despensa.erro} />
-            <Botao titulo="Tentar de novo" variante="secundario" onPress={() => void carregar()} />
-          </>
+          <Aviso
+            tom="danger"
+            titulo="Não deu para atualizar sua despensa"
+            texto={despensa.erro}
+            acao={{ titulo: "Tentar de novo", onPress: () => void carregar() }}
+          />
         ) : null}
 
         {produtos.length ? (

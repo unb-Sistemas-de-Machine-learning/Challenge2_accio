@@ -10,24 +10,36 @@ export class ErroDaApi extends Error {
   }
 }
 
-async function mensagemDeErro(resposta: Response): Promise<string> {
-  const texto = await resposta.text();
-  if (!texto) return `Erro HTTP ${resposta.status}`;
+function mensagemPorStatus(status: number): string {
+  if (status === 404 || status === 405) {
+    return "Isso não está funcionando agora. Seus dados estão seguros; tente de novo mais tarde.";
+  }
+  if (status === 413) return "O arquivo é grande demais. Tente uma foto menor.";
+  if (status >= 500) {
+    return "O servidor teve um problema e nada foi perdido. Tente de novo em instantes.";
+  }
+  return "Não foi possível concluir o pedido. Tente de novo.";
+}
 
+async function mensagemDeErro(resposta: Response): Promise<string> {
   try {
-    const dados: unknown = JSON.parse(texto);
+    const dados: unknown = JSON.parse(await resposta.text());
     if (typeof dados === "object" && dados !== null) {
-      const erro = dados as Record<string, unknown>;
-      if (typeof erro.detalhe === "string") return erro.detalhe;
-      if (typeof erro.detail === "string") return erro.detail;
+      const detalhe = (dados as Record<string, unknown>).detalhe;
+      if (typeof detalhe === "string" && detalhe) return detalhe;
     }
   } catch {
-    if (resposta.status >= 500) {
-      return "O servidor teve um problema. Tente de novo em instantes.";
-    }
-    return texto;
+    // Corpo que não é JSON (página do proxy, texto puro): cai na mensagem pelo status.
   }
-  return texto;
+  return mensagemPorStatus(resposta.status);
+}
+
+// Erros internos do JavaScript (JSON inválido, campo ausente) vêm em inglês e não
+// ajudam o usuário; só mensagens escritas pelo app ou pela API vão para a tela.
+export function mensagemDeFalha(falha: unknown, padrao: string): string {
+  if (falha instanceof SyntaxError || falha instanceof TypeError) return padrao;
+  if (falha instanceof Error && falha.message) return falha.message;
+  return padrao;
 }
 
 export async function requisitarApi(

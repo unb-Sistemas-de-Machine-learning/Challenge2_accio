@@ -11,6 +11,7 @@ import { useTheme } from "../../../theme";
 import { presencaDeIngredientes } from "../types";
 import type { ReceitaDaResposta } from "../types";
 import AvisoDeCuidado from "./AvisoDeCuidado";
+import { textoDePorcoes } from "../../shared/formatar";
 
 type Props = {
   receita: ReceitaDaResposta;
@@ -74,7 +75,7 @@ export default function ReceitaResultadoModal({
       <ScrollView contentContainerStyle={{ gap: spacing.md }}>
         <Texto>{receita.descricao}</Texto>
         <Texto variante="support" tom="textSecondary">
-          {receita.porcoes} porções · {receita.tempo_preparo_min} min de preparo
+          {textoDePorcoes(receita.porcoes)} · {receita.tempo_preparo_min} min de preparo
         </Texto>
 
         <View style={{ gap: spacing.xxs }}>
