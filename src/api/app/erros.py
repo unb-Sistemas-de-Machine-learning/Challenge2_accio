@@ -5,6 +5,48 @@ from fastapi.responses import JSONResponse
 from app.modelos import Erro
 
 
+def _mensagem_de_validacao(erro: dict) -> str:
+    tipo = erro["type"]
+    contexto = erro.get("ctx") or {}
+    campo = str(erro["loc"][-1]) if erro.get("loc") else ""
+
+    if campo == "email" and tipo == "value_error":
+        return "informe um endereço de e-mail válido."
+    if tipo == "string_too_short":
+        minimo = contexto.get("min_length")
+        return (
+            f"deve conter pelo menos {minimo} caracteres."
+            if minimo is not None
+            else "texto muito curto."
+        )
+    if tipo == "string_too_long":
+        maximo = contexto.get("max_length")
+        return (
+            f"deve conter no máximo {maximo} caracteres."
+            if maximo is not None
+            else "texto muito longo."
+        )
+    if tipo == "missing":
+        return "campo obrigatório."
+    if tipo == "greater_than":
+        return f"deve ser maior que {contexto.get('gt')}."
+    if tipo == "greater_than_equal":
+        return f"deve ser maior ou igual a {contexto.get('ge')}."
+    if tipo == "less_than":
+        return f"deve ser menor que {contexto.get('lt')}."
+    if tipo == "less_than_equal":
+        return f"deve ser menor ou igual a {contexto.get('le')}."
+    if tipo == "int_parsing":
+        return "informe um número inteiro válido."
+    if tipo == "float_parsing":
+        return "informe um número válido."
+    if tipo in {"enum", "literal_error"}:
+        return "escolha um valor permitido."
+    if tipo == "string_pattern_mismatch":
+        return "o formato informado é inválido."
+    return "o valor informado é inválido."
+
+
 class ErroDeApi(Exception):
     def __init__(
         self,
@@ -27,8 +69,8 @@ def tratar_erro_de_api(_: Request, erro: ErroDeApi) -> JSONResponse:
 
 
 def tratar_dados_invalidos(_: Request, erro: RequestValidationError) -> JSONResponse:
-    campos = "; ".join(
-        f"{'.'.join(str(parte) for parte in e['loc'][1:])}: {e['msg']}"
+    campos = "\n".join(
+        f"{'.'.join(str(parte) for parte in e['loc'][1:])}: {_mensagem_de_validacao(e)}"
         for e in erro.errors()
     )
     corpo = Erro(codigo="dados_invalidos", detalhe=campos)
