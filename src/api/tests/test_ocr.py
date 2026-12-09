@@ -62,6 +62,17 @@ def test_nota_ilegivel_responde_422_com_o_motivo(cliente):
     assert "estrutura incompleta" in resposta.json()["detalhe"]
 
 
+@pytest.mark.parametrize("quantidade", [0.0001, 1e12])
+def test_quantidade_impossivel_lida_pelo_ocr_responde_422(cliente, quantidade):
+    item = {"descricao": "X", "quantidade": quantidade, "unidade": "UN"}
+    _com_servico(OcrFalso(ResultadoDoOcr({**NOTA, "itens": [item]}, None, 1)))
+
+    resposta = cliente.post("/ocr", files=JPEG)
+
+    assert resposta.status_code == 422
+    assert resposta.json()["codigo"] == "nota_ilegivel"
+
+
 def test_arquivo_que_nao_e_imagem_legivel_responde_422(cliente):
     _com_servico(OcrFalso(erro=ImagemIlegivel("o arquivo não é uma imagem legível")))
 
