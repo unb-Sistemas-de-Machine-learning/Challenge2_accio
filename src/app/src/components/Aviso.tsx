@@ -4,9 +4,13 @@ import { useTheme } from "../theme";
 import { ICONE_DO_STATUS, type TomDeStatus } from "./Selo";
 import Texto from "./Texto";
 
-export type Mensagem = { tom: TomDeStatus; texto: string };
+export type Mensagem = {
+  tom: TomDeStatus;
+  texto: string;
+  numeroDeLinhas?: number;
+};
 
-export default function Aviso({ tom, texto }: Mensagem) {
+export default function Aviso({ tom, texto, numeroDeLinhas }: Mensagem) {
   const { colors, radii, sizes, spacing } = useTheme();
 
   return (
@@ -22,7 +26,13 @@ export default function Aviso({ tom, texto }: Mensagem) {
       }}
     >
       <Feather name={ICONE_DO_STATUS[tom]} size={sizes.icon} color={colors[tom].fg} />
-      <Texto selectable variante="support" style={{ flex: 1, color: colors[tom].fg }}>
+      <Texto
+        selectable
+        variante="support"
+        numberOfLines={numeroDeLinhas}
+        ellipsizeMode="tail"
+        style={{ flex: 1, minWidth: 0, color: colors[tom].fg }}
+      >
         {texto}
       </Texto>
     </View>

@@ -65,7 +65,9 @@ export default function DespensaPage() {
           />
         }
       >
-        {despensa.resultado ? <Aviso tom="success" texto={despensa.resultado} /> : null}
+        {despensa.resultado ? (
+          <Aviso tom="success" texto={despensa.resultado} numeroDeLinhas={1} />
+        ) : null}
         {despensa.erro && !formulario && !paraExcluir ? (
           <>
             <Aviso tom="danger" texto={despensa.erro} />
