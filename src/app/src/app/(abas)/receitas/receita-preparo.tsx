@@ -220,18 +220,35 @@ export default function ReceitaPreparoPage() {
           {ingredientes.map((ingrediente, indice) => (
             <View
               key={`${ingrediente.nome}-${indice}`}
-              style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                gap: spacing.xs,
+                paddingVertical: spacing.xs,
+              }}
             >
               <Feather
                 name={ingrediente.naDespensa ? "check" : "x"}
                 size={18}
                 color={ingrediente.naDespensa ? colors.success.fg : colors.danger.fg}
               />
-              <Texto style={{ flex: 1 }}>
-                {ingrediente.nome} · {ingrediente.quantidade}
-              </Texto>
-              <Texto variante="support" tom="textSecondary">
-                {ingrediente.naDespensa ? "Na despensa" : "Falta"}
+              <View style={{ flex: 1 }}>
+                <Texto>{ingrediente.nome}</Texto>
+                <Texto variante="support" tom="textSecondary">
+                  {ingrediente.naDespensa ? "Na despensa" : "Falta"}
+                </Texto>
+              </View>
+              <Texto
+                variante="receipt"
+                tom="textSecondary"
+                style={{
+                  width: "35%",
+                  maxWidth: 150,
+                  textAlign: "right",
+                  flexShrink: 1,
+                }}
+              >
+                {ingrediente.quantidade}
               </Texto>
             </View>
           ))}
