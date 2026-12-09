@@ -1,11 +1,51 @@
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from enum import StrEnum
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    EmailStr,
+    Field,
+    StringConstraints,
+)
 
-Quantidade = Annotated[float, Field(gt=0, description="Maior que zero")]
+
+def _validar_precisao_quantidade(valor: object) -> object:
+    try:
+        numero = Decimal(str(valor))
+    except (InvalidOperation, ValueError):
+        return valor
+
+    if not numero.is_finite() or numero <= 0:
+        return valor
+
+    tupla = numero.as_tuple()
+    digitos = list(tupla.digits)
+    expoente = tupla.exponent
+    while digitos and digitos[-1] == 0:
+        digitos.pop()
+        expoente += 1
+
+    digitos_inteiros = max(len(digitos) + expoente, 0)
+    casas_decimais = max(-expoente, 0)
+    if digitos_inteiros > 7 or casas_decimais > 3:
+        raise ValueError("A quantidade excede a precisão permitida.")
+    return valor
+
+
+Quantidade = Annotated[
+    float,
+    BeforeValidator(_validar_precisao_quantidade),
+    Field(
+        gt=0,
+        le=9_999_999.999,
+        description="Até 7 dígitos inteiros e 3 casas decimais",
+    ),
+]
 ChaveDeAcesso = Annotated[
     str, Field(pattern=r"^[0-9]{44}$", description="44 dígitos, sem espaços")
 ]

@@ -242,6 +242,36 @@ def test_quantidade_zero_e_recusada(com_mock):
     assert resposta.json()["detalhe"] == "Quantidade: deve ser maior que 0."
 
 
+def test_quantidade_muito_grande_tem_erro_compreensivel(com_mock):
+    resposta = client.post(
+        "/despensa/itens",
+        json={"nome": "arroz", "quantidade": 99_999_999_999, "unidade": "KG"},
+    )
+
+    assert resposta.status_code == 422
+    assert "7 dígitos inteiros e 3 casas decimais" in resposta.json()["detalhe"]
+    assert "9.999.999,999" in resposta.json()["detalhe"]
+
+
+def test_quantidade_no_limite_e_aceita(com_mock):
+    resposta = client.post(
+        "/despensa/itens",
+        json={"nome": "arroz", "quantidade": 9_999_999.999, "unidade": "KG"},
+    )
+
+    assert resposta.status_code == 201
+
+
+def test_quantidade_com_casas_decimais_excedentes_tem_erro_compreensivel(com_mock):
+    resposta = client.post(
+        "/despensa/itens",
+        json={"nome": "arroz", "quantidade": 1.2345, "unidade": "KG"},
+    )
+
+    assert resposta.status_code == 422
+    assert "7 dígitos inteiros e 3 casas decimais" in resposta.json()["detalhe"]
+
+
 def test_unidade_fora_da_lista_e_recusada(com_mock):
     resposta = client.post(
         "/despensa/itens", json={"nome": "arroz", "quantidade": 1, "unidade": "SACO"}

@@ -19,6 +19,10 @@ def _mensagem_de_validacao(erro: dict) -> str:
 
     if campo == "email" and tipo == "value_error":
         return "informe um endereço de e-mail válido."
+    if campo == "quantidade" and tipo == "value_error":
+        return (
+            "informe até 7 dígitos inteiros e 3 casas decimais (máximo: 9.999.999,999)."
+        )
     if tipo == "string_too_short":
         minimo = contexto.get("min_length")
         return (
@@ -42,6 +46,11 @@ def _mensagem_de_validacao(erro: dict) -> str:
     if tipo == "less_than":
         return f"deve ser menor que {_numero(contexto.get('lt'))}."
     if tipo == "less_than_equal":
+        if campo == "quantidade":
+            return (
+                "informe até 7 dígitos inteiros e 3 casas decimais "
+                "(máximo: 9.999.999,999)."
+            )
         return f"deve ser menor ou igual a {_numero(contexto.get('le'))}."
     if tipo == "int_parsing":
         return "informe um número inteiro válido."

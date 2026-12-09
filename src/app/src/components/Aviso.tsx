@@ -4,7 +4,11 @@ import { useTheme } from "../theme";
 import { ICONE_DO_STATUS, type TomDeStatus } from "./Selo";
 import Texto from "./Texto";
 
-export type Mensagem = { tom: TomDeStatus; texto: string };
+export type Mensagem = {
+  tom: TomDeStatus;
+  texto: string;
+  numeroDeLinhas?: number;
+};
 
 type Props = Mensagem & {
   // O título diz o que aconteceu; o texto, o que a pessoa pode fazer.
@@ -12,7 +16,7 @@ type Props = Mensagem & {
   acao?: { titulo: string; onPress: () => void };
 };
 
-export default function Aviso({ tom, texto, titulo, acao }: Props) {
+export default function Aviso({ tom, texto, numeroDeLinhas, titulo, acao }: Props) {
   const { colors, radii, sizes, spacing } = useTheme();
   const cor = colors[tom].fg;
 
@@ -29,7 +33,7 @@ export default function Aviso({ tom, texto, titulo, acao }: Props) {
       }}
     >
       <Feather name={ICONE_DO_STATUS[tom]} size={sizes.icon} color={cor} />
-      <View style={{ flex: 1, gap: spacing.xs }}>
+      <View style={{ flex: 1, minWidth: 0, gap: spacing.xs }}>
         {titulo ? (
           <Texto variante="bodyStrong" style={{ color: cor }}>
             {titulo}
@@ -38,6 +42,8 @@ export default function Aviso({ tom, texto, titulo, acao }: Props) {
         <Texto
           selectable
           variante="support"
+          numberOfLines={numeroDeLinhas}
+          ellipsizeMode="tail"
           style={{ color: titulo ? colors.text : cor }}
         >
           {texto}

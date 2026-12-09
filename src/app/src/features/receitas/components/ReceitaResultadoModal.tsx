@@ -85,7 +85,7 @@ export default function ReceitaResultadoModal({
               key={`${ingrediente.nome}-${indice}`}
               style={{
                 flexDirection: "row",
-                alignItems: "center",
+                alignItems: "flex-start",
                 gap: spacing.xs,
                 paddingVertical: spacing.xs,
                 borderBottomWidth: sizes.hairline,
@@ -103,7 +103,16 @@ export default function ReceitaResultadoModal({
                   {ingrediente.tem ? "Na despensa" : "Falta"}
                 </Texto>
               </View>
-              <Texto variante="receipt" tom="textSecondary">
+              <Texto
+                variante="receipt"
+                tom="textSecondary"
+                style={{
+                  width: "35%",
+                  maxWidth: 150,
+                  textAlign: "right",
+                  flexShrink: 1,
+                }}
+              >
                 {ingrediente.quantidade}
               </Texto>
             </View>

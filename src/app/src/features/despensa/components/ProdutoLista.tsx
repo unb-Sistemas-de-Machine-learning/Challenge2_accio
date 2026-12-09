@@ -58,7 +58,9 @@ export default function ProdutoLista({ produtos, onEditar, onPedirExclusao }: Pr
                 pressed && { opacity: 0.7 },
               ]}
             >
-              <Texto>{produto.nome}</Texto>
+              <Texto numberOfLines={2} ellipsizeMode="tail">
+                {produto.nome}
+              </Texto>
               <Texto variante="receipt" tom="textSecondary">
                 {formatarQuantidade(produto.quantidade, produto.unidade)}
               </Texto>
