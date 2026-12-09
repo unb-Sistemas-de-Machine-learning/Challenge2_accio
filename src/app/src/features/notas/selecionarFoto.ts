@@ -35,9 +35,8 @@ export async function selecionarFoto(
         ? await ImagePicker.launchCameraAsync(configuracao)
         : await ImagePicker.launchImageLibraryAsync(configuracao);
     return selecao.canceled ? null : { imagem: selecao.assets[0] };
-  } catch (falha) {
+  } catch {
     const onde = origem === "camera" ? "a câmera" : "as fotos";
-    const motivo = falha instanceof Error ? falha.message : String(falha);
-    return { aviso: `Não foi possível abrir ${onde}: ${motivo}` };
+    return { aviso: `Não foi possível abrir ${onde}. Confira as permissões e tente de novo.` };
   }
 }

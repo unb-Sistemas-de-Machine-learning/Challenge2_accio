@@ -2,6 +2,7 @@ import { useState } from "react";
 import {
   lerPerfilSalvo,
   requisitarApi,
+  mensagemDeFalha,
 } from "../../../api/cliente";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { DIFICULDADES, lerRespostaDoChat } from "../types";
@@ -132,7 +133,7 @@ export function usePedidoReceitas() {
     } catch (falha) {
       setErro(
         `Não foi possível buscar uma receita: ${
-          falha instanceof Error ? falha.message : String(falha)
+          mensagemDeFalha(falha, "Tente de novo em instantes.")
         }`,
       );
     } finally {

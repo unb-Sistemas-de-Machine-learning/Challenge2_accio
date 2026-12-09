@@ -239,7 +239,37 @@ def test_quantidade_zero_e_recusada(com_mock):
 
     assert resposta.status_code == 422
     assert resposta.json()["codigo"] == "dados_invalidos"
-    assert "quantidade" in resposta.json()["detalhe"]
+    assert resposta.json()["detalhe"] == "Quantidade: deve ser maior que 0."
+
+
+def test_quantidade_muito_grande_tem_erro_compreensivel(com_mock):
+    resposta = client.post(
+        "/despensa/itens",
+        json={"nome": "arroz", "quantidade": 99_999_999_999, "unidade": "KG"},
+    )
+
+    assert resposta.status_code == 422
+    assert "7 dígitos inteiros e 3 casas decimais" in resposta.json()["detalhe"]
+    assert "9.999.999,999" in resposta.json()["detalhe"]
+
+
+def test_quantidade_no_limite_e_aceita(com_mock):
+    resposta = client.post(
+        "/despensa/itens",
+        json={"nome": "arroz", "quantidade": 9_999_999.999, "unidade": "KG"},
+    )
+
+    assert resposta.status_code == 201
+
+
+def test_quantidade_com_casas_decimais_excedentes_tem_erro_compreensivel(com_mock):
+    resposta = client.post(
+        "/despensa/itens",
+        json={"nome": "arroz", "quantidade": 1.2345, "unidade": "KG"},
+    )
+
+    assert resposta.status_code == 422
+    assert "7 dígitos inteiros e 3 casas decimais" in resposta.json()["detalhe"]
 
 
 def test_unidade_fora_da_lista_e_recusada(com_mock):
@@ -267,6 +297,51 @@ def test_erros_de_validacao_do_login_sao_exibidos_em_portugues(
     assert resposta.status_code == 422
     detalhe = resposta.json()["detalhe"]
     assert detalhe == (
-        "email: informe um endereço de e-mail válido.\n"
-        "senha: deve conter pelo menos 8 caracteres."
+        "E-mail: informe um endereço de e-mail válido.\n"
+        "Senha: deve conter pelo menos 8 caracteres."
     )
+
+
+def test_item_de_lista_aparece_com_o_numero(com_mock):
+    resposta = client.post(
+        "/notas/1/confirmar",
+        json={"itens": [{"descricao": "ARROZ", "quantidade": 0, "unidade": "KG"}]},
+    )
+
+    assert resposta.status_code == 422
+    assert (
+        "Itens, item 1, quantidade: deve ser maior que 0." in resposta.json()["detalhe"]
+    )
+
+
+def test_json_quebrado_tem_mensagem_em_portugues(sem_conexao_de_conta):
+    resposta = client.post(
+        "/auth/login",
+        content="{oops",
+        headers={"Content-Type": "application/json"},
+    )
+
+    assert resposta.status_code == 422
+    assert (
+        resposta.json()["detalhe"] == "Os dados enviados não estão num formato válido."
+    )
+
+
+def test_rota_inexistente_responde_em_portugues():
+    resposta = client.get("/nao-existe")
+
+    assert resposta.status_code == 404
+    assert resposta.json() == {
+        "codigo": "http_404",
+        "detalhe": (
+            "Isso não está funcionando agora. "
+            "Seus dados estão seguros; tente de novo mais tarde."
+        ),
+    }
+
+
+def test_metodo_errado_responde_em_portugues():
+    resposta = client.delete("/perfil")
+
+    assert resposta.status_code == 405
+    assert resposta.json()["codigo"] == "http_405"

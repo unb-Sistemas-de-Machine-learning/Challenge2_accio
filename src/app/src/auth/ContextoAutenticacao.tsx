@@ -13,6 +13,7 @@ import {
   lerUsuario,
   requisitarApi,
   UsuarioAutenticado,
+  mensagemDeFalha,
 } from "../api/cliente";
 
 const CHAVE_TOKEN = "gestor-despensa.access-token";
@@ -58,9 +59,7 @@ export function ProvedorAutenticacao({
       setEstado("nao-autenticado");
     } catch (falha) {
       const mensagem =
-        falha instanceof Error
-          ? falha.message
-          : "Não foi possível remover a sessão salva.";
+        mensagemDeFalha(falha, "Não foi possível remover a sessão salva.");
       setErro(mensagem);
       setEstado("erro");
       throw falha;
@@ -98,9 +97,7 @@ export function ProvedorAutenticacao({
       setEstado(sessao ? "autenticado" : "nao-autenticado");
     } catch (falha) {
       setErro(
-        falha instanceof Error
-          ? falha.message
-          : "Não foi possível restaurar a sessão.",
+        mensagemDeFalha(falha, "Não foi possível restaurar a sessão."),
       );
       setEstado("erro");
     }
@@ -118,9 +115,7 @@ export function ProvedorAutenticacao({
       .catch((falha: unknown) => {
         if (!ativo) return;
         setErro(
-          falha instanceof Error
-            ? falha.message
-            : "Não foi possível restaurar a sessão.",
+          mensagemDeFalha(falha, "Não foi possível restaurar a sessão."),
         );
         setEstado("erro");
       });

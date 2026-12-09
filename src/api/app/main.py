@@ -3,9 +3,15 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Response, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.database import banco_disponivel
-from app.erros import ErroDeApi, tratar_dados_invalidos, tratar_erro_de_api
+from app.erros import (
+    ErroDeApi,
+    tratar_dados_invalidos,
+    tratar_erro_de_api,
+    tratar_erro_http,
+)
 from app.mock import modo_mock
 from app.modelos import Saude
 from app.routers import auth, chat, despensa, notas, ocr, perfil, receitas
@@ -44,6 +50,7 @@ app.add_middleware(
 )
 app.add_exception_handler(ErroDeApi, tratar_erro_de_api)
 app.add_exception_handler(RequestValidationError, tratar_dados_invalidos)
+app.add_exception_handler(StarletteHTTPException, tratar_erro_http)
 for roteador in (
     auth.router,
     despensa.router,

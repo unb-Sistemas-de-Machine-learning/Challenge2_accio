@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { useFocusEffect } from "expo-router";
-import { lerPerfilSalvo, requisitarApi } from "../../../api/cliente";
+import { lerPerfilSalvo, requisitarApi, mensagemDeFalha } from "../../../api/cliente";
 import type { PerfilSalvo } from "../../../api/cliente";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { selecionarFoto } from "../../notas/selecionarFoto";
@@ -61,7 +61,7 @@ export function useChat() {
     } catch (falha) {
       setErro(
         `Não consegui carregar o histórico. ${
-          falha instanceof Error ? falha.message : String(falha)
+          mensagemDeFalha(falha, "Tente de novo em instantes.")
         }`,
       );
       setHistoricoCarregado(false);
@@ -131,9 +131,14 @@ export function useChat() {
       }
 
       conversaId.current = resultado.conversa_id;
+      const textoDaResposta = resultado.resposta.replace(/\*\*/g, "").trim();
       acrescentar({
         autor: "assistente",
-        texto: resultado.resposta.replace(/\*\*/g, ""),
+        texto:
+          textoDaResposta ||
+          (resultado.receitas_citadas.length
+            ? "Separei estas receitas para você."
+            : "Não consegui montar uma resposta agora. Pode reformular a pergunta?"),
         receitas: resultado.receitas_citadas,
         mostrarNutricao:
           perfil.perfil === "nutricao" && resultado.rascunho_nota_id === null,
@@ -142,7 +147,7 @@ export function useChat() {
     } catch (falha) {
       setErro(
         `Não consegui responder agora. ${
-          falha instanceof Error ? falha.message : String(falha)
+          mensagemDeFalha(falha, "Tente de novo em instantes.")
         }`,
       );
       return null;

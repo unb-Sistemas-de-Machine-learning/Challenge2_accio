@@ -4,6 +4,7 @@ import Texto from "../../../components/Texto";
 import { useTheme } from "../../../theme";
 import type { ReceitaDaResposta } from "../types";
 import { presencaDeIngredientes } from "../types";
+import { textoDePorcoes, textoDeQuando } from "../../shared/formatar";
 
 type Props = {
   receita: ReceitaDaResposta;
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export default function CartaoDeReceita({ receita, mostrarNutricao, dataHora, onPress }: Props) {
+  const quando = dataHora ? textoDeQuando(dataHora) : null;
   const { colors, elevation, radii, spacing } = useTheme();
   const presenca = presencaDeIngredientes(receita);
   const calorias = receita.valores_nutricionais.calorias_kcal;
@@ -36,7 +38,7 @@ export default function CartaoDeReceita({ receita, mostrarNutricao, dataHora, on
       <Texto variante="title2">{receita.titulo}</Texto>
       {presenca ? <Texto variante="support">{presenca}</Texto> : null}
       <Texto variante="support" tom="textSecondary">
-        {receita.tempo_preparo_min} min · {receita.porcoes} porções
+        {receita.tempo_preparo_min} min · {textoDePorcoes(receita.porcoes)}
       </Texto>
       {mostrarNutricao && calorias !== null ? (
         <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}>
@@ -44,13 +46,9 @@ export default function CartaoDeReceita({ receita, mostrarNutricao, dataHora, on
           <Selo tom="info" titulo="Estimado" />
         </View>
       ) : null}
-      {dataHora ? (
+      {quando ? (
         <Texto variante="support" tom="textSecondary">
-          Iniciada em{" "}
-          {dataHora.toLocaleString("pt-BR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          })}
+          Iniciada {quando}
         </Texto>
       ) : null}
     </Pressable>

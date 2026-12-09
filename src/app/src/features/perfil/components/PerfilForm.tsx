@@ -29,6 +29,8 @@ type Props = {
   preferencias: string;
   setPreferencias: (valor: string) => void;
   carregando: boolean;
+  carregado: boolean;
+  onTentarCarregar: () => void;
   salvando: boolean;
   saindo: boolean;
   erro: string;
@@ -47,6 +49,8 @@ export default function PerfilForm({
   preferencias,
   setPreferencias,
   carregando,
+  carregado,
+  onTentarCarregar,
   salvando,
   saindo,
   erro,
@@ -62,6 +66,15 @@ export default function PerfilForm({
     <Tela titulo="Seu perfil" apoio={email} desenho="pao" tinta="neutro">
       {carregando ? (
         <Carregando texto="Abrindo suas preferências." />
+      ) : !carregado ? (
+        <>
+          <Aviso
+            tom="danger"
+            titulo="Não deu para abrir suas preferências"
+            texto={erro || "Suas preferências continuam salvas. Tente de novo em instantes."}
+            acao={{ titulo: "Tentar de novo", onPress: onTentarCarregar }}
+          />
+        </>
       ) : (
         <>
           <View accessibilityRole="radiogroup" style={{ gap: spacing.xs }}>
@@ -116,7 +129,9 @@ export default function PerfilForm({
             multiline
           />
 
-          {erro ? <Aviso tom="danger" texto={erro} /> : null}
+          {erro ? (
+            <Aviso tom="danger" titulo="Não deu para salvar" texto={erro} />
+          ) : null}
           {resultado ? <Aviso tom="success" texto={resultado} /> : null}
           <Botao titulo="Salvar preferências" carregando={salvando} onPress={onSalvar} />
         </>

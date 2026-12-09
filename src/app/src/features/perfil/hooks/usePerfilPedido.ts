@@ -3,6 +3,7 @@ import {
   lerPerfilSalvo,
   requisitarApi,
   PerfilSalvo,
+  mensagemDeFalha,
 } from "../../../api/cliente";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { separarItens } from "../../shared/listas";
@@ -13,6 +14,8 @@ export function usePerfilPedido() {
   const [aversoesAlergias, setAversoesAlergias] = useState("");
   const [preferencias, setPreferencias] = useState("");
   const [carregando, setCarregando] = useState(true);
+  const [carregado, setCarregado] = useState(false);
+  const [tentativa, setTentativa] = useState(0);
   const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState("");
   const [resultado, setResultado] = useState("");
@@ -28,7 +31,9 @@ export function usePerfilPedido() {
       }
 
       setCarregando(true);
+      setCarregado(false);
       setErro("");
+      setResultado("");
       try {
         const resposta = await requisitarApi(
           "/perfil",
@@ -45,13 +50,12 @@ export function usePerfilPedido() {
           setPerfil(salvo.perfil);
           setAversoesAlergias(salvo.aversoes_alergias.join(", "));
           setPreferencias(salvo.preferencias.join(", "));
+          setCarregado(true);
         }
       } catch (falha) {
         if (ativo) {
           setErro(
-            falha instanceof Error
-              ? falha.message
-              : "Não foi possível carregar suas preferências.",
+            mensagemDeFalha(falha, "Não foi possível carregar suas preferências."),
           );
         }
       } finally {
@@ -63,9 +67,11 @@ export function usePerfilPedido() {
     return () => {
       ativo = false;
     };
-  }, [token, invalidarSessao]);
+  }, [token, invalidarSessao, tentativa]);
 
   async function salvar(): Promise<boolean> {
+    // Sem as preferências carregadas, salvar gravaria listas vazias por cima das reais.
+    if (!carregado) return false;
     if (!token) {
       setErro("Entre novamente para salvar suas preferências.");
       return false;
@@ -97,9 +103,7 @@ export function usePerfilPedido() {
       return true;
     } catch (falha) {
       setErro(
-        falha instanceof Error
-          ? falha.message
-          : "Não foi possível salvar suas preferências.",
+        mensagemDeFalha(falha, "Não foi possível salvar suas preferências."),
       );
       return false;
     } finally {
@@ -115,6 +119,8 @@ export function usePerfilPedido() {
     preferencias,
     setPreferencias,
     carregando,
+    carregado,
+    tentarCarregar: () => setTentativa((valor) => valor + 1),
     salvando,
     erro,
     resultado,

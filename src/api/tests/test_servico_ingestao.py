@@ -5,7 +5,13 @@ import pytest
 
 from app.erros import ErroDeApi
 from app.migracoes import aplicar_migracoes
-from app.modelos import ConfirmacaoDeNota, ItemConfirmado, NotaLida, StatusDaNota
+from app.modelos import (
+    ConfirmacaoDeNota,
+    ItemConfirmado,
+    ItemOcr,
+    NotaLida,
+    StatusDaNota,
+)
 from app.servicos import despensa, ingestao
 
 CHAVE = "35261112345678000190650010000123410001234512"
@@ -228,7 +234,12 @@ def test_nota_confirmada_continua_contando_como_repetida(banco):
 
 @pytest.mark.parametrize("quantidade", [0.0001, 1e12])
 def test_quantidade_que_o_banco_nao_guarda_rejeita_a_nota(banco, quantidade):
-    nota = _nota(itens=[{"descricao": "X", "quantidade": quantidade, "unidade": "UN"}])
+    # O modelo já recusa essas quantidades; montar sem validar cobre a defesa do
+    # serviço caso a nota chegue por outro caminho.
+    item = ItemOcr.model_construct(descricao="X", quantidade=quantidade, unidade="UN")
+    nota = NotaLida.model_construct(
+        data=date(2026, 11, 20), itens=[item], chave_acesso=CHAVE
+    )
 
     with pytest.raises(ErroDeApi) as erro:
         _registrar(banco, nota)

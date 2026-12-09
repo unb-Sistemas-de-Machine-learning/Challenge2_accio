@@ -36,8 +36,9 @@
           "quantidade": {
             "anyOf": [
               {
-                "description": "Maior que zero",
-                "exclusiveMinimum": 0.0,
+                "description": "Até 7 dígitos inteiros e 3 casas decimais",
+                "gt": 0,
+                "le": 9999999.999,
                 "type": "number"
               },
               {
@@ -350,8 +351,9 @@
             "title": "Item Id"
           },
           "quantidade": {
-            "description": "Maior que zero",
-            "exclusiveMinimum": 0.0,
+            "description": "Até 7 dígitos inteiros e 3 casas decimais",
+            "gt": 0,
+            "le": 9999999.999,
             "title": "Quantidade",
             "type": "number"
           },
@@ -421,8 +423,9 @@
             "type": "string"
           },
           "quantidade": {
-            "description": "Maior que zero",
-            "exclusiveMinimum": 0.0,
+            "description": "Até 7 dígitos inteiros e 3 casas decimais",
+            "gt": 0,
+            "le": 9999999.999,
             "title": "Quantidade",
             "type": "number"
           },
@@ -518,8 +521,9 @@
           "quantidade": {
             "anyOf": [
               {
-                "description": "Maior que zero",
-                "exclusiveMinimum": 0.0,
+                "description": "Até 7 dígitos inteiros e 3 casas decimais",
+                "gt": 0,
+                "le": 9999999.999,
                 "type": "number"
               },
               {
@@ -558,8 +562,9 @@
           "quantidade": {
             "anyOf": [
               {
-                "description": "Maior que zero",
-                "exclusiveMinimum": 0.0,
+                "description": "Até 7 dígitos inteiros e 3 casas decimais",
+                "gt": 0,
+                "le": 9999999.999,
                 "type": "number"
               },
               {
@@ -834,8 +839,9 @@
             "title": "Nome Tbca"
           },
           "quantidade": {
-            "description": "Maior que zero",
-            "exclusiveMinimum": 0.0,
+            "description": "Até 7 dígitos inteiros e 3 casas decimais",
+            "gt": 0,
+            "le": 9999999.999,
             "title": "Quantidade",
             "type": "number"
           },

@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Protocol
 
 from fastapi import Request
+from pydantic import ValidationError
 
 from app.erros import ErroDeApi
 from app.modelos import NotaLida
@@ -80,4 +81,14 @@ def ler_nota(servico: ServicoDeOcr | None, conteudo: bytes) -> tuple[NotaLida, f
         )
     itens = [_sem_token_desconhecido(item) for item in resultado.nota["itens"]]
     nota = {**resultado.nota, "itens": itens}
-    return NotaLida.model_validate(nota), resultado.segundos
+    try:
+        return NotaLida.model_validate(nota), resultado.segundos
+    except ValidationError as erro:
+        # Leitura que não cabe no modelo (ex.: quantidade fora da precisão aceita)
+        # é nota ilegível, não erro do servidor.
+        registro.warning("OCR com valores fora do modelo: %s", erro)
+        raise ErroDeApi(
+            422,
+            "nota_ilegivel",
+            "Não foi possível ler a nota: algum item veio com valor fora do possível.",
+        ) from erro

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAutenticacao } from "../../auth/ContextoAutenticacao";
 import PerfilForm from "../../features/perfil/components/PerfilForm";
 import { usePerfilPedido } from "../../features/perfil/hooks/usePerfilPedido";
+import { mensagemDeFalha } from "../../api/cliente";
 
 export default function PerfilPage() {
   const perfil = usePerfilPedido();
@@ -16,9 +17,7 @@ export default function PerfilPage() {
       await sair();
     } catch (falha) {
       setErroSessao(
-        falha instanceof Error
-          ? falha.message
-          : "Não foi possível encerrar a sessão.",
+        mensagemDeFalha(falha, "Não foi possível encerrar a sessão."),
       );
     } finally {
       setSaindo(false);
@@ -35,6 +34,8 @@ export default function PerfilPage() {
       preferencias={perfil.preferencias}
       setPreferencias={perfil.setPreferencias}
       carregando={perfil.carregando}
+      carregado={perfil.carregado}
+      onTentarCarregar={perfil.tentarCarregar}
       salvando={perfil.salvando}
       saindo={saindo}
       erro={perfil.erro}

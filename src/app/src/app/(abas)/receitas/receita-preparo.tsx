@@ -1,7 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import Aviso from "../../../components/Aviso";
 import Botao from "../../../components/Botao";
 import Folha from "../../../components/Folha";
@@ -18,6 +18,8 @@ import AvisoDeCuidado from "../../../features/receitas/components/AvisoDeCuidado
 import { lerReceitaDaResposta, lerResultadoDeDesconto } from "../../../features/receitas/types";
 import type { ReceitaDaResposta, ResultadoDeDesconto } from "../../../features/receitas/types";
 import { useTheme } from "../../../theme";
+import { mensagemDeFalha } from "../../../api/cliente";
+import { textoDePorcoes } from "../../../features/shared/formatar";
 
 function decodificarReceita(valor: string | string[] | undefined): ReceitaDaResposta | null {
   if (typeof valor !== "string") return null;
@@ -76,7 +78,18 @@ export default function ReceitaPreparoPage() {
   const [descontando, setDescontando] = useState(false);
   const [carregandoUso, setCarregandoUso] = useState(true);
   const [repetindo, setRepetindo] = useState(false);
+  const [erroLink, setErroLink] = useState("");
   const nutricional = receita?.valores_nutricionais;
+
+  async function abrirReceitaOriginal() {
+    if (!receita?.link) return;
+    try {
+      await Linking.openURL(receita.link);
+      setErroLink("");
+    } catch {
+      setErroLink("Não foi possível abrir o link da receita.");
+    }
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -98,9 +111,7 @@ export default function ReceitaPreparoPage() {
         } catch (falha) {
           if (ativo) {
             setErro(
-              falha instanceof Error
-                ? falha.message
-                : "Não foi possível verificar o estado da despensa.",
+              mensagemDeFalha(falha, "Não foi possível verificar o estado da despensa."),
             );
           }
         } finally {
@@ -126,7 +137,7 @@ export default function ReceitaPreparoPage() {
     try {
       setPrevia(await previsualizarDesconto({ token, invalidarSessao }, usoId));
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : "Não foi possível conferir os itens.");
+      setErro(mensagemDeFalha(falha, "Não foi possível conferir os itens."));
     } finally {
       setPrevisualizando(false);
     }
@@ -145,7 +156,7 @@ export default function ReceitaPreparoPage() {
       router.setParams({ desconto: JSON.stringify(desconto) });
       setPrevia(null);
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : "Não foi possível atualizar a despensa.");
+      setErro(mensagemDeFalha(falha, "Não foi possível atualizar a despensa."));
     } finally {
       setDescontando(false);
     }
@@ -170,9 +181,7 @@ export default function ReceitaPreparoPage() {
       });
     } catch (falha) {
       setErro(
-        falha instanceof Error
-          ? falha.message
-          : "Não foi possível iniciar esta receita novamente.",
+        mensagemDeFalha(falha, "Não foi possível iniciar esta receita novamente."),
       );
     } finally {
       setRepetindo(false);
@@ -182,7 +191,11 @@ export default function ReceitaPreparoPage() {
   if (!receita) {
     return (
       <Tela titulo="Receita indisponível" desenho="tomate" tinta="tomate">
-        <Aviso tom="danger" texto="Os dados desta receita não puderam ser carregados." />
+        <Aviso
+          tom="danger"
+          titulo="Não deu para abrir esta receita"
+          texto="Volte para a lista e escolha a receita de novo."
+        />
         <Botao titulo="Voltar" variante="secundario" onPress={() => router.back()} />
       </Tela>
     );
@@ -197,7 +210,7 @@ export default function ReceitaPreparoPage() {
     <>
       <Tela
         titulo={receita.titulo}
-        apoio={`${receita.porcoes} porções · ${receita.tempo_preparo_min} min`}
+        apoio={`${textoDePorcoes(receita.porcoes)} · ${receita.tempo_preparo_min} min`}
         desenho="tomate"
         tinta="tomate"
       >
@@ -209,18 +222,35 @@ export default function ReceitaPreparoPage() {
           {ingredientes.map((ingrediente, indice) => (
             <View
               key={`${ingrediente.nome}-${indice}`}
-              style={{ flexDirection: "row", alignItems: "center", gap: spacing.xs }}
+              style={{
+                flexDirection: "row",
+                alignItems: "flex-start",
+                gap: spacing.xs,
+                paddingVertical: spacing.xs,
+              }}
             >
               <Feather
                 name={ingrediente.naDespensa ? "check" : "x"}
                 size={18}
                 color={ingrediente.naDespensa ? colors.success.fg : colors.danger.fg}
               />
-              <Texto style={{ flex: 1 }}>
-                {ingrediente.nome} · {ingrediente.quantidade}
-              </Texto>
-              <Texto variante="support" tom="textSecondary">
-                {ingrediente.naDespensa ? "Na despensa" : "Falta"}
+              <View style={{ flex: 1 }}>
+                <Texto>{ingrediente.nome}</Texto>
+                <Texto variante="support" tom="textSecondary">
+                  {ingrediente.naDespensa ? "Na despensa" : "Falta"}
+                </Texto>
+              </View>
+              <Texto
+                variante="receipt"
+                tom="textSecondary"
+                style={{
+                  width: "35%",
+                  maxWidth: 150,
+                  textAlign: "right",
+                  flexShrink: 1,
+                }}
+              >
+                {ingrediente.quantidade}
               </Texto>
             </View>
           ))}
@@ -258,6 +288,15 @@ export default function ReceitaPreparoPage() {
           </View>
         ) : null}
 
+        {receita.link ? (
+          <Botao
+            titulo="VER RECEITA ORIGINAL"
+            icone="external-link"
+            variante="terciario"
+            onPress={() => void abrirReceitaOriginal()}
+          />
+        ) : null}
+
         {doHistorico ? (
           <Botao
             titulo="FAZER RECEITA NOVAMENTE"
@@ -285,6 +324,7 @@ export default function ReceitaPreparoPage() {
         )}
         {resultado ? <ResultadoDoDesconto resultado={resultado} /> : null}
         {erro ? <Aviso tom="danger" texto={erro} /> : null}
+        {erroLink ? <Aviso tom="danger" texto={erroLink} /> : null}
         <AvisoDeCuidado />
       </Tela>
 

@@ -10,6 +10,7 @@ import Texto from "../../../components/Texto";
 import Ilustracao from "../../../ilustracoes/Ilustracao";
 import Moldura from "../../../ilustracoes/Moldura";
 import { useTheme } from "../../../theme";
+import { mensagemDeFalha } from "../../../api/cliente";
 
 type Props = { modo: "login" | "cadastro" };
 
@@ -34,9 +35,7 @@ export default function FormularioAutenticacao({ modo }: Props) {
       }
     } catch (falha) {
       setErro(
-        falha instanceof Error
-          ? falha.message
-          : "Não foi possível autenticar a conta.",
+        mensagemDeFalha(falha, "Não foi possível autenticar a conta."),
       );
     } finally {
       setEnviando(false);
@@ -93,7 +92,13 @@ export default function FormularioAutenticacao({ modo }: Props) {
           placeholder="Mínimo de 8 caracteres"
         />
 
-        {erro ? <Aviso tom="danger" texto={erro} /> : null}
+        {erro ? (
+          <Aviso
+            tom="danger"
+            titulo={cadastro ? "Não deu para criar a conta" : "Não deu para entrar"}
+            texto={erro}
+          />
+        ) : null}
 
         <Botao
           titulo={cadastro ? "Criar conta" : "Entrar"}

@@ -12,6 +12,7 @@ import { abrirPreparo } from "../../../features/receitas/navigation";
 import { buscarUltimasReceitas } from "../../../features/receitas/api";
 import type { UtilizacaoDeReceita } from "../../../features/receitas/types";
 import { useTheme } from "../../../theme";
+import { mensagemDeFalha } from "../../../api/cliente";
 
 export default function UltimasReceitasPage() {
   const { token, invalidarSessao } = useAutenticacao();
@@ -26,7 +27,7 @@ export default function UltimasReceitasPage() {
     try {
       setUsos(await buscarUltimasReceitas({ token, invalidarSessao }));
     } catch (falha) {
-      setErro(falha instanceof Error ? falha.message : "Não foi possível carregar o histórico.");
+      setErro(mensagemDeFalha(falha, "Não foi possível carregar o histórico."));
     } finally {
       setCarregando(false);
     }
@@ -47,10 +48,12 @@ export default function UltimasReceitasPage() {
     >
       <Botao titulo="Voltar às receitas" variante="terciario" onPress={() => router.back()} />
       {erro ? (
-        <>
-          <Aviso tom="danger" texto={erro} />
-          <Botao titulo="Tentar de novo" variante="secundario" onPress={() => void carregar()} />
-        </>
+        <Aviso
+          tom="danger"
+          titulo="Não deu para abrir suas últimas receitas"
+          texto={erro}
+          acao={{ titulo: "Tentar de novo", onPress: () => void carregar() }}
+        />
       ) : null}
       {carregando ? (
         <Carregando texto="Carregando suas últimas receitas." />
