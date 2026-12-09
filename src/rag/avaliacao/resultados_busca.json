@@ -1,0 +1,875 @@
+{
+ "data": "2026-12-07",
+ "receitas_no_banco": 6405,
+ "relevantes_marcadas": 446,
+ "relevantes_no_banco": 446,
+ "modelo_de_embeddings": "sentence-transformers/all-MiniLM-L6-v2",
+ "modelo_de_rerank": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+ "resumo": {
+  "en": {
+   "vetorial": {
+    "recall@5": 0.618,
+    "recall@10": 0.615,
+    "mrr@10": 0.781,
+    "nao_julgadas@10": 0.0,
+    "ms": 8.093
+   },
+   "híbrida": {
+    "recall@5": 0.717,
+    "recall@10": 0.704,
+    "mrr@10": 0.873,
+    "nao_julgadas@10": 0.0,
+    "ms": 10.759
+   },
+   "híbrida + re-rank": {
+    "recall@5": 0.718,
+    "recall@10": 0.715,
+    "mrr@10": 0.841,
+    "nao_julgadas@10": 0.0,
+    "ms": 90.0
+   }
+  },
+  "pt": {
+   "vetorial": {
+    "recall@5": 0.021,
+    "recall@10": 0.018,
+    "mrr@10": 0.065,
+    "nao_julgadas@10": 0.943,
+    "ms": 6.897
+   },
+   "híbrida": {
+    "recall@5": 0.043,
+    "recall@10": 0.05,
+    "mrr@10": 0.088,
+    "nao_julgadas@10": 0.9,
+    "ms": 7.571
+   },
+   "híbrida + re-rank": {
+    "recall@5": 0.043,
+    "recall@10": 0.054,
+    "mrr@10": 0.063,
+    "nao_julgadas@10": 0.882,
+    "ms": 60.466
+   }
+  }
+ },
+ "por_consulta": {
+  "vetorial": [
+   {
+    "id": "r01",
+    "tema": "ingrediente",
+    "ms": 8.908166986657307,
+    "recall@5": 0.0,
+    "recall@10": 0.4,
+    "mrr@10": 0.16666666666666666,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r02",
+    "tema": "ingrediente",
+    "ms": 14.44008300313726,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r03",
+    "tema": "ingrediente",
+    "ms": 9.704916999908164,
+    "recall@5": 0.8,
+    "recall@10": 0.8,
+    "mrr@10": 0.5,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r04",
+    "tema": "ingrediente",
+    "ms": 9.79795801686123,
+    "recall@5": 0.8,
+    "recall@10": 0.6666666666666666,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r05",
+    "tema": "ingrediente",
+    "ms": 16.110666998429224,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r06",
+    "tema": "ingrediente",
+    "ms": 9.19533398700878,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r07",
+    "tema": "ingrediente",
+    "ms": 8.794291992671788,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r08",
+    "tema": "ingrediente",
+    "ms": 7.7701249974779785,
+    "recall@5": 0.8,
+    "recall@10": 0.625,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r09",
+    "tema": "culinaria",
+    "ms": 7.4857080180663615,
+    "recall@5": 0.6,
+    "recall@10": 0.6,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r10",
+    "tema": "culinaria",
+    "ms": 7.723999995505437,
+    "recall@5": 0.6,
+    "recall@10": 0.6,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r11",
+    "tema": "culinaria",
+    "ms": 7.679124973947182,
+    "recall@5": 0.5,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r12",
+    "tema": "culinaria",
+    "ms": 7.754334015771747,
+    "recall@5": 0.6,
+    "recall@10": 0.7,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r13",
+    "tema": "culinaria",
+    "ms": 7.380957977147773,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r14",
+    "tema": "tipo",
+    "ms": 7.386625016806647,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r15",
+    "tema": "tipo",
+    "ms": 7.220750005217269,
+    "recall@5": 0.8,
+    "recall@10": 0.6,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r16",
+    "tema": "tipo",
+    "ms": 7.051834021694958,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r17",
+    "tema": "tipo",
+    "ms": 6.933167023817077,
+    "recall@5": 0.6,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r18",
+    "tema": "tipo",
+    "ms": 7.119833986507729,
+    "recall@5": 1.0,
+    "recall@10": 0.8,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r19",
+    "tema": "restricao",
+    "ms": 7.07358299405314,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "mrr@10": 0.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r20",
+    "tema": "restricao",
+    "ms": 7.036916998913512,
+    "recall@5": 0.6,
+    "recall@10": 0.6,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r21",
+    "tema": "restricao",
+    "ms": 7.383500022115186,
+    "recall@5": 0.4,
+    "recall@10": 0.5555555555555556,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r22",
+    "tema": "restricao",
+    "ms": 7.019333017524332,
+    "recall@5": 0.2,
+    "recall@10": 0.2,
+    "mrr@10": 0.3333333333333333,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r23",
+    "tema": "intencao",
+    "ms": 7.393209001747891,
+    "recall@5": 0.4,
+    "recall@10": 0.7142857142857143,
+    "mrr@10": 0.3333333333333333,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r24",
+    "tema": "intencao",
+    "ms": 7.320624979911372,
+    "recall@5": 1.0,
+    "recall@10": 0.7,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r25",
+    "tema": "intencao",
+    "ms": 6.66537502547726,
+    "recall@5": 0.6,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r26",
+    "tema": "erro",
+    "ms": 7.012209011008963,
+    "recall@5": 0.25,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r27",
+    "tema": "erro",
+    "ms": 6.789292005123571,
+    "recall@5": 0.0,
+    "recall@10": 0.0,
+    "mrr@10": 0.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r28",
+    "tema": "despensa",
+    "ms": 7.092375017236918,
+    "recall@5": 0.6,
+    "recall@10": 0.5,
+    "mrr@10": 0.5,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r29",
+    "tema": "despensa",
+    "ms": 7.039583986625075,
+    "recall@5": 0.2,
+    "recall@10": 0.1,
+    "mrr@10": 0.3333333333333333,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r30",
+    "tema": "despensa",
+    "ms": 6.519165995996445,
+    "recall@5": 0.2,
+    "recall@10": 0.3,
+    "mrr@10": 0.25,
+    "nao_julgadas@10": 0.0
+   }
+  ],
+  "híbrida": [
+   {
+    "id": "r01",
+    "tema": "ingrediente",
+    "ms": 11.534374993061647,
+    "recall@5": 0.6,
+    "recall@10": 0.8,
+    "mrr@10": 0.5,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r02",
+    "tema": "ingrediente",
+    "ms": 8.706041000550613,
+    "recall@5": 0.6,
+    "recall@10": 0.8,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r03",
+    "tema": "ingrediente",
+    "ms": 9.755458013387397,
+    "recall@5": 1.0,
+    "recall@10": 0.8,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r04",
+    "tema": "ingrediente",
+    "ms": 10.288040997693315,
+    "recall@5": 1.0,
+    "recall@10": 0.5555555555555556,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r05",
+    "tema": "ingrediente",
+    "ms": 16.802083991933614,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r06",
+    "tema": "ingrediente",
+    "ms": 9.30895801866427,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r07",
+    "tema": "ingrediente",
+    "ms": 9.55554100801237,
+    "recall@5": 0.8,
+    "recall@10": 0.8,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r08",
+    "tema": "ingrediente",
+    "ms": 12.610791018232703,
+    "recall@5": 0.8,
+    "recall@10": 0.75,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r09",
+    "tema": "culinaria",
+    "ms": 9.570458001689985,
+    "recall@5": 1.0,
+    "recall@10": 0.7,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r10",
+    "tema": "culinaria",
+    "ms": 20.6079579947982,
+    "recall@5": 0.2,
+    "recall@10": 0.2,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r11",
+    "tema": "culinaria",
+    "ms": 9.553832991514355,
+    "recall@5": 0.5,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r12",
+    "tema": "culinaria",
+    "ms": 8.282208000309765,
+    "recall@5": 0.8,
+    "recall@10": 0.9,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r13",
+    "tema": "culinaria",
+    "ms": 8.510499988915399,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r14",
+    "tema": "tipo",
+    "ms": 9.42375001613982,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r15",
+    "tema": "tipo",
+    "ms": 10.7084589835722,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r16",
+    "tema": "tipo",
+    "ms": 9.636125003453344,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r17",
+    "tema": "tipo",
+    "ms": 7.228457980090752,
+    "recall@5": 0.4,
+    "recall@10": 0.6,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r18",
+    "tema": "tipo",
+    "ms": 8.009957993635908,
+    "recall@5": 1.0,
+    "recall@10": 0.8,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r19",
+    "tema": "restricao",
+    "ms": 9.087332990020514,
+    "recall@5": 0.2,
+    "recall@10": 0.25,
+    "mrr@10": 0.5,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r20",
+    "tema": "restricao",
+    "ms": 8.361750020412728,
+    "recall@5": 0.4,
+    "recall@10": 0.4,
+    "mrr@10": 0.5,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r21",
+    "tema": "restricao",
+    "ms": 9.303208003984764,
+    "recall@5": 0.2,
+    "recall@10": 0.3333333333333333,
+    "mrr@10": 0.3333333333333333,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r22",
+    "tema": "restricao",
+    "ms": 9.49099997524172,
+    "recall@5": 1.0,
+    "recall@10": 0.9,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r23",
+    "tema": "intencao",
+    "ms": 9.49083300656639,
+    "recall@5": 0.0,
+    "recall@10": 0.14285714285714285,
+    "mrr@10": 0.1111111111111111,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r24",
+    "tema": "intencao",
+    "ms": 7.824333995813504,
+    "recall@5": 0.6,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r25",
+    "tema": "intencao",
+    "ms": 11.820584011729807,
+    "recall@5": 0.2,
+    "recall@10": 0.3,
+    "mrr@10": 0.25,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r26",
+    "tema": "erro",
+    "ms": 11.183666996657848,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r27",
+    "tema": "erro",
+    "ms": 8.18150001578033,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r28",
+    "tema": "despensa",
+    "ms": 15.377375006210059,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r29",
+    "tema": "despensa",
+    "ms": 17.607541987672448,
+    "recall@5": 0.8,
+    "recall@10": 0.6,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r30",
+    "tema": "despensa",
+    "ms": 14.952166005969048,
+    "recall@5": 0.4,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   }
+  ],
+  "híbrida + re-rank": [
+   {
+    "id": "r01",
+    "tema": "ingrediente",
+    "ms": 62.69374999101274,
+    "recall@5": 0.6,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r02",
+    "tema": "ingrediente",
+    "ms": 71.80879099178128,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r03",
+    "tema": "ingrediente",
+    "ms": 94.68949999427423,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r04",
+    "tema": "ingrediente",
+    "ms": 66.55058401520364,
+    "recall@5": 1.0,
+    "recall@10": 0.5555555555555556,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r05",
+    "tema": "ingrediente",
+    "ms": 72.46816702536307,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r06",
+    "tema": "ingrediente",
+    "ms": 75.73854201473296,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r07",
+    "tema": "ingrediente",
+    "ms": 74.76591601152904,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r08",
+    "tema": "ingrediente",
+    "ms": 103.38083299575374,
+    "recall@5": 0.8,
+    "recall@10": 0.75,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r09",
+    "tema": "culinaria",
+    "ms": 84.58600001176819,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r10",
+    "tema": "culinaria",
+    "ms": 76.24774999567308,
+    "recall@5": 0.4,
+    "recall@10": 0.3,
+    "mrr@10": 0.5,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r11",
+    "tema": "culinaria",
+    "ms": 89.30604200577363,
+    "recall@5": 0.5,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r12",
+    "tema": "culinaria",
+    "ms": 61.54195897397585,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r13",
+    "tema": "culinaria",
+    "ms": 104.79870901326649,
+    "recall@5": 1.0,
+    "recall@10": 0.9,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r14",
+    "tema": "tipo",
+    "ms": 82.77908299351111,
+    "recall@5": 0.8,
+    "recall@10": 0.9,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r15",
+    "tema": "tipo",
+    "ms": 161.39404097339138,
+    "recall@5": 0.8,
+    "recall@10": 0.9,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r16",
+    "tema": "tipo",
+    "ms": 59.2577499919571,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r17",
+    "tema": "tipo",
+    "ms": 54.83533299411647,
+    "recall@5": 0.6,
+    "recall@10": 0.4,
+    "mrr@10": 0.5,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r18",
+    "tema": "tipo",
+    "ms": 55.77212502248585,
+    "recall@5": 0.8,
+    "recall@10": 0.9,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r19",
+    "tema": "restricao",
+    "ms": 72.03545898664743,
+    "recall@5": 0.0,
+    "recall@10": 0.125,
+    "mrr@10": 0.125,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r20",
+    "tema": "restricao",
+    "ms": 70.2201249951031,
+    "recall@5": 0.6,
+    "recall@10": 0.5,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r21",
+    "tema": "restricao",
+    "ms": 70.21091599017382,
+    "recall@5": 0.6,
+    "recall@10": 0.4444444444444444,
+    "mrr@10": 0.5,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r22",
+    "tema": "restricao",
+    "ms": 114.87912500160746,
+    "recall@5": 0.8,
+    "recall@10": 0.8,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r23",
+    "tema": "intencao",
+    "ms": 58.311833010520786,
+    "recall@5": 0.0,
+    "recall@10": 0.2857142857142857,
+    "mrr@10": 0.14285714285714285,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r24",
+    "tema": "intencao",
+    "ms": 216.50450001470745,
+    "recall@5": 0.4,
+    "recall@10": 0.4,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r25",
+    "tema": "intencao",
+    "ms": 130.38654200499877,
+    "recall@5": 0.2,
+    "recall@10": 0.4,
+    "mrr@10": 0.2,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r26",
+    "tema": "erro",
+    "ms": 68.29029199434444,
+    "recall@5": 0.25,
+    "recall@10": 0.5,
+    "mrr@10": 0.25,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r27",
+    "tema": "erro",
+    "ms": 66.70479199965484,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r28",
+    "tema": "despensa",
+    "ms": 83.50104198325425,
+    "recall@5": 1.0,
+    "recall@10": 1.0,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r29",
+    "tema": "despensa",
+    "ms": 69.05962500604801,
+    "recall@5": 0.4,
+    "recall@10": 0.6,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   },
+   {
+    "id": "r30",
+    "tema": "despensa",
+    "ms": 227.2933339991141,
+    "recall@5": 1.0,
+    "recall@10": 0.8,
+    "mrr@10": 1.0,
+    "nao_julgadas@10": 0.0
+   }
+  ]
+ },
+ "a_julgar": []
+}

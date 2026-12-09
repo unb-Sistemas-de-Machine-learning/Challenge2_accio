@@ -1,0 +1,64 @@
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&display=swap");
+
+[data-md-color-scheme="default"] {
+  --md-default-bg-color: #faf6ef;
+  --md-default-fg-color: #2a2622;
+  --md-default-fg-color--light: #6c6863;
+  --md-typeset-color: #2a2622;
+  --md-primary-fg-color: #faf6ef;
+  --md-primary-bg-color: #2a2622;
+  --md-primary-bg-color--light: #6c6863;
+  --md-accent-fg-color: #b53f15;
+  --md-typeset-a-color: #b53f15;
+  --md-code-bg-color: #f2eee7;
+  --vima-superficie: #ffffff;
+  --vima-divisor: #e5e0da;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #1e1a1d;
+  --md-default-fg-color: #faf6ef;
+  --md-default-fg-color--light: #b2acb0;
+  --md-typeset-color: #faf6ef;
+  --md-primary-fg-color: #1e1a1d;
+  --md-primary-bg-color: #faf6ef;
+  --md-primary-bg-color--light: #b2acb0;
+  --md-accent-fg-color: #f47852;
+  --md-typeset-a-color: #f47852;
+  --md-code-bg-color: #272226;
+  --vima-superficie: #272226;
+  --vima-divisor: #3e393d;
+}
+
+.md-header,
+.md-tabs {
+  background-color: var(--vima-superficie);
+  box-shadow: 0 1px 0 var(--vima-divisor);
+}
+
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-header__title {
+  font-family: "Fraunces", Georgia, serif;
+  font-weight: 600;
+}
+
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+}
+
+.md-typeset table:not([class]) {
+  background-color: var(--vima-superficie);
+  border: 1px solid var(--vima-divisor);
+  border-radius: 12px;
+}
+
+.md-typeset img {
+  border-radius: 12px;
+}
+
+.md-footer,
+.md-footer-meta {
+  background-color: #1e1a1d;
+}

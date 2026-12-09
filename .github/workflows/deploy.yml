@@ -1,0 +1,65 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  credencial:
+    name: Confere o acesso à VM
+    runs-on: ubuntu-latest
+    outputs:
+      existe: ${{ steps.conferir.outputs.existe }}
+    steps:
+      - id: conferir
+        env:
+          HOST: ${{ secrets.PRODUCAO_SSH_HOST }}
+          CHAVE: ${{ secrets.PRODUCAO_SSH_KEY }}
+        run: |
+          if [ -n "$HOST" ] && [ -n "$CHAVE" ]; then
+            echo "existe=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "existe=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Segredos PRODUCAO_SSH_HOST e PRODUCAO_SSH_KEY não cadastrados: deploy pulado."
+          fi
+
+  publicar:
+    name: Publica na VM da Azure
+    needs: credencial
+    if: >-
+      needs.credencial.outputs.existe == 'true' &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment: producao
+    timeout-minutes: 30
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
+      HOST: ${{ secrets.PRODUCAO_SSH_HOST }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+
+      - name: Prepara a chave SSH
+        env:
+          CHAVE: ${{ secrets.PRODUCAO_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$CHAVE" > ~/.ssh/deploy
+          chmod 600 ~/.ssh/deploy
+          ssh-keyscan -T 15 "$HOST" >> ~/.ssh/known_hosts
+
+      - name: Publica o commit
+        run: >-
+          ssh -i ~/.ssh/deploy -o ConnectTimeout=15 "azureuser@$HOST"
+          bash -s -- "$COMMIT" < src/infra/azure/publicar.sh

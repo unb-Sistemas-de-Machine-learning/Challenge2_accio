@@ -1,0 +1,95 @@
+# Produção: docker compose -f compose.prod.yaml up -d
+name: despensa-prod
+
+x-banco: &banco
+  DATABASE_URL: postgresql://db:5432/${POSTGRES_DB:-despensa}
+  PGUSER: ${POSTGRES_USER:-despensa}
+  PGPASSWORD: ${POSTGRES_PASSWORD:?defina no .env}
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-despensa}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina no .env}
+      POSTGRES_DB: ${POSTGRES_DB:-despensa}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./src/infra/db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  preparar:
+    image: despensa-api:prod
+    build:
+      context: .
+      dockerfile: src/infra/Dockerfile
+    pull_policy: build
+    environment: *banco
+    volumes:
+      - modelos:/modelos
+    command:
+      - sh
+      - -c
+      - |
+        set -e
+        python -m app.migracoes
+        python -m receitas.esquema
+        python -c "from agentes.codificador import codificar, reordenar; codificar(['a']); reordenar('a', ['a'])"
+    healthcheck:
+      disable: true
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: despensa-api:prod
+    pull_policy: never
+    restart: unless-stopped
+    environment:
+      <<: *banco
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?defina no .env}
+      OCR_REVISAO: ${OCR_REVISAO:-r7}
+      HF_USUARIO: ${HF_USUARIO:?defina no .env}
+      HF_TOKEN: ${HF_TOKEN:?defina no .env}
+      AGENTES_LIGADOS: "1"
+      AMBIENTE_DO_CHAT: ${AMBIENTE_DO_CHAT:-demo}
+      LLM_API_KEY: ${LLM_API_KEY:?defina no .env}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.deepseek.com}
+      LLM_MODEL: ${LLM_MODEL:-deepseek-flash}
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?defina no .env}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?defina no .env}
+      LANGFUSE_BASE_URL: ${LANGFUSE_BASE_URL:-https://cloud.langfuse.com}
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8000}:8000"
+    volumes:
+      - modelos:/modelos
+    depends_on:
+      preparar:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: .
+      dockerfile: src/infra/web.Dockerfile
+    pull_policy: build
+    restart: unless-stopped
+    environment:
+      DOMINIO: ${DOMINIO:-:80}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy:/data
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  pgdata:
+  modelos:
+  caddy:

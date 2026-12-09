@@ -12,5 +12,6 @@ Closes #
 - [ ] Nenhum segredo, chave ou credencial no código
 - [ ] Nenhuma nota fiscal real, dataset ou pesos de modelo no Git
 - [ ] Atualizei o README da pasta, se mudei algo que ela descreve
+- [ ] Atualizei a documentação em `docs/` com o que esta mudança introduz
 - [ ] Registrei no Docs as decisões de arquitetura tomadas (se houve)
 - [ ] Pedi a aprovação de um colega

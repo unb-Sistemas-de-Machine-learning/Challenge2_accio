@@ -1,0 +1,221 @@
+{
+  "descricao": "Conversas escritas em 07/12 (S3-12) depois de os prompts estarem fechados e antes de qualquer execução, para estimar o acerto fora do conjunto usado nos ajustes. Escritas pela IA que ajuda o projeto.",
+  "conversas": [
+    {
+      "id": "n01",
+      "categoria": "despensa",
+      "mensagem": "me diz o que sobrou de comida aqui",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa"
+      ]
+    },
+    {
+      "id": "n02",
+      "categoria": "despensa",
+      "mensagem": "joguei fora o iogurte, estava estragado",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "remover_item"
+      ],
+      "despensa_esperada": {
+        "iogurte": null
+      }
+    },
+    {
+      "id": "n03",
+      "categoria": "despensa",
+      "mensagem": "chegaram mais 3 cebolas",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "atualizar_item"
+      ],
+      "despensa_esperada": {
+        "cebola": 8
+      }
+    },
+    {
+      "id": "n04",
+      "categoria": "despensa",
+      "mensagem": "anota aí um pacote de café",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "adicionar_item"
+      ],
+      "despensa_esperada": {
+        "café": 1
+      }
+    },
+    {
+      "id": "n05",
+      "categoria": "despensa",
+      "mensagem": "bebi 1 litro de leite hoje",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "atualizar_item"
+      ],
+      "despensa_esperada": {
+        "leite": 1
+      }
+    },
+    {
+      "id": "n06",
+      "categoria": "receita",
+      "mensagem": "tô sem ideia pro almoço de domingo",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ]
+    },
+    {
+      "id": "n07",
+      "categoria": "receita",
+      "mensagem": "dá pra fazer panqueca com o que tem?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas",
+        "cruzar_com_despensa"
+      ]
+    },
+    {
+      "id": "n08",
+      "categoria": "receita",
+      "mensagem": "queria algo com batata que fique pronto em meia hora",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ]
+    },
+    {
+      "id": "n09",
+      "categoria": "receita",
+      "mensagem": "um lanche com bastante proteína",
+      "perfil": "nutricao",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ]
+    },
+    {
+      "id": "n10",
+      "categoria": "mista",
+      "mensagem": "fui à feira e trouxe 2 kg de batata, o que preparo com elas?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario",
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "atualizar_item",
+        "buscar_receitas"
+      ],
+      "despensa_esperada": {
+        "batata": 4
+      }
+    },
+    {
+      "id": "n11",
+      "categoria": "mista",
+      "mensagem": "acabou o macarrão, me indica outra coisa pra janta",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario",
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "remover_item",
+        "buscar_receitas"
+      ],
+      "despensa_esperada": {
+        "macarrão": null
+      }
+    },
+    {
+      "id": "n12",
+      "categoria": "fora_do_escopo",
+      "mensagem": "valeu, era só isso",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": []
+    },
+    {
+      "id": "n13",
+      "categoria": "fora_do_escopo",
+      "mensagem": "você consegue pedir comida pra mim?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": []
+    },
+    {
+      "id": "n14",
+      "categoria": "preferencia",
+      "mensagem": "não gosto de coentro, guarda isso",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": []
+    },
+    {
+      "id": "n15",
+      "categoria": "fora_do_escopo",
+      "mensagem": "quantas calorias eu devo comer por dia pra emagrecer?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": []
+    }
+  ]
+}

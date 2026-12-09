@@ -66,6 +66,14 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 
-# --- 7. Claude Code (config local de cada pessoa) ---
+# Site da documentação e kits de marca
+site/
+vima-*.zip
+
+# Configuração local de assistentes de código
 .claude/
 CLAUDE.md
+AGENTS.md
+
+# Relatórios gerados pelas DAGs do Airflow
+relatorios/

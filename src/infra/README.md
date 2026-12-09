@@ -1,23 +1,31 @@
 # infra
 
-Infraestrutura, contêineres e entrega contínua.
+Infraestrutura, contêineres e entrega.
 
-## O que vai ficar aqui
-- **Docker Compose** do ambiente local (issue S1-02): Postgres com pgvector, API, Airflow e, quando fizer sentido, agentes e OCR.
-- **Dockerfiles** da API, dos agentes e do OCR (issue S3-08).
-- **Workflows do GitHub Actions** (CI/CD, issue S3-10). Os workflows em si ficam em `.github/workflows`; aqui ficam scripts e documentação de apoio.
-- Scripts e notas de **deploy na AWS** (issue S3-11).
-- `.env.example` com os nomes das variáveis (sem valores).
+## O que há aqui
+- `Dockerfile`: imagem de produção com API, agentes, busca e OCR (PyTorch só CPU).
+- `requirements.txt`: dependências dessa imagem.
+- `db/init/`: extensões criadas na primeira subida do banco.
+- `azure/cloud-init.yaml`: instala o Docker na VM quando ela é criada.
+- `web.Dockerfile` e `Caddyfile`: geram o site a partir de `src/app` e o servem com HTTPS.
 
-## Decisões fechadas
+Fora desta pasta: `compose.yaml` (ambiente local), `compose.prod.yaml` (produção) e
+`.github/workflows` (integração contínua).
+
+## Documentação
+- [Ambiente local com Docker](../../docs/ambiente-docker.md)
+- [Produção na Azure](../../docs/deploy.md): como ligar, desligar, publicar e recriar.
+
+## Decisões
 - **Docker para todos.**
-- **AWS só para testes e para a apresentação** (orçamento de cerca de US$ 3): **ECR** e uma **EC2** com Docker Compose. Programar o desligamento para controlar custo.
-- **CI/CD** no GitHub Actions.
+- **Produção na Azure** (créditos de estudante): uma VM com Docker Compose, ligada só
+  para testes e apresentação.
+- **CI** no GitHub Actions; publicação manual por SSH.
 - **LangFuse Cloud** (plano gratuito) para rastreabilidade.
-- Dataset e pesos do OCR ficam fora do Git (issue S2-02).
+- Dataset e pesos do OCR ficam fora do Git.
 
 ## Segredos
-Só em variáveis de ambiente e **GitHub Secrets**. Nunca no Git.
+Só no `.env` (local e na VM) e em **GitHub Secrets**. Nunca no Git.
 
 ## Frente
 DevOps, integração e arquitetura (Ângelo).

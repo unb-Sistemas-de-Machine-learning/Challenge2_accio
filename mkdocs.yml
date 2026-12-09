@@ -1,0 +1,108 @@
+site_name: VIMA
+site_description: Documentação técnica da VIMA, despensa e receitas a partir da nota do mercado.
+site_url: https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/
+repo_url: https://github.com/unb-Sistemas-de-Machine-learning/Challenge2_accio
+repo_name: Challenge2_accio
+edit_uri: edit/develop/docs/
+
+theme:
+  name: material
+  language: pt-BR
+  logo: assets/brand/vima-simbolo.svg
+  favicon: assets/brand/vima-simbolo.svg
+  font:
+    text: Inter
+    code: JetBrains Mono
+  palette:
+    - scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Usar o tema escuro
+    - scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/white-balance-sunny
+        name: Usar o tema claro
+  features:
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.action.view
+
+extra_css:
+  - stylesheets/vima.css
+
+plugins:
+  - search:
+      lang: pt
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+hooks:
+  - src/infra/docs_links.py
+
+exclude_docs: |
+  requirements.txt
+
+validation:
+  anchors: warn
+
+nav:
+  - Visão geral: index.md
+  - Arquitetura: arquitetura.md
+  - Leitura de notas:
+      - Da foto à despensa: leitura-de-notas.md
+      - Esquema da nota: ocr-esquema.md
+      - Gerador sintético: ocr-gerador.md
+      - Catálogo de produtos: ocr-catalogo.md
+      - Dataset: ocr-dataset.md
+      - Formato e teste rápido: ocr-treino.md
+      - Experimentos de treino: ocr-experimentos.md
+      - Versionamento: ocr-artefatos.md
+      - Inferência: ocr-inferencia.md
+      - Notas reais: ocr-notas-reais.md
+      - Avaliação: ocr-avaliacao.md
+  - Despensa e API:
+      - Contrato da API: api-contrato.md
+      - Esquema do banco: api-esquema.md
+      - Banco e busca: banco-de-dados.md
+  - Receitas:
+      - Dados, busca e nutrição: receitas.md
+      - Avaliação da busca: avaliacao-busca.md
+  - Assistente:
+      - Supervisor e agentes: agentes.md
+      - LLM e rastreio: agentes-llm.md
+      - Conjuntos de avaliação: avaliacao-conjuntos.md
+      - Avaliação dos agentes: avaliacao-agentes.md
+  - Marca e interface:
+      - App: app.md
+      - Guia de marca: brand/BRAND.md
+  - Operação:
+      - Como rodar: como-rodar.md
+      - Docker local: ambiente-docker.md
+      - Airflow: airflow.md
+      - Produção na Azure: deploy.md

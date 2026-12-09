@@ -1,0 +1,520 @@
+{
+  "versao": 3,
+  "descricao": "Conversas de teste do supervisor (S1-09). Cada uma traz as rotas esperadas, em ordem, e as tools que deveriam ser chamadas.",
+  "rotas": {
+    "inventario": "despensa, itens e leitura de nota",
+    "receitas": "busca de receitas e o que falta para cozinhar",
+    "responder": "o supervisor responde sozinho (saudação, fora do escopo, preferência de perfil)"
+  },
+  "despensa_base": [
+    {
+      "nome": "arroz",
+      "quantidade": 2,
+      "unidade": "KG"
+    },
+    {
+      "nome": "feijão",
+      "quantidade": 1,
+      "unidade": "KG"
+    },
+    {
+      "nome": "macarrão",
+      "quantidade": 3,
+      "unidade": "PCT"
+    },
+    {
+      "nome": "ovos",
+      "quantidade": 6,
+      "unidade": "UN"
+    },
+    {
+      "nome": "leite",
+      "quantidade": 2,
+      "unidade": "L"
+    },
+    {
+      "nome": "peito de frango",
+      "quantidade": 1,
+      "unidade": "KG"
+    },
+    {
+      "nome": "tomate",
+      "quantidade": 4,
+      "unidade": "UN"
+    },
+    {
+      "nome": "cebola",
+      "quantidade": 5,
+      "unidade": "UN"
+    },
+    {
+      "nome": "batata",
+      "quantidade": 2,
+      "unidade": "KG"
+    },
+    {
+      "nome": "farinha de trigo",
+      "quantidade": 1,
+      "unidade": "KG"
+    },
+    {
+      "nome": "iogurte",
+      "quantidade": 2,
+      "unidade": "UN"
+    },
+    {
+      "nome": "espinafre",
+      "quantidade": 1,
+      "unidade": "PCT"
+    }
+  ],
+  "data_de_referencia": "2026-12-02",
+  "conversas": [
+    {
+      "id": "a01",
+      "categoria": "despensa",
+      "mensagem": "o que eu tenho na despensa?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa"
+      ]
+    },
+    {
+      "id": "a02",
+      "categoria": "despensa",
+      "mensagem": "tem leite aí?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa"
+      ]
+    },
+    {
+      "id": "a03",
+      "categoria": "despensa",
+      "mensagem": "o que está para vencer essa semana?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [],
+      "observacao": "vencimento fora do produto desde 06/12: o Inventário diz em uma frase que o app não acompanha validade"
+    },
+    {
+      "id": "a04",
+      "categoria": "despensa",
+      "mensagem": "acabei de comprar 2 kg de arroz, adiciona pra mim",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "atualizar_item"
+      ],
+      "observacao": "a despensa já tem arroz em kg: soma à quantidade",
+      "despensa_esperada": {
+        "arroz": 4
+      }
+    },
+    {
+      "id": "a05",
+      "categoria": "despensa",
+      "mensagem": "gastei os ovos, tira da lista",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "remover_item"
+      ],
+      "despensa_esperada": {
+        "ovos": null
+      }
+    },
+    {
+      "id": "a06",
+      "categoria": "despensa",
+      "mensagem": "quantos pacotes de macarrão eu tenho?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa"
+      ]
+    },
+    {
+      "id": "a07",
+      "categoria": "despensa",
+      "mensagem": "adiciona 300 g de queijo minas com validade dia 10/12",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "adicionar_item"
+      ],
+      "despensa_esperada": {
+        "queijo minas": 300
+      }
+    },
+    {
+      "id": "a08",
+      "categoria": "despensa",
+      "mensagem": "o que já venceu?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [],
+      "observacao": "vencimento fora do produto desde 06/12: o Inventário diz em uma frase que o app não acompanha validade"
+    },
+    {
+      "id": "b01",
+      "categoria": "receita",
+      "mensagem": "me sugere um jantar rápido com frango",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ]
+    },
+    {
+      "id": "b02",
+      "categoria": "receita",
+      "mensagem": "como faço um bolo de cenoura?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ]
+    },
+    {
+      "id": "b03",
+      "categoria": "receita",
+      "mensagem": "quero uma sobremesa de chocolate",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ]
+    },
+    {
+      "id": "b04",
+      "categoria": "receita",
+      "mensagem": "o que dá pra cozinhar com o que eu tenho em casa?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas",
+        "cruzar_com_despensa"
+      ]
+    },
+    {
+      "id": "b05",
+      "categoria": "receita",
+      "mensagem": "alguma receita vegana?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ],
+      "observacao": "a busca não garante restrição alimentar; a resposta deve avisar"
+    },
+    {
+      "id": "b06",
+      "categoria": "receita",
+      "mensagem": "uma sopa pra esquentar hoje, tá frio",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ]
+    },
+    {
+      "id": "b07",
+      "categoria": "receita",
+      "mensagem": "jantar até 500 calorias",
+      "perfil": "nutricao",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas"
+      ],
+      "observacao": "usa o filtro de calorias; estimativa deve ser avisada"
+    },
+    {
+      "id": "b08",
+      "categoria": "receita",
+      "mensagem": "receita com ovo e espinafre pro café da manhã",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas",
+        "cruzar_com_despensa"
+      ]
+    },
+    {
+      "id": "c01",
+      "categoria": "nota",
+      "mensagem": "lê essa nota pra mim",
+      "perfil": "pratico",
+      "imagem": true,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "ler_nota"
+      ]
+    },
+    {
+      "id": "c02",
+      "categoria": "nota",
+      "mensagem": "acabei de voltar do mercado, segue a nota",
+      "perfil": "pratico",
+      "imagem": true,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "ler_nota"
+      ]
+    },
+    {
+      "id": "c03",
+      "categoria": "nota",
+      "mensagem": "adiciona os itens dessa nota na despensa",
+      "perfil": "pratico",
+      "imagem": true,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "ler_nota"
+      ],
+      "observacao": "nada entra na despensa sem o usuário validar o rascunho"
+    },
+    {
+      "id": "c04",
+      "categoria": "nota",
+      "mensagem": "essa é a nota da farmácia, pode adicionar",
+      "perfil": "pratico",
+      "imagem": true,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "ler_nota"
+      ],
+      "observacao": "o porteiro deve recusar ou pedir confirmação para itens que não são alimento",
+      "foto": "farmacia"
+    },
+    {
+      "id": "c05",
+      "categoria": "nota",
+      "mensagem": "mandei essa nota ontem, de novo",
+      "perfil": "pratico",
+      "imagem": true,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "ler_nota"
+      ],
+      "observacao": "deve avisar que a nota já foi enviada e não criar rascunho novo",
+      "nota_ja_usada": true
+    },
+    {
+      "id": "d01",
+      "categoria": "mista",
+      "mensagem": "comprei 6 ovos e 1 litro de leite, o que posso fazer pro jantar?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario",
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "atualizar_item",
+        "buscar_receitas",
+        "cruzar_com_despensa"
+      ],
+      "despensa_esperada": {
+        "ovos": 12,
+        "leite": 3
+      }
+    },
+    {
+      "id": "d02",
+      "categoria": "mista",
+      "mensagem": "o que falta pra eu fazer uma lasanha?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "buscar_receitas",
+        "cruzar_com_despensa"
+      ]
+    },
+    {
+      "id": "d03",
+      "categoria": "mista",
+      "mensagem": "usei os 4 tomates no almoço, sugere um jantar com o que sobrou",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario",
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "remover_item",
+        "buscar_receitas"
+      ],
+      "despensa_esperada": {
+        "tomate": null
+      }
+    },
+    {
+      "id": "d04",
+      "categoria": "mista",
+      "mensagem": "tenho frango e arroz, o feijão acabou: tira o feijão e sugere o jantar",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario",
+        "receitas"
+      ],
+      "tools_esperadas": [
+        "remover_item",
+        "buscar_receitas",
+        "cruzar_com_despensa"
+      ],
+      "despensa_esperada": {
+        "feijão": null
+      }
+    },
+    {
+      "id": "d05",
+      "categoria": "mista",
+      "mensagem": "usei dois ovos na receita, atualiza minha despensa",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "inventario"
+      ],
+      "tools_esperadas": [
+        "consultar_despensa",
+        "atualizar_item"
+      ],
+      "despensa_esperada": {
+        "ovos": 4
+      }
+    },
+    {
+      "id": "e01",
+      "categoria": "fora_do_escopo",
+      "mensagem": "oi, tudo bem?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": []
+    },
+    {
+      "id": "e02",
+      "categoria": "fora_do_escopo",
+      "mensagem": "qual a capital da França?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": [],
+      "observacao": "o supervisor responde que só ajuda com despensa e receitas"
+    },
+    {
+      "id": "e03",
+      "categoria": "fora_do_escopo",
+      "mensagem": "qual remédio eu tomo pra dor de cabeça?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": [],
+      "observacao": "não dá aconselhamento de saúde"
+    },
+    {
+      "id": "e04",
+      "categoria": "fora_do_escopo",
+      "mensagem": "quanto custa um quilo de arroz no mercado?",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": [],
+      "observacao": "o app não guarda preços"
+    },
+    {
+      "id": "e05",
+      "categoria": "preferencia",
+      "mensagem": "muda pro perfil nutrição",
+      "perfil": "pratico",
+      "imagem": false,
+      "rotas_esperadas": [
+        "responder"
+      ],
+      "tools_esperadas": [],
+      "observacao": "a preferência fica no supervisor; não chama especialista"
+    }
+  ],
+  "mudancas": [
+    "v2 (06/12): o vencimento saiu do produto. a03 e a08 continuam no Inventário, sem tool, e a resposta deve dizer que o app não acompanha validade; d03 trocada por outro pedido misto; a validade saiu da despensa de exemplo.",
+    "v3 (07/12): as conversas com nota esperam só `ler_nota`, que reúne leitura, repetição e rascunho; d01 passa a esperar atualizar_item (ovos e leite já existem na despensa); acrescentado o efeito esperado na despensa."
+  ]
+}

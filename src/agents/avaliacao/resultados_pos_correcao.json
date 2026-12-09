@@ -1,0 +1,1318 @@
+{
+ "data": "2026-12-07T13:18",
+ "versoes_dos_prompts": {
+  "supervisor": "supervisor-v3",
+  "inventario": "inventario-v6",
+  "receitas": "receitas-v5",
+  "pratico": "perfil-pratico-v1",
+  "nutricao": "perfil-nutricao-v1",
+  "receitas_citadas": "receitas-citadas-v2"
+ },
+ "precos_usd_por_milhao": {
+  "fora do pico": {
+   "cache": 0.003,
+   "entrada": 0.15,
+   "saida": 0.6
+  },
+  "pico": {
+   "cache": 0.006,
+   "entrada": 0.3,
+   "saida": 1.2
+  }
+ },
+ "conversas": [
+  {
+   "conjunto": "S1-09",
+   "id": "b01",
+   "categoria": "receita",
+   "mensagem": "me sugere um jantar rápido com frango",
+   "com_foto": false,
+   "rota": [
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Opções rápidas de jantar com frango (até 30 min):\n\n1. **Sopa rápida de frango** (quick chicken soup, id 4244) — 20 min. Você já tem cebola, ovo, frango e água/sal. Falta: cenoura fatiada, caldo de frango e salsinha.\n2. **Frango com brócolis na frigideira** (quick chicken and broccoli stir fry, id 2900) — 20 min. Você tem o peito de frango. Falta: brócolis, alho, macarrão de arroz, molho de soja e óleo de gergelim.\n3. **Frango com legumes e macarrão de arroz** (quick dinner chicken and vegetable stir fry with rice noodles recipe, id 785) — 30 min. Você tem frango e cebola. Falta: gengibre, pimenta, molho de soja, amido de milho, alho, cebolinha, pimentões, cenoura, óleo, pimenta-do-reino, pimenta branca, açúcar, extrato de tomate e tahine.\n\nA sopa é a que mais aproveita sua despensa. Quer o modo de preparo de alguma?",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Sopa rápida de frango",
+     "tenho": [
+      "cebola",
+      "ovo",
+      "peito de frango cozido",
+      "frango"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Frango com brócolis na frigideira",
+     "tenho": [
+      "peito de frango sem pele e sem osso"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Frango com legumes na frigideira",
+     "tenho": [
+      "peito de frango",
+      "água",
+      "cebola roxa",
+      "cebola branca"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 14.41,
+   "tempos": {
+    "supervisor": 1.59,
+    "receitas": 7.39,
+    "montagem das receitas": 5.4
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 927,
+     "cache": 768,
+     "saida": 38
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2178,
+     "cache": 2044,
+     "saida": 71
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3596,
+     "cache": 3072,
+     "saida": 319
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4240,
+     "cache": 3840,
+     "saida": 108
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4491,
+     "cache": 4224,
+     "saida": 353
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2103,
+     "cache": 128,
+     "saida": 1825
+    }
+   ]
+  },
+  {
+   "conjunto": "S1-09",
+   "id": "b04",
+   "categoria": "receita",
+   "mensagem": "o que dá pra cozinhar com o que eu tenho em casa?",
+   "com_foto": false,
+   "rota": [
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Com o que você tem (arroz, macarrão, batata, feijão, ovos, frango, cebola, tomate, espinafre, leite, iogurte, farinha), as opções mais próximas são:\n\n1. Frango com legumes e macarrão de arroz (quick dinner chicken and vegetable stir fry with rice noodles recipe) — id 785, 30 min. Você tem frango e cebola; falta gengibre, pimenta, molho de soja, amido de milho, alho, cebolinha, pimentões, cenoura, óleo, pimenta-do-reino, açúcar, extrato de tomate e tahine.\n2. Frango recheado com espinafre, tomate e feta (spinach tomato feta stuffed chicken breast) — id 5873, 40 min. Você tem espinafre e tomate; falta feta, alho, chalota, páprica, alho em pó, manjericão, orégano, panko, parmesão e azeite.\n3. Macarrão assado com linguiça e espinafre (baked pasta with sausage and spinach) — id 5880, 50 min. Você tem macarrão e espinafre; falta linguiça de frango, ricotta, mussarela, pecorino, alho, molho de tomate e azeite.\n\nNenhuma fica pronta só com a despensa — a 785 é a mais rápida e a que mais aproveita o que você tem.",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Frango com legumes ao molho rápido e macarrão de arroz",
+     "tenho": [
+      "peito de frango",
+      "água"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Peito de frango recheado com espinafre, tomate seco e feta",
+     "tenho": [
+      "espinafre baby",
+      "tomate seco em óleo"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Macarrão assado com linguiça de frango e espinafre",
+     "tenho": [
+      "macarrão rigatoni rico em fibras ou low carb",
+      "espinafre congelado picado"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 17.61,
+   "tempos": {
+    "supervisor": 1.16,
+    "receitas": 6.61,
+    "montagem das receitas": 9.8
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 934,
+     "cache": 768,
+     "saida": 38
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2185,
+     "cache": 2048,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2584,
+     "cache": 2176,
+     "saida": 112
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3742,
+     "cache": 2688,
+     "saida": 315
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4470,
+     "cache": 3968,
+     "saida": 415
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2698,
+     "cache": 896,
+     "saida": 2753
+    }
+   ]
+  },
+  {
+   "conjunto": "S1-09",
+   "id": "b05",
+   "categoria": "receita",
+   "mensagem": "alguma receita vegana?",
+   "com_foto": false,
+   "rota": [
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "buscar_receitas",
+    "buscar_receitas",
+    "consultar_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Achei opções veganas, mas o filtro de categoria \"vegan\" não pôde ser aplicado — esse campo ainda não existe em todas as receitas, então busquei pelo termo.\n\n1. Caçarola vegana de vagem (vegan green bean casserole) — id 3561, 45 min. Você tem: cebola. Falta: vagem, cogumelo cremini, alho, azeite, tomilho seco, farinha de trigo, caldo de legumes, leite de amêndoas sem açúcar, pimenta-do-reino e cebola frita.\n2. Salada vegana de grão-de-bico com molho barbecue (vegan cpk bbq chickpea chopped salad) — id 1516, 20 min. Você tem: tomate. Falta: grão-de-bico, caldo de legumes, molho barbecue, maionese vegana, chipotle em adobo, vinagre de maçã, leite vegetal, kale, alface romana, jícama, coentro, manjericão, cebolinha, abacate e chips de tortilla.\n3. Ensopado vegano apimentado na slow cooker (slow cooker spicy vegan stew) — id 1053, 190 min. Você tem: cebola e tomate. Falta: cenoura, aipo, alho, cominho, coentro em pó, cúrcuma, canela, pimenta, caldo de legumes, lentilha seca, extrato de tomate, harissa, coentro fresco e limão.\n\nNenhuma usa muito do que você já tem; a de grão-de-bico é a mais rápida.",
+   "observacao": "a busca não garante restrição alimentar; a resposta deve avisar",
+   "receitas": [
+    {
+     "titulo": "Caçarola vegana de vagem",
+     "tenho": [
+      "sal",
+      "cebola amarela",
+      "farinha de trigo",
+      "sal"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Salada vegana de grão-de-bico com molho barbecue",
+     "tenho": [
+      "tomates italianos"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Ensopado vegano apimentado na panela lenta",
+     "tenho": [
+      "cebola roxa em cubos",
+      "água",
+      "tomate em cubos"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 20.0,
+   "tempos": {
+    "supervisor": 1.08,
+    "receitas": 9.15,
+    "montagem das receitas": 9.74
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 924,
+     "cache": 768,
+     "saida": 38
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2175,
+     "cache": 1920,
+     "saida": 56
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2327,
+     "cache": 2176,
+     "saida": 40
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3456,
+     "cache": 3200,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3855,
+     "cache": 3328,
+     "saida": 319
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4573,
+     "cache": 4096,
+     "saida": 450
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2655,
+     "cache": 896,
+     "saida": 2751
+    }
+   ]
+  },
+  {
+   "conjunto": "S1-09",
+   "id": "b06",
+   "categoria": "receita",
+   "mensagem": "uma sopa pra esquentar hoje, tá frio",
+   "com_foto": false,
+   "rota": [
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "buscar_receitas",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Não consegui aplicar o filtro de categoria (sopa): esse campo ainda está incompleto no acervo. Seguem as opções que a busca trouxe:\n\n1. **Sopa de macarrão e espinafre (Hearty noodle and spinach soup)** — id 3448, 15 min. Você tem espinafre; falta óleo vegetal, alho, pimentão vermelho e o preparado de macarrão com frango (dá para usar seu macarrão).\n2. **Sopa stracciatella com espinafre e orzo (Spinach stracciatella soup with orzo)** — id 6061, 20 min. Você tem ovos e espinafre; falta caldo de frango, parmesão, salsinha, orzo e pimenta-do-reino.\n3. **Sopa de frango com espinafre e acini di pepe integral (Chicken soup with spinach and whole wheat acini di pepe)** — id 5428, 45 min. Você tem cebola e espinafre; falta frango (você tem peito), azeite, salsinha, cenoura, alho, caldo de frango, louro, pimenta, massa e parmesão.\n\nA mais rápida é a 1.",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Sopa de macarrão com espinafre",
+     "tenho": [
+      "folhas de espinafre fresco",
+      "água"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Sopa stracciatella com espinafre e orzo",
+     "tenho": [
+      "ovos grandes",
+      "espinafre baby"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Sopa de frango com espinafre e acini di pepe integral",
+     "tenho": [
+      "cebola em cubos",
+      "espinafre baby"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 14.43,
+   "tempos": {
+    "supervisor": 1.52,
+    "receitas": 7.04,
+    "montagem das receitas": 5.83
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 929,
+     "cache": 768,
+     "saida": 38
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2180,
+     "cache": 2046,
+     "saida": 71
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2718,
+     "cache": 2176,
+     "saida": 94
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3810,
+     "cache": 2688,
+     "saida": 319
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4458,
+     "cache": 4096,
+     "saida": 352
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 1979,
+     "cache": 896,
+     "saida": 1558
+    }
+   ]
+  },
+  {
+   "conjunto": "S1-09",
+   "id": "d01",
+   "categoria": "mista",
+   "mensagem": "comprei 6 ovos e 1 litro de leite, o que posso fazer pro jantar?",
+   "com_foto": false,
+   "rota": [
+    "inventario",
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "atualizar_item",
+    "atualizar_item",
+    "consultar_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Atualizei ovos: agora 12 un. Atualizei leite: agora 3 L.\n\nCom ovos e leite, a melhor opção de jantar é:\n\n1. **Omelete japonês enrolado (tamagoyaki japanese rolled omelette)** — id 1027, 15 min. Você já tem tudo: ovos, leite, cenoura, cebola e cebolinha (só o sal é dado como certo).\n\nSe quiser algo em forma de fritada, dá para fazer, mas falta compra:\n2. **Fritada de espinafre e feta (spinach feta frittata)** — id 5834, 20 min. Tem ovos, cebola e espinafre; falta azeite, cebolinha, feta e parmesão.\n3. **Fritada de acelga (swiss chard frittata)** — id 5970, 30 min. Tem ovos e cebola; falta queijo suíço, manteiga e acelga.\n\nQuer o modo de preparo de alguma delas?",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Tamagoyaki (omelete japonês enrolado)",
+     "tenho": [
+      "ovos",
+      "leite",
+      "cebola picada",
+      "sal"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Frittata de espinafre com feta",
+     "tenho": [
+      "ovos inteiros",
+      "claras de ovo grandes",
+      "cebola roxa",
+      "espinafre picado congelado"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Frittata de acelga",
+     "tenho": [
+      "ovos grandes",
+      "claras de ovo grandes",
+      "cebola branca grande"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 16.79,
+   "tempos": {
+    "supervisor": 0.88,
+    "inventario": 3.4,
+    "receitas": 6.34,
+    "montagem das receitas": 6.14
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 942,
+     "cache": 768,
+     "saida": 43
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1472,
+     "cache": 1280,
+     "saida": 24
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1871,
+     "cache": 1408,
+     "saida": 105
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 2054,
+     "cache": 1920,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2220,
+     "cache": 2048,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2619,
+     "cache": 2176,
+     "saida": 93
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3604,
+     "cache": 2688,
+     "saida": 340
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4221,
+     "cache": 3840,
+     "saida": 291
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2039,
+     "cache": 896,
+     "saida": 1621
+    }
+   ]
+  },
+  {
+   "conjunto": "S1-09",
+   "id": "d02",
+   "categoria": "mista",
+   "mensagem": "o que falta pra eu fazer uma lasanha?",
+   "com_foto": false,
+   "rota": [
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Nenhuma das lasanhas do acervo dá pra fazer só com o que você tem. As que mais aproveitam a despensa:\n\n1. Lasanha de legumes (vegetable lasagna, id 2393) — 90 min. Você tem: cebola, farinha, leite e espinafre. Falta: massa de ovo, azeite, alho, cogumelo, manteiga, noz-moscada, parmesão e muçarela.\n2. Lasanha estilo mexicano (mexican style lasagna, id 2121) — 50 min. Você tem: feijão e farinha de trigo (dá pra usar como tortilla). Falta: carne moída, salsa, tempero de taco e queijo.\n3. Lasanha (lasagna, id 1179) — 80 min. Você tem: ovos. Falta: cottage, parmesão, salsinha, orégano, manjericão, massa de lasanha, carne moída e muçarela.\n\nSe quiser algo rápido com o que já tem, posso buscar outras opções.",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Lasanha de legumes",
+     "tenho": [
+      "cebola",
+      "farinha de trigo",
+      "leite integral",
+      "espinafre congelado picado"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Lasanha estilo mexicano",
+     "tenho": [],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Lasanha",
+     "tenho": [
+      "ovo"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 15.64,
+   "tempos": {
+    "supervisor": 1.12,
+    "receitas": 6.64,
+    "montagem das receitas": 7.86
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 927,
+     "cache": 768,
+     "saida": 38
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2178,
+     "cache": 2044,
+     "saida": 52
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3594,
+     "cache": 2176,
+     "saida": 316
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4237,
+     "cache": 3840,
+     "saida": 212
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4584,
+     "cache": 4352,
+     "saida": 316
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2288,
+     "cache": 896,
+     "saida": 2061
+    }
+   ]
+  },
+  {
+   "conjunto": "S1-09",
+   "id": "d03",
+   "categoria": "mista",
+   "mensagem": "usei os 4 tomates no almoço, sugere um jantar com o que sobrou",
+   "com_foto": false,
+   "rota": [
+    "inventario",
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "remover_item",
+    "consultar_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Removi tomate da despensa.\n\nSem tomate, o que rende mais com o que você tem:\n\n1. **Sopa rápida de frango** (quick chicken soup, id 4244) — 20 min. Você tem cebola, ovo e frango. Falta cenoura, caldo de galinha e salsinha.\n2. **Caçarola de batata com espinafre** (potato spinach casserole, id 1052) — 45 min. Você tem batata, iogurte, cebola, espinafre e ovos. Falta caldo em cubo, margarina, páprica, tempero pronto, queijo ralado, alho, pimentões e curry.\n3. **Risoto rápido de arroz com frango** (quick risotto style rice and chicken, id 3884) — 25 min. Você tem frango e leite. Falta margarina, cogumelo, arroz temperado, ervilha, creme azedo e parmesão.\n\nA 1 é a mais prática: quase tudo já está aí.",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Sopa rápida de frango",
+     "tenho": [
+      "cebola",
+      "ovo",
+      "peito de frango cozido",
+      "frango",
+      "macarrão"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Caçarola de batata com espinafre",
+     "tenho": [
+      "batatas médias",
+      "iogurte natural",
+      "cebola finamente picada",
+      "espinafre fresco",
+      "ovos"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Arroz cremoso rápido com frango",
+     "tenho": [
+      "peito de frango sem pele e sem osso",
+      "leite"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 20.63,
+   "tempos": {
+    "supervisor": 0.85,
+    "inventario": 3.79,
+    "receitas": 10.0,
+    "montagem das receitas": 5.95
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 939,
+     "cache": 768,
+     "saida": 43
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1469,
+     "cache": 1280,
+     "saida": 24
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1868,
+     "cache": 1408,
+     "saida": 39
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1926,
+     "cache": 1792,
+     "saida": 70
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2201,
+     "cache": 2048,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2571,
+     "cache": 2176,
+     "saida": 111
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3684,
+     "cache": 2560,
+     "saida": 303
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4320,
+     "cache": 3968,
+     "saida": 103
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 5367,
+     "cache": 4352,
+     "saida": 204
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 5715,
+     "cache": 5504,
+     "saida": 303
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 1931,
+     "cache": 896,
+     "saida": 1598
+    }
+   ]
+  },
+  {
+   "conjunto": "S1-09",
+   "id": "d04",
+   "categoria": "mista",
+   "mensagem": "tenho frango e arroz, o feijão acabou: tira o feijão e sugere o jantar",
+   "com_foto": false,
+   "rota": [
+    "inventario",
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "remover_item",
+    "consultar_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Removi feijão da despensa.\n\nCom frango e arroz em casa, as melhores opções do acervo são:\n\n1. **Frigideira de frango e arroz fajita** (fajita chicken and rice skillet, id 2586) — 25 min. Você tem: peito de frango e cebola. Falta: margarina, pimentão verde, ervilha com cenoura, mistura de arroz temperado e pó de chili.\n2. **Frango com arroz estilo buffalo** (buffalo chicken and rice dinner, id 1408) — 15 min. Você tem: peito de frango. Falta: arroz temperado buffalo, aipo e queijo azul.\n3. **Caçarola fácil de frango com arroz** (easy chicken and rice casserole, id 3053) — 40 min. Você tem: arroz cozido. Falta: frango cozido, cebolinha, parmesão, cheddar, leite evaporado, creme azedo, pimenta-do-reino, alho em pó, biscoito cream cracker e manteiga.\n\nA mais rápida é a 1 (25 min) e a que mais aproveita sua despensa é a 1 também. Nenhuma fica pronta só com o que você tem — a 1 pede poucos itens extras.",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Frango com arroz estilo fajita na frigideira",
+     "tenho": [
+      "peito de frango sem pele e sem osso",
+      "cebola"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Frango com arroz ao molho buffalo",
+     "tenho": [
+      "peito de frango sem pele e sem osso"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Caçarola fácil de frango com arroz",
+     "tenho": [
+      "arroz cozido",
+      "sal"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 23.32,
+   "tempos": {
+    "supervisor": 1.23,
+    "inventario": 3.79,
+    "receitas": 11.49,
+    "montagem das receitas": 6.77
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 944,
+     "cache": 768,
+     "saida": 43
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1474,
+     "cache": 1280,
+     "saida": 24
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1873,
+     "cache": 1408,
+     "saida": 39
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1931,
+     "cache": 1792,
+     "saida": 74
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2207,
+     "cache": 2048,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2576,
+     "cache": 2176,
+     "saida": 86
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3598,
+     "cache": 2560,
+     "saida": 310
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4225,
+     "cache": 3840,
+     "saida": 105
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 5267,
+     "cache": 4224,
+     "saida": 310
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 5743,
+     "cache": 5504,
+     "saida": 369
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2072,
+     "cache": 768,
+     "saida": 1679
+    }
+   ]
+  },
+  {
+   "conjunto": "novas",
+   "id": "n09",
+   "categoria": "receita",
+   "mensagem": "um lanche com bastante proteína",
+   "com_foto": false,
+   "rota": [
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "buscar_receitas",
+    "consultar_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": true,
+   "erros_de_tool": 0,
+   "despensa_certa": true,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Achei estas opções de lanche com mais proteína (valores por porção; os marcados com * são estimativa, com base na TACO e em estimativas — não é aconselhamento nutricional):\n\n1. **Caramel java protein shake** (id 3107) — 5 min. 346 kcal, 30,5 g de proteína, 23,6 g de carboidrato, 15,4 g de gordura, 15,4 g de açúcar.* Você não tem nenhum dos ingredientes: falta leite de amêndoas sem açúcar, gelo, whey de baunilha, café, pasta de amendoim e açúcar.\n2. **Shake it up** (id 605) — 5 min. 196 kcal, 24,2 g de proteína, 21,8 g de carboidrato, 1,7 g de gordura, 23,8 g de açúcar.* Falta whey de baunilha, suco de laranja e gelo.\n3. **Potato bondas indian snacks** (id 3440) — 40 min. 144 kcal, 6,7 g de proteína, 19,2 g de carboidrato, 4,7 g de gordura, 3,3 g de açúcar. Você tem batata, farinha e iogurte; faltam hortelã, coentro, pimenta vermelha, queijo feta, alho, pimenta em pó, pimenta-do-reino, fermento em pó, óleo, mel e mais hortelã.\n\nAs duas melhores em proteína são os shakes, mas você precisaria comprar o whey.",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Shake de proteína com café e caramelo",
+     "tenho": [],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Shake de laranja com whey",
+     "tenho": [],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Bondas de batata",
+     "tenho": [
+      "batatas",
+      "sal",
+      "farinha",
+      "água",
+      "iogurte grego"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 11.88,
+   "tempos": {
+    "supervisor": 0.79,
+    "receitas": 6.29,
+    "montagem das receitas": 4.76
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 924,
+     "cache": 768,
+     "saida": 38
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2244,
+     "cache": 2048,
+     "saida": 56
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3196,
+     "cache": 2944,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3595,
+     "cache": 3200,
+     "saida": 318
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4193,
+     "cache": 3840,
+     "saida": 450
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 1803,
+     "cache": 896,
+     "saida": 1334
+    }
+   ]
+  },
+  {
+   "conjunto": "novas",
+   "id": "n10",
+   "categoria": "mista",
+   "mensagem": "fui à feira e trouxe 2 kg de batata, o que preparo com elas?",
+   "com_foto": false,
+   "rota": [
+    "inventario",
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "consultar_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": false,
+   "erros_de_tool": 0,
+   "despensa_certa": false,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Não alterei a despensa. Se quiser registrar uma compra ou um item que acabou, peça em uma mensagem separada.\n\nCom as batatas, a melhor opção é a frittata de batata com espinafre (potato crusted spinach frittata, id 4375): você já tem batata, ovos e espinafre; falta só azeite e queijo (feta ou de cabra). Rende em ~45 min.\n\nAlternativa: caçarola de batata com espinafre (potato spinach casserole, id 1052) — tem batata, iogurte, cebola, espinafre e ovos; faltam caldo de legumes, margarina, páprica, tempero pronto, queijo ralado, alho, pimentão e curry.\n\nTambém dá para fazer latkes de batata (classic potato latkes, id 4382), mas faltam vários itens (farinha de matzá ou farinha de rosca, amido de batata, pimenta e óleo para fritar).",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Frittata de espinafre com crosta de batata",
+     "tenho": [
+      "batata russet",
+      "ovos",
+      "água",
+      "espinafre fresco"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Caçarola de batata com espinafre",
+     "tenho": [
+      "batatas médias",
+      "iogurte natural",
+      "cebola picada finamente",
+      "espinafre fresco",
+      "ovos"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Latkes de batata clássicos",
+     "tenho": [
+      "batatas",
+      "cebola grande",
+      "ovos grandes batidos",
+      "sal"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 20.24,
+   "tempos": {
+    "supervisor": 1.24,
+    "inventario": 2.38,
+    "receitas": 7.07,
+    "montagem das receitas": 9.51
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 939,
+     "cache": 768,
+     "saida": 43
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1469,
+     "cache": 1280,
+     "saida": 24
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1868,
+     "cache": 1408,
+     "saida": 48
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2223,
+     "cache": 2048,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2622,
+     "cache": 2176,
+     "saida": 87
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3609,
+     "cache": 2688,
+     "saida": 316
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4239,
+     "cache": 3840,
+     "saida": 277
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2981,
+     "cache": 896,
+     "saida": 2449
+    }
+   ]
+  },
+  {
+   "conjunto": "novas",
+   "id": "n11",
+   "categoria": "mista",
+   "mensagem": "acabou o macarrão, me indica outra coisa pra janta",
+   "com_foto": false,
+   "rota": [
+    "inventario",
+    "receitas"
+   ],
+   "rota_certa": true,
+   "tools": [
+    "consultar_despensa",
+    "consultar_despensa",
+    "buscar_receitas",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa",
+    "cruzar_com_despensa"
+   ],
+   "tools_certas": false,
+   "erros_de_tool": 0,
+   "despensa_certa": false,
+   "falha": null,
+   "receitas_sem_montagem": 0,
+   "resposta": "Não alterei a despensa. Se quiser registrar uma compra ou um item que acabou, peça em uma mensagem separada.\n\nSem macarrão, dá para jantar com o que você tem:\n\n1. **Frittata de espinafre com crosta de batata** (potato crusted spinach frittata) — id 4375, 45 min. Você tem batata, ovos e espinafre. Falta azeite e queijo (de cabra ou feta).\n2. **Caçarola de batata com espinafre** (potato spinach casserole) — id 1052, 45 min. Você tem batata, iogurte, cebola, espinafre e ovos. Faltam caldo de legumes, margarina, páprica, tempero pronto, queijo ralado, alho, pimentão e curry.\n3. **Frango com arroz estilo buffalo** (buffalo chicken and rice dinner) — id 1408, 15 min, a mais rápida. Você tem peito de frango. Faltam o preparado de arroz Knorr, salsão e queijo azul.\n\nQuer o modo de preparo de alguma delas?",
+   "observacao": null,
+   "receitas": [
+    {
+     "titulo": "Frittata de espinafre com crosta de batata",
+     "tenho": [
+      "batata russet",
+      "ovos",
+      "água",
+      "espinafre fresco"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Caçarola de batata com espinafre",
+     "tenho": [
+      "batatas médias",
+      "iogurte natural",
+      "cebola picada finamente",
+      "espinafre fresco",
+      "ovos"
+     ],
+     "a_revisar": []
+    },
+    {
+     "titulo": "Frango estilo buffalo com arroz",
+     "tenho": [
+      "peitos de frango sem pele e sem osso"
+     ],
+     "a_revisar": []
+    }
+   ],
+   "segundos": 18.39,
+   "tempos": {
+    "supervisor": 0.94,
+    "inventario": 2.52,
+    "receitas": 8.13,
+    "montagem das receitas": 6.78
+   },
+   "chamadas": [
+    {
+     "agente": "supervisor",
+     "modelo": "deepseek-flash",
+     "entrada": 932,
+     "cache": 768,
+     "saida": 43
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1462,
+     "cache": 1280,
+     "saida": 24
+    },
+    {
+     "agente": "inventario",
+     "modelo": "deepseek-flash",
+     "entrada": 1861,
+     "cache": 1408,
+     "saida": 56
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2216,
+     "cache": 2048,
+     "saida": 19
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2615,
+     "cache": 2176,
+     "saida": 91
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 3639,
+     "cache": 2688,
+     "saida": 307
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4225,
+     "cache": 3840,
+     "saida": 105
+    },
+    {
+     "agente": "receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 4472,
+     "cache": 4224,
+     "saida": 307
+    },
+    {
+     "agente": "montagem das receitas",
+     "modelo": "deepseek-flash",
+     "entrada": 2176,
+     "cache": 1792,
+     "saida": 1680
+    }
+   ]
+  }
+ ]
+}

@@ -1,93 +1,62 @@
-# Gestor de Despensa
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/vima-readme-escuro.png">
+    <img alt="VIMA: mais vida no seu dia. Despensa e receitas a partir da nota do mercado." src="docs/assets/readme/vima-readme-claro.png" width="100%">
+  </picture>
+</p>
 
-App mobile em que o usuário fotografa a notinha do supermercado, um modelo de OCR treinado pelo grupo lê os itens e a despensa é atualizada. Um chat com agentes sugere receitas com o que há em casa e dá orientação de qualidade de vida (calorias, gordura, açúcar, tipo de refeição, tempo de preparo).
+<p align="center">
+  <a href="#visualizar"><strong>Visualizar</strong></a> ·
+  <a href="#como-rodar"><strong>Como rodar</strong></a> ·
+  <a href="https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/"><strong>Documentação</strong></a>
+</p>
 
-Projeto da disciplina Tópicos Especiais em Engenharia de Software (UnB), Challenge 2, tema qualidade de vida. **Entrega final: 07/12/2026.**
+A VIMA ajuda a aproveitar o que já há em casa. Você fotografa a nota do mercado, um modelo
+de OCR **treinado pelo grupo** lê os itens, você confere e a despensa é atualizada. Um chat
+com agentes sugere receitas com o que você tem, no perfil **prático** (tempo e
+ingredientes) ou **nutrição** (calorias, gordura e açúcar).
 
-> O app apoia a decisão do usuário. Ele **não** é aconselhamento nutricional nem garantia de segurança alimentar.
+## Visualizar
 
-## Perfis
-- **Prático:** foco em tempo e ingredientes, esconde números.
-- **Nutrição:** mostra e filtra por calorias, gordura e açúcar.
+**[vima-app.brazilsouth.cloudapp.azure.com](https://vima-app.brazilsouth.cloudapp.azure.com)**, no celular ou no computador, sem instalar nada.
 
-## Arquitetura (5 camadas)
-
-| Camada | Tecnologia | Pasta |
-|---|---|---|
-| App | React Native com Expo | [src/app](src/app) |
-| API | FastAPI, contrato OpenAPI | [src/api](src/api) |
-| OCR | Donut com LoRA (imagem para JSON) | [src/ocr](src/ocr) |
-| Agentes | LangGraph (supervisor, Inventário e Receitas) | [src/agents](src/agents) |
-| Dados | PostgreSQL com pgvector, busca híbrida e re-rank | [src/rag](src/rag) |
-| Orquestração | Apache Airflow (4 DAGs) | [src/airflow](src/airflow) |
-| Infra | Docker, GitHub Actions, AWS | [src/infra](src/infra) |
-
-A decisão de cada camada, os riscos e as métricas ficam no documento técnico (Docs), que é a fonte da verdade. Não há relatório separado.
-
-## Estrutura do repositório
-
-```
-.
-├── src/
-│   ├── api/       serviços FastAPI e contrato OpenAPI
-│   ├── agents/    supervisor e agentes (LangGraph)
-│   ├── ocr/       gerador de notas sintéticas, treino e avaliação do OCR
-│   ├── rag/       embeddings, índices, busca híbrida (RRF) e re-rank
-│   ├── airflow/   DAGs e funções das tarefas
-│   ├── app/       app mobile (Expo)
-│   └── infra/     Docker Compose, Dockerfiles, CI/CD, AWS
-├── docs/          glossário e documentação de apoio
-├── CLAUDE.md      instruções do assistente de programação em par
-└── README.md
-```
-
-Cada pasta de `src/` tem seu próprio README com o que ela contém, as ferramentas e quem cuida dela.
+O servidor é ligado para testes e apresentações e se desliga às 02h. Se o endereço não abrir, ele está desativado no momento.
 
 ## Como rodar
 
-> O ambiente completo com Docker Compose é a issue S1-02. Até lá, cada pasta explica o que dá para rodar sozinha. Este trecho será atualizado quando o Compose existir.
+Veja o passo a passo em **[Como rodar](https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/como-rodar/)**.
 
-Pré-requisitos previstos: Docker e Docker Compose, Python 3.11 ou superior, Node.js (LTS) e uma conta no Expo.
+## Como funciona
 
-Quando o ambiente existir, o fluxo será:
-1. Copiar `.env.example` para `.env` e preencher as variáveis (nunca versionar o `.env`).
-2. Subir os serviços com Docker Compose (comando definido em `src/infra`).
-3. Abrir o app com o Expo e apontar para a API local.
+<img alt="Fotografe a nota, confira os itens e cozinhe com o que você já tem." src="docs/assets/readme/vima-como-funciona.png" width="100%">
 
-Quem não consegue rodar tudo na própria máquina usa respostas simuladas conforme o contrato OpenAPI.
+## Por dentro
 
-## Equipe e frentes
-
-| Frente | Responsáveis (GitHub) |
+| Camada | Tecnologia |
 |---|---|
-| OCR | Matheus (`matheus-06`) e Ângelo |
-| Multiagente | Pedro (`pedrossantoss`) e Ângelo |
-| Engenharia de Dados | Yan (`yanrdgs-dev`) |
-| App | Rodrigo (`Rodrigoatila09`) |
-| DevOps, integração, arquitetura | Ângelo |
+| App | React Native com Expo, no celular e na web |
+| API | FastAPI |
+| Leitura de notas | Donut com ajuste fino (LoRA) |
+| Assistente | LangGraph: supervisor e agentes de Inventário e Receitas |
+| Dados | PostgreSQL com pgvector, busca híbrida e re-rank; Apache Airflow |
+| Entrega | Docker, GitHub Actions, Azure |
 
-## Fluxo de código
+Decisões, métricas e riscos estão na
+[documentação](https://unb-sistemas-de-machine-learning.github.io/Challenge2_accio/).
 
-1. **Uma issue, uma branch.** Nome da branch começa com o código da issue, por exemplo `s2-03-primeiro-finetuning`.
-2. **Nada direto na `main`.** Todo código entra por pull request.
-3. **Pull request** com descrição contendo `Closes #n` (n é o número da issue) e **uma aprovação** de um colega.
-4. Veja "Depende de" na issue antes de começar. Se algo bloqueia, avise o grupo.
-5. **Código congelado em 05/12.**
+## Equipe
 
-Commits curtos e no imperativo, por exemplo `Adiciona gerador de notas sintéticas`.
+<table align="center">
+  <tr>
+    <td align="center" width="20%"><a href="https://github.com/angeloldev"><img src="https://github.com/angeloldev.png" width="88" alt=""><br><strong>Ângelo</strong></a><br><sub>DevOps, arquitetura, OCR e agentes</sub></td>
+    <td align="center" width="20%"><a href="https://github.com/matheus-06"><img src="https://github.com/matheus-06.png" width="88" alt=""><br><strong>Matheus</strong></a><br><sub>OCR</sub></td>
+    <td align="center" width="20%"><a href="https://github.com/pedrossantoss"><img src="https://github.com/pedrossantoss.png" width="88" alt=""><br><strong>Pedro</strong></a><br><sub>Multiagente</sub></td>
+    <td align="center" width="20%"><a href="https://github.com/yanrdgs-dev"><img src="https://github.com/yanrdgs-dev.png" width="88" alt=""><br><strong>Yan</strong></a><br><sub>Engenharia de dados</sub></td>
+    <td align="center" width="20%"><a href="https://github.com/Rodrigoatila09"><img src="https://github.com/Rodrigoatila09.png" width="88" alt=""><br><strong>Rodrigo</strong></a><br><sub>App e API</sub></td>
+  </tr>
+</table>
 
-## Regras de segurança
+> A VIMA apoia a sua decisão. Ela não é aconselhamento nutricional nem garantia de
+> segurança alimentar.
 
-- **Segredos** (chaves de API, credenciais) só em variáveis de ambiente e GitHub Secrets. Nunca no Git.
-- **Notas fiscais reais** (imagens e rótulos) nunca vão para o Git nem para conversas. Ficam fora do repositório, com dados pessoais borrados.
-- **Dataset sintético e pesos do OCR** ficam fora do Git, versionados em outro lugar (issue S2-02).
-
-## Sprints
-
-| Sprint | Período |
-|---|---|
-| S1 | 16 a 22/11 |
-| S2 | 23 a 29/11 |
-| S3 | 30/11 a 06/12 |
-
-As aulas de segunda e quarta (14h às 16h) funcionam como checkpoints.
+<img alt="Projeto acadêmico da Universidade de Brasília, desenvolvido no Lab Livre." src="docs/assets/readme/vima-creditos.png" width="100%">
