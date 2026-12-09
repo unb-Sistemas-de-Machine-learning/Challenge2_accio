@@ -1,7 +1,7 @@
 import Feather from "@expo/vector-icons/Feather";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
-import { ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import Aviso from "../../../components/Aviso";
 import Botao from "../../../components/Botao";
 import Folha from "../../../components/Folha";
@@ -76,7 +76,18 @@ export default function ReceitaPreparoPage() {
   const [descontando, setDescontando] = useState(false);
   const [carregandoUso, setCarregandoUso] = useState(true);
   const [repetindo, setRepetindo] = useState(false);
+  const [erroLink, setErroLink] = useState("");
   const nutricional = receita?.valores_nutricionais;
+
+  async function abrirReceitaOriginal() {
+    if (!receita?.link) return;
+    try {
+      await Linking.openURL(receita.link);
+      setErroLink("");
+    } catch {
+      setErroLink("Não foi possível abrir o link da receita.");
+    }
+  }
 
   useFocusEffect(
     useCallback(() => {
@@ -258,6 +269,15 @@ export default function ReceitaPreparoPage() {
           </View>
         ) : null}
 
+        {receita.link ? (
+          <Botao
+            titulo="VER RECEITA ORIGINAL"
+            icone="external-link"
+            variante="terciario"
+            onPress={() => void abrirReceitaOriginal()}
+          />
+        ) : null}
+
         {doHistorico ? (
           <Botao
             titulo="FAZER RECEITA NOVAMENTE"
@@ -285,6 +305,7 @@ export default function ReceitaPreparoPage() {
         )}
         {resultado ? <ResultadoDoDesconto resultado={resultado} /> : null}
         {erro ? <Aviso tom="danger" texto={erro} /> : null}
+        {erroLink ? <Aviso tom="danger" texto={erroLink} /> : null}
         <AvisoDeCuidado />
       </Tela>
 
