@@ -19,6 +19,7 @@ LIMITE_DE_PASSOS = 30
 MARCA_DE_IMAGEM = "[imagem anexada]"
 RESPOSTA_SEM_DECISAO = "Não entendi o pedido. Pode reformular?"
 RESPOSTA_DE_FALHA = "Não consegui atender agora. Tente de novo em instantes."
+RESPOSTA_VAZIA = "Não consegui montar uma resposta agora. Pode reformular a pergunta?"
 RESPOSTA_NO_LIMITE = (
     "Não consegui concluir o pedido desta vez. Pode reformular, com menos restrições?"
 )
@@ -183,7 +184,7 @@ def conversar(
         ):
             do_turno.append(mensagem.content)
     return {
-        "resposta": "\n\n".join(reversed(do_turno)),
+        "resposta": "\n\n".join(reversed(do_turno)) or RESPOSTA_VAZIA,
         "rota": estado["rota"],
         "receitas_citadas": estado.get("receitas_citadas", []),
         "cruzamentos": estado.get("cruzamentos", []),

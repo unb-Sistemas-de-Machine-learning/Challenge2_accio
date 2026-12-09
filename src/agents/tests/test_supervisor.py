@@ -10,6 +10,7 @@ from agentes.receitas import RespostaDeReceitas
 from agentes.supervisor import (
     RESPOSTA_DE_FALHA,
     RESPOSTA_NO_LIMITE,
+    RESPOSTA_VAZIA,
     Decisao,
     conversar,
     criar_supervisor,
@@ -228,6 +229,13 @@ def test_o_turno_chega_ao_rastreador_com_sessao_tag_e_versoes_dos_prompts():
     assert primeiro["langfuse_tags"] == ["demo", "perfil:pratico", "s2-15"]
     assert primeiro["versoes_dos_prompts"]["supervisor"] == "supervisor-v3"
     assert segundo["langfuse_tags"] == ["teste", "perfil:nutricao"]
+
+
+def test_especialista_sem_texto_nao_devolve_resposta_vazia():
+    modelo = ModeloFalso(decisoes=[Decisao(etapas=["receitas"])])
+    grafo = criar_supervisor(modelo, AgenteFalso("-"), AgenteFalso(""))
+
+    assert conversar(grafo, "oi", "c1")["resposta"] == RESPOSTA_VAZIA
 
 
 def test_sem_rastreador_o_turno_roda_normalmente():
