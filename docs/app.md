@@ -54,18 +54,25 @@ resposta volta com o texto e as receitas citadas.
 
 ## Como funciona
 
-1. Antes de cada mensagem, o app lê o perfil salvo (`GET /perfil`). Assim, trocar de
+1. Ao abrir o Chat, o app chama `GET /chat/historico` e restaura a conversa única
+   daquela conta, incluindo as receitas citadas.
+2. Antes de cada mensagem, o app lê o perfil salvo (`GET /perfil`). Assim, trocar de
    modo vale já na mensagem seguinte.
-2. A mensagem vai para `POST /chat` com o modo (`pratico` ou `nutricao`) e o
-   `conversa_id` do turno anterior.
-3. As alergias e preferências da conta vão anexadas em **todas** as mensagens. A
-   memória da conversa fica no processo da API; se ele reiniciar, a restrição
-   alimentar não se perde.
-4. A foto da nota enviada no chat vai no próprio `POST /chat`: o agente de Inventário
+3. A mensagem vai para `POST /chat` com o modo (`pratico` ou `nutricao`) e o
+   `conversa_id` retornado pelo histórico. A API grava o turno no PostgreSQL,
+   associado ao usuário autenticado.
+   Consultas disparadas pela tela Receitas usam o mesmo agente, mas são pontuais e
+   não aparecem no histórico do Chat.
+4. As alergias e preferências da conta vão anexadas em **todas** as mensagens.
+   O contexto interno do agente continua em memória durante a execução da API, mas
+   o histórico salvo não é reenviado ao modelo. Após reiniciar a API, as mensagens
+   continuam visíveis, mas o agente não se lembra das conversas anteriores.
+5. A foto da nota enviada no chat vai no próprio `POST /chat`: o agente de Inventário
    a lê, responde na conversa e o app abre a revisão item a item. A aba Nota
    continua enviando por `POST /notas`; as duas usam os mesmos serviços e a mesma
    revisão, onde o que não parece alimento começa de fora. Nada entra na despensa
-   sem o usuário confirmar.
+   sem o usuário confirmar. A imagem não é guardada no histórico; fica apenas o
+   rótulo textual “Foto da nota”.
 
 ## O que muda com o perfil
 
@@ -80,6 +87,20 @@ Exemplo rodado contra a API real: no modo nutrição, o pedido "até 500 caloria
 devolveu receitas de 177, 464 e 450 kcal por porção; no modo prático, o texto não
 trouxe números.
 
+## Preparar receitas e histórico
+
+No resultado da busca, **FAZER** registra a receita e abre a tela de preparo com os
+ingredientes, as etapas e, no perfil Nutrição, os valores exibidos. O registro fica
+associado à conta; a tela **Últimas receitas** mostra as sete utilizações mais
+recentes, inclusive após sair e entrar novamente. Abrir uma receita pelo histórico
+não cria outra utilização.
+
+A tela de preparo oferece **REMOVER INGREDIENTES DA DESPENSA** como ação separada.
+Antes de qualquer alteração, o app mostra uma prévia e pede confirmação. Ingredientes
+cujo nome, unidade ou quantidade não possam ser associados com segurança são
+mantidos no estoque e listados como ignorados. Repetir a confirmação da mesma
+utilização não aplica o desconto outra vez.
+
 ## Decisões e motivos
 
 - **No chat, a foto passa pelo agente** (S3-01): a leitura de nota é uma ferramenta do
@@ -89,7 +110,12 @@ trouxe números.
 
 ## Limitações
 
-- A conversa não é salva no celular; sair do app apaga o histórico da tela.
+- O histórico de texto é persistido por conta no PostgreSQL e reaparece ao abrir
+  o Chat. Há uma conversa contínua por usuário, sem seletor de conversas.
+- O contexto do agente não é persistido: após reiniciar a API, o transcript aparece,
+  mas as mensagens antigas não são incluídas no contexto do modelo. Durante uma
+  execução da API, o `MemorySaver` continua acumulando contexto como antes.
+- Fotos de notas não são armazenadas no histórico.
 - A confirmação da nota aparece na tela, mas não entra no histórico da conversa.
 - Calorias e nutrientes são estimativas, em parte feitas por IA, e podem errar. O app
   apoia a decisão; não é aconselhamento nutricional nem garantia de segurança

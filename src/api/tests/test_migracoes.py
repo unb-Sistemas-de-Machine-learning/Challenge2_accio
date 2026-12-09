@@ -69,7 +69,9 @@ def test_migracao_de_contas_preserva_despensa_e_notas_existentes(conexao, tmp_pa
         """
     )
 
-    assert aplicar_migracoes(conexao) == ["003_contas_e_dados_por_usuario.sql"]
+    assert aplicar_migracoes(conexao) == [
+        arquivo.name for arquivo in sorted(PASTA_DE_MIGRACOES.glob("*.sql"))[2:]
+    ]
     assert (
         conexao.execute(
             "SELECT usuario_id FROM notas WHERE id = %s", (nota_id,)

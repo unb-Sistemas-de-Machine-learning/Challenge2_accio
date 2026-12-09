@@ -211,6 +211,98 @@
         "title": "Erro",
         "type": "object"
       },
+      "HistoricoDoChat": {
+        "examples": [
+          {
+            "conversa_id": "c-7f3a",
+            "mensagens": [
+              {
+                "autor": "voce",
+                "id": 1,
+                "mostrar_nutricao": false,
+                "receitas_citadas": [],
+                "texto": "O que posso cozinhar hoje?"
+              },
+              {
+                "autor": "assistente",
+                "id": 2,
+                "mostrar_nutricao": false,
+                "receitas_citadas": [],
+                "texto": "Você pode fazer arroz frito com ovo."
+              }
+            ]
+          }
+        ],
+        "properties": {
+          "conversa_id": {
+            "title": "Conversa Id",
+            "type": "string"
+          },
+          "mensagens": {
+            "items": {
+              "$ref": "#/components/schemas/MensagemDeChat"
+            },
+            "title": "Mensagens",
+            "type": "array"
+          }
+        },
+        "required": [
+          "conversa_id",
+          "mensagens"
+        ],
+        "title": "HistoricoDoChat",
+        "type": "object"
+      },
+      "IngredienteDescontado": {
+        "properties": {
+          "item_despensa_id": {
+            "title": "Item Despensa Id",
+            "type": "integer"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          },
+          "quantidade_descontada": {
+            "title": "Quantidade Descontada",
+            "type": "number"
+          },
+          "quantidade_restante": {
+            "title": "Quantidade Restante",
+            "type": "number"
+          },
+          "unidade": {
+            "$ref": "#/components/schemas/Unidade"
+          }
+        },
+        "required": [
+          "item_despensa_id",
+          "nome",
+          "quantidade_descontada",
+          "quantidade_restante",
+          "unidade"
+        ],
+        "title": "IngredienteDescontado",
+        "type": "object"
+      },
+      "IngredienteIgnorado": {
+        "properties": {
+          "motivo": {
+            "title": "Motivo",
+            "type": "string"
+          },
+          "nome": {
+            "title": "Nome",
+            "type": "string"
+          }
+        },
+        "required": [
+          "nome",
+          "motivo"
+        ],
+        "title": "IngredienteIgnorado",
+        "type": "object"
+      },
       "IngredienteReceita": {
         "properties": {
           "nome": {
@@ -486,6 +578,45 @@
         "title": "ItemOcr",
         "type": "object"
       },
+      "MensagemDeChat": {
+        "properties": {
+          "autor": {
+            "enum": [
+              "voce",
+              "assistente"
+            ],
+            "title": "Autor",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mostrar_nutricao": {
+            "default": false,
+            "title": "Mostrar Nutricao",
+            "type": "boolean"
+          },
+          "receitas_citadas": {
+            "items": {
+              "$ref": "#/components/schemas/ReceitaCitada"
+            },
+            "title": "Receitas Citadas",
+            "type": "array"
+          },
+          "texto": {
+            "title": "Texto",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "autor",
+          "texto"
+        ],
+        "title": "MensagemDeChat",
+        "type": "object"
+      },
       "NotaConfirmada": {
         "examples": [
           {
@@ -613,6 +744,69 @@
         "title": "NotaLida",
         "type": "object"
       },
+      "NovaUtilizacaoDeReceita": {
+        "examples": [
+          {
+            "mostrar_nutricao": false,
+            "receita": {
+              "descricao": "Uma refeição rápida com arroz e ovos, finalizada com shoyu.",
+              "id": 1504,
+              "ingredientes_que_faltam": [
+                {
+                  "nome": "shoyu",
+                  "quantidade": "1 colher de sopa"
+                }
+              ],
+              "ingredientes_que_tenho": [
+                {
+                  "nome": "arroz cozido",
+                  "quantidade": "2 xícaras (300 g)"
+                },
+                {
+                  "nome": "ovos",
+                  "quantidade": "2 unidades"
+                }
+              ],
+              "link": "https://exemplo.com/receita/1504",
+              "modo_preparo": [
+                "Aqueça 1 colher de chá de óleo em uma frigideira.",
+                "Quebre 2 ovos e mexa até ficarem cozidos.",
+                "Acrescente 2 xícaras (300 g) de arroz cozido e misture por 3 minutos.",
+                "Junte 1 colher de sopa de shoyu, misture e sirva."
+              ],
+              "porcoes": 2,
+              "tempo_preparo_min": 20,
+              "titulo": "Arroz frito com ovo",
+              "valores_nutricionais": {
+                "acucares_g": 2.1,
+                "calorias_kcal": 420,
+                "carboidratos_g": 62,
+                "estimada": true,
+                "fibras_g": 2.4,
+                "gorduras_saturadas_g": 3.2,
+                "gorduras_totais_g": 12,
+                "proteinas_g": 14,
+                "sodio_mg": 680
+              }
+            }
+          }
+        ],
+        "properties": {
+          "mostrar_nutricao": {
+            "default": false,
+            "title": "Mostrar Nutricao",
+            "type": "boolean"
+          },
+          "receita": {
+            "$ref": "#/components/schemas/ReceitaCitada"
+          }
+        },
+        "required": [
+          "receita"
+        ],
+        "title": "NovaUtilizacaoDeReceita",
+        "type": "object"
+      },
       "NovoItemDespensa": {
         "examples": [
           {
@@ -661,7 +855,8 @@
         "examples": [
           {
             "mensagem": "O que posso cozinhar hoje com o que tenho?",
-            "perfil": "pratico"
+            "perfil": "pratico",
+            "salvar_historico": true
           }
         ],
         "properties": {
@@ -674,7 +869,7 @@
                 "type": "null"
               }
             ],
-            "description": "Vazio na primeira mensagem; a resposta devolve o id",
+            "description": "Id devolvido pelo histórico ou por um turno anterior",
             "title": "Conversa Id"
           },
           "imagem_base64": {
@@ -709,6 +904,25 @@
           },
           "perfil": {
             "$ref": "#/components/schemas/Perfil"
+          },
+          "salvar_historico": {
+            "default": true,
+            "description": "False para consultas pontuais de telas que não são o Chat",
+            "title": "Salvar Historico",
+            "type": "boolean"
+          },
+          "texto_exibido": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Texto da mensagem como aparece no app; não inclui contexto do perfil",
+            "title": "Texto Exibido"
           }
         },
         "required": [
@@ -1060,6 +1274,36 @@
         "title": "RespostaDeChat",
         "type": "object"
       },
+      "ResultadoDeDesconto": {
+        "examples": [
+          {
+            "descontados": [],
+            "ignorados": []
+          }
+        ],
+        "properties": {
+          "descontados": {
+            "items": {
+              "$ref": "#/components/schemas/IngredienteDescontado"
+            },
+            "title": "Descontados",
+            "type": "array"
+          },
+          "ignorados": {
+            "items": {
+              "$ref": "#/components/schemas/IngredienteIgnorado"
+            },
+            "title": "Ignorados",
+            "type": "array"
+          }
+        },
+        "required": [
+          "descontados",
+          "ignorados"
+        ],
+        "title": "ResultadoDeDesconto",
+        "type": "object"
+      },
       "Saude": {
         "examples": [
           {
@@ -1141,6 +1385,44 @@
         ],
         "title": "Unidade",
         "type": "string"
+      },
+      "UtilizacaoDeReceita": {
+        "properties": {
+          "desconto": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultadoDeDesconto"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mostrar_nutricao": {
+            "default": false,
+            "title": "Mostrar Nutricao",
+            "type": "boolean"
+          },
+          "receita": {
+            "$ref": "#/components/schemas/ReceitaCitada"
+          },
+          "usada_em": {
+            "format": "date-time",
+            "title": "Usada Em",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "usada_em",
+          "receita"
+        ],
+        "title": "UtilizacaoDeReceita",
+        "type": "object"
       },
       "ValoresNutricionaisReceita": {
         "properties": {
@@ -1523,7 +1805,7 @@
     },
     "/chat": {
       "post": {
-        "description": "Uma mensagem do usuário ao supervisor. Resposta síncrona, sem streaming.\n\nSem `conversa_id`, abre uma conversa nova e devolve o id para as próximas\nmensagens. A conversa fica separada por usuário.",
+        "description": "Uma mensagem do usuário ao supervisor. Resposta síncrona, sem streaming.\n\nMantém uma conversa contínua, separada por usuário.",
         "operationId": "conversar_chat_post",
         "requestBody": {
           "content": {
@@ -1613,6 +1895,92 @@
           }
         ],
         "summary": "Conversar",
+        "tags": [
+          "chat"
+        ]
+      }
+    },
+    "/chat/historico": {
+      "get": {
+        "operationId": "carregar_historico_chat_historico_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoricoDoChat"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Carregar Historico",
         "tags": [
           "chat"
         ]
@@ -2809,6 +3177,384 @@
         "summary": "Atualizar Perfil",
         "tags": [
           "perfil"
+        ]
+      }
+    },
+    "/receitas/usos": {
+      "get": {
+        "operationId": "listar_usos_receitas_usos_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UtilizacaoDeReceita"
+                  },
+                  "title": "Response Listar Usos Receitas Usos Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Listar Usos",
+        "tags": [
+          "receitas"
+        ]
+      },
+      "post": {
+        "operationId": "registrar_uso_receitas_usos_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NovaUtilizacaoDeReceita"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UtilizacaoDeReceita"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Registrar Uso",
+        "tags": [
+          "receitas"
+        ]
+      }
+    },
+    "/receitas/usos/{uso_id}/descontar": {
+      "post": {
+        "operationId": "descontar_ingredientes_receitas_usos__uso_id__descontar_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uso_id",
+            "required": true,
+            "schema": {
+              "title": "Uso Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDeDesconto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Descontar Ingredientes",
+        "tags": [
+          "receitas"
+        ]
+      }
+    },
+    "/receitas/usos/{uso_id}/previsualizar-desconto": {
+      "post": {
+        "operationId": "previsualizar_desconto_receitas_usos__uso_id__previsualizar_desconto_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "uso_id",
+            "required": true,
+            "schema": {
+              "title": "Uso Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoDeDesconto"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Autenticação necessária ou token inválido"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Não encontrado"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Estado incompatível com a operação"
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Tipo de arquivo não aceito"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Dados inválidos ou nota ilegível"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Erro"
+                }
+              }
+            },
+            "description": "Serviço ainda não implementado"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Previsualizar Desconto",
+        "tags": [
+          "receitas"
         ]
       }
     }

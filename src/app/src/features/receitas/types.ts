@@ -53,6 +53,32 @@ export type RespostaDoChat = {
   rascunho_nota_id: number | null;
 };
 
+export type ItemDescontado = {
+  item_despensa_id: number;
+  nome: string;
+  quantidade_descontada: number;
+  quantidade_restante: number;
+  unidade: string;
+};
+
+export type ItemIgnorado = {
+  nome: string;
+  motivo: string;
+};
+
+export type ResultadoDeDesconto = {
+  descontados: ItemDescontado[];
+  ignorados: ItemIgnorado[];
+};
+
+export type UtilizacaoDeReceita = {
+  id: number;
+  usada_em: string;
+  receita: ReceitaDaResposta;
+  mostrar_nutricao: boolean;
+  desconto: ResultadoDeDesconto | null;
+};
+
 function objeto(valor: unknown): Record<string, unknown> | null {
   return typeof valor === "object" && valor !== null
     ? (valor as Record<string, unknown>)
@@ -170,6 +196,80 @@ export function lerRespostaDoChat(valor: unknown): RespostaDoChat | null {
     conversa_id: resposta.conversa_id,
     resposta: resposta.resposta,
     receitas_citadas: receitas,
+  };
+}
+
+export function lerReceitaDaResposta(valor: unknown): ReceitaDaResposta | null {
+  const resposta = lerRespostaDoChat({
+    conversa_id: "",
+    resposta: "",
+    receitas_citadas: [valor],
+  });
+  return resposta?.receitas_citadas[0] ?? null;
+}
+
+export function lerResultadoDeDesconto(valor: unknown): ResultadoDeDesconto | null {
+  const resultado = objeto(valor);
+  if (
+    !resultado ||
+    !Array.isArray(resultado.descontados) ||
+    !Array.isArray(resultado.ignorados)
+  ) {
+    return null;
+  }
+  const descontados: ItemDescontado[] = [];
+  for (const valorDoItem of resultado.descontados) {
+    const item = objeto(valorDoItem);
+    if (
+      !item ||
+      typeof item.item_despensa_id !== "number" ||
+      typeof item.nome !== "string" ||
+      typeof item.quantidade_descontada !== "number" ||
+      typeof item.quantidade_restante !== "number" ||
+      typeof item.unidade !== "string"
+    ) {
+      return null;
+    }
+    descontados.push({
+      item_despensa_id: item.item_despensa_id,
+      nome: item.nome,
+      quantidade_descontada: item.quantidade_descontada,
+      quantidade_restante: item.quantidade_restante,
+      unidade: item.unidade,
+    });
+  }
+  const ignorados: ItemIgnorado[] = [];
+  for (const valorDoItem of resultado.ignorados) {
+    const item = objeto(valorDoItem);
+    if (!item || typeof item.nome !== "string" || typeof item.motivo !== "string") {
+      return null;
+    }
+    ignorados.push({ nome: item.nome, motivo: item.motivo });
+  }
+  return { descontados, ignorados };
+}
+
+export function lerUtilizacaoDeReceita(valor: unknown): UtilizacaoDeReceita | null {
+  const uso = objeto(valor);
+  const receita = lerReceitaDaResposta(uso?.receita);
+  const desconto =
+    uso?.desconto === null ? null : lerResultadoDeDesconto(uso?.desconto);
+  if (
+    !uso ||
+    typeof uso.id !== "number" ||
+    typeof uso.usada_em !== "string" ||
+    typeof uso.mostrar_nutricao !== "boolean" ||
+    !receita ||
+    (uso.desconto !== null && !desconto)
+  ) {
+    return null;
+  }
+  return {
+    id: uso.id,
+    usada_em: uso.usada_em,
+    receita,
+    mostrar_nutricao: uso.mostrar_nutricao,
+    desconto,
   };
 }
 

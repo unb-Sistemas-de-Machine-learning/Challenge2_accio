@@ -1,21 +1,17 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useFocusEffect } from "expo-router";
 import { lerPerfilSalvo, requisitarApi } from "../../../api/cliente";
 import type { PerfilSalvo } from "../../../api/cliente";
 import { useAutenticacao } from "../../../auth/ContextoAutenticacao";
 import { selecionarFoto } from "../../notas/selecionarFoto";
 import type { OrigemDaFoto } from "../../notas/selecionarFoto";
+import { lerHistoricoChat } from "../types";
+import type { MensagemChat } from "../types";
 import { lerRespostaDoChat } from "../../receitas/types";
-import type { ReceitaDaResposta } from "../../receitas/types";
 
-export type Mensagem = {
-  id: number;
-  autor: "voce" | "assistente";
-  texto: string;
-  receitas: ReceitaDaResposta[];
-  mostrarNutricao: boolean;
-};
+export type Mensagem = MensagemChat;
 
-// Vai em toda mensagem: a memória da conversa se perde se a API reiniciar.
+// Envia as restrições do perfil mesmo quando o agente não tem contexto anterior.
 function comRestricoes(texto: string, perfil: PerfilSalvo): string {
   const notas = [];
   if (perfil.aversoes_alergias.length) {
@@ -35,8 +31,50 @@ export function useChat() {
   const [texto, setTexto] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState("");
+  const [carregandoHistorico, setCarregandoHistorico] = useState(true);
+  const [historicoCarregado, setHistoricoCarregado] = useState(false);
   const conversaId = useRef<string | null>(null);
   const proximoId = useRef(0);
+
+  const carregarHistorico = useCallback(async () => {
+    setCarregandoHistorico(true);
+    setErro("");
+    try {
+      if (!token) throw new Error("Entre novamente para carregar o histórico.");
+      const resposta = await requisitarApi(
+        "/chat/historico",
+        token,
+        undefined,
+        invalidarSessao,
+      );
+      const historico = lerHistoricoChat(await resposta.json());
+      if (!historico) {
+        throw new Error("A API retornou um histórico em formato inválido.");
+      }
+      conversaId.current = historico.conversaId;
+      proximoId.current = historico.mensagens.reduce(
+        (maior, mensagem) => Math.max(maior, mensagem.id),
+        0,
+      );
+      setMensagens(historico.mensagens);
+      setHistoricoCarregado(true);
+    } catch (falha) {
+      setErro(
+        `Não consegui carregar o histórico. ${
+          falha instanceof Error ? falha.message : String(falha)
+        }`,
+      );
+      setHistoricoCarregado(false);
+    } finally {
+      setCarregandoHistorico(false);
+    }
+  }, [invalidarSessao, token]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void carregarHistorico();
+    }, [carregarHistorico]),
+  );
 
   function acrescentar(mensagem: Omit<Mensagem, "id">) {
     proximoId.current += 1;
@@ -46,8 +84,9 @@ export function useChat() {
 
   async function pedir(
     naTela: string,
-    montarCorpo: (perfil: PerfilSalvo) => Record<string, string>,
+    montarCorpo: (perfil: PerfilSalvo) => Record<string, string | boolean>,
   ): Promise<number | null> {
+    if (!historicoCarregado || enviando) return null;
     setErro("");
     setEnviando(true);
     acrescentar({
@@ -81,6 +120,7 @@ export function useChat() {
             perfil: perfil.perfil,
             conversa_id: conversaId.current,
             nota_id: null,
+            salvar_historico: true,
           }),
         },
         invalidarSessao,
@@ -113,16 +153,17 @@ export function useChat() {
 
   async function enviar() {
     const pergunta = texto.trim();
-    if (!pergunta || enviando) return;
+    if (!pergunta || enviando || !historicoCarregado) return;
 
     setTexto("");
     await pedir(pergunta, (perfil) => ({
       mensagem: comRestricoes(pergunta, perfil),
+      texto_exibido: pergunta,
     }));
   }
 
   async function enviarFoto(origem: OrigemDaFoto): Promise<number | null> {
-    if (enviando) return null;
+    if (enviando || !historicoCarregado) return null;
 
     const selecao = await selecionarFoto(origem, {
       base64: true,
@@ -141,6 +182,7 @@ export function useChat() {
     }
     return pedir("Foto da nota", () => ({
       mensagem: "Segue a foto da minha nota.",
+      texto_exibido: "Foto da nota",
       imagem_base64: base64,
     }));
   }
@@ -151,6 +193,9 @@ export function useChat() {
     setTexto,
     enviando,
     erro,
+    carregandoHistorico,
+    historicoCarregado,
+    carregarHistorico,
     enviar,
     enviarFoto,
   };

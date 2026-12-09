@@ -285,16 +285,27 @@ class PedidoDeChat(BaseModel):
     model_config = _exemplos(
         {
             "mensagem": "O que posso cozinhar hoje com o que tenho?",
+            "texto_exibido": None,
             "perfil": "pratico",
             "conversa_id": None,
             "nota_id": None,
+            "salvar_historico": True,
         }
     )
 
     mensagem: str = Field(min_length=1)
+    texto_exibido: str | None = Field(
+        None,
+        min_length=1,
+        description="Texto da mensagem como aparece no app; não inclui contexto do perfil",
+    )
     perfil: Perfil
     conversa_id: str | None = Field(
-        None, description="Vazio na primeira mensagem; a resposta devolve o id"
+        None, description="Id devolvido pelo histórico ou por um turno anterior"
+    )
+    salvar_historico: bool = Field(
+        True,
+        description="False para consultas pontuais de telas que não são o Chat",
     )
     nota_id: int | None = Field(
         None, description="Rascunho já criado em POST /notas para o agente revisar"
@@ -396,3 +407,78 @@ class RespostaDeChat(BaseModel):
     resposta: str
     receitas_citadas: list[ReceitaCitada]
     rascunho_nota_id: int | None = None
+
+
+class MensagemDeChat(BaseModel):
+    id: int
+    autor: Literal["voce", "assistente"]
+    texto: str
+    receitas_citadas: list[ReceitaCitada] = Field(default_factory=list)
+    mostrar_nutricao: bool = False
+
+
+class HistoricoDoChat(BaseModel):
+    model_config = _exemplos(
+        {
+            "conversa_id": "c-7f3a",
+            "mensagens": [
+                {
+                    "id": 1,
+                    "autor": "voce",
+                    "texto": "O que posso cozinhar hoje?",
+                    "receitas_citadas": [],
+                    "mostrar_nutricao": False,
+                },
+                {
+                    "id": 2,
+                    "autor": "assistente",
+                    "texto": "Você pode fazer arroz frito com ovo.",
+                    "receitas_citadas": [],
+                    "mostrar_nutricao": False,
+                },
+            ],
+        }
+    )
+
+    conversa_id: str
+    mensagens: list[MensagemDeChat]
+
+
+class NovaUtilizacaoDeReceita(BaseModel):
+    model_config = _exemplos(
+        {
+            "receita": ReceitaCitada.model_config["json_schema_extra"]["examples"][0],
+            "mostrar_nutricao": False,
+        }
+    )
+
+    receita: ReceitaCitada
+    mostrar_nutricao: bool = False
+
+
+class IngredienteDescontado(BaseModel):
+    item_despensa_id: int
+    nome: str
+    quantidade_descontada: float
+    quantidade_restante: float
+    unidade: Unidade
+
+
+class IngredienteIgnorado(BaseModel):
+    nome: str
+    motivo: str
+
+
+class ResultadoDeDesconto(BaseModel):
+    model_config = _exemplos({"descontados": [], "ignorados": []})
+
+    descontados: list[IngredienteDescontado]
+    ignorados: list[IngredienteIgnorado]
+
+
+class UtilizacaoDeReceita(BaseModel):
+    id: int
+    usada_em: datetime
+    receita: ReceitaCitada
+    mostrar_nutricao: bool = False
+    desconto: ResultadoDeDesconto | None = None

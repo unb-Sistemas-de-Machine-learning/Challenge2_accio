@@ -8,7 +8,7 @@ from app.database import banco_disponivel
 from app.erros import ErroDeApi, tratar_dados_invalidos, tratar_erro_de_api
 from app.mock import modo_mock
 from app.modelos import Saude
-from app.routers import auth, chat, despensa, notas, ocr, perfil
+from app.routers import auth, chat, despensa, notas, ocr, perfil, receitas
 from app.seguranca import obter_chave_jwt
 from app.servicos.chat import carregar_servico_de_chat
 from app.servicos.ocr import carregar_servico_de_ocr
@@ -50,6 +50,7 @@ for roteador in (
     notas.router,
     ocr.router,
     chat.router,
+    receitas.router,
     perfil.router,
 ):
     app.include_router(roteador)
