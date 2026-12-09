@@ -144,6 +144,34 @@ def test_historico_persiste_turnos_e_reabre_a_mesma_conversa(chat):
     assert corpo["mensagens"][1]["receitas_citadas"][0]["id"] == 1504
 
 
+def test_historico_retem_apenas_as_ultimas_vinte_mensagens(chat, conexao):
+    cliente, _ = chat
+    conversa_id = None
+
+    for numero in range(1, 13):
+        resposta = cliente.post(
+            "/chat",
+            json={
+                "mensagem": f"mensagem {numero}",
+                "perfil": "pratico",
+                "conversa_id": conversa_id,
+            },
+        )
+        assert resposta.status_code == 200
+        conversa_id = resposta.json()["conversa_id"]
+
+    historico = cliente.get("/chat/historico").json()["mensagens"]
+    quantidade_persistida = conexao.execute(
+        "SELECT count(*) FROM mensagens_chat WHERE conversa_id = %s",
+        (conversa_id,),
+    ).fetchone()[0]
+
+    assert len(historico) == 20
+    assert quantidade_persistida == 20
+    assert historico[0]["texto"] == "mensagem 3"
+    assert historico[-1]["autor"] == "assistente"
+
+
 def test_historico_e_conversa_sao_isolados_por_usuario(chat, conexao):
     cliente, _ = chat
     conversa_id = cliente.post(

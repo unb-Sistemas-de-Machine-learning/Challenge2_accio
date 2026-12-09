@@ -113,7 +113,8 @@ gravado para impedir que a mesma utilização altere a despensa duas vezes.
 
 Cada usuário possui no máximo uma conversa contínua. `mensagens_chat` contém apenas
 texto, autor e cartões estruturados de receitas; imagens e conteúdo base64 não são
-armazenados. O histórico é separado por usuário pela conversa proprietária.
+armazenados. O histórico é separado por usuário pela conversa proprietária e mantém
+somente as 20 mensagens mais recentes (10 perguntas e 10 respostas); mensagens mais antigas são removidas.
 
 ## Como o fluxo da nota usa as tabelas
 

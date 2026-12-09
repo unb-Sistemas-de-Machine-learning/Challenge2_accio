@@ -7,6 +7,8 @@ from psycopg.types.json import Jsonb
 from app.erros import ErroDeApi
 from app.modelos import HistoricoDoChat, MensagemDeChat, RespostaDeChat
 
+LIMITE_MENSAGENS_HISTORICO = 20
+
 
 def _obter_ou_criar_conversa(
     cursor: psycopg.Cursor, usuario_id: UUID, conversa_id: str | None
@@ -69,17 +71,55 @@ def obter_id_da_conversa(
         return _obter_ou_criar_conversa(cursor, usuario_id, conversa_id)
 
 
+def _bloquear_conversa(
+    cursor: psycopg.Cursor, usuario_id: UUID, conversa_id: str
+) -> None:
+    cursor.execute(
+        """
+        SELECT id FROM conversas_chat
+        WHERE id = %s AND usuario_id = %s
+        FOR UPDATE
+        """,
+        (conversa_id, usuario_id),
+    )
+    if cursor.fetchone() is None:
+        raise RuntimeError("A conversa do usuário não foi encontrada para atualização.")
+
+
+def _limitar_historico(cursor: psycopg.Cursor, conversa_id: str) -> None:
+    cursor.execute(
+        """
+        DELETE FROM mensagens_chat
+        WHERE conversa_id = %s
+          AND id NOT IN (
+              SELECT id FROM mensagens_chat
+              WHERE conversa_id = %s
+              ORDER BY id DESC
+              LIMIT %s
+          )
+        """,
+        (conversa_id, conversa_id, LIMITE_MENSAGENS_HISTORICO),
+    )
+
+
 def obter_historico(conexao: psycopg.Connection, usuario_id: UUID) -> HistoricoDoChat:
     with conexao.transaction(), conexao.cursor(row_factory=dict_row) as cursor:
         conversa_id = _obter_ou_criar_conversa(cursor, usuario_id, None)
+        _bloquear_conversa(cursor, usuario_id, conversa_id)
+        _limitar_historico(cursor, conversa_id)
         cursor.execute(
             """
+            SELECT id, autor, texto, receitas, mostrar_nutricao
+            FROM (
                 SELECT id, autor, texto, receitas, mostrar_nutricao
                 FROM mensagens_chat
                 WHERE conversa_id = %s
-                ORDER BY id
-                """,
-            (conversa_id,),
+                ORDER BY id DESC
+                LIMIT %s
+            ) recentes
+            ORDER BY id
+            """,
+            (conversa_id, LIMITE_MENSAGENS_HISTORICO),
         )
         mensagens = [
             MensagemDeChat(
@@ -105,6 +145,7 @@ def salvar_turno(
     texto_assistente = resposta.resposta.replace("**", "")
     with conexao.transaction(), conexao.cursor(row_factory=dict_row) as cursor:
         id_persistido = _obter_ou_criar_conversa(cursor, usuario_id, conversa_id)
+        _bloquear_conversa(cursor, usuario_id, id_persistido)
         cursor.executemany(
             """
                 INSERT INTO mensagens_chat
@@ -133,3 +174,4 @@ def salvar_turno(
                 ),
             ],
         )
+        _limitar_historico(cursor, id_persistido)

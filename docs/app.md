@@ -111,7 +111,8 @@ utilização não aplica o desconto outra vez.
 ## Limitações
 
 - O histórico de texto é persistido por conta no PostgreSQL e reaparece ao abrir
-  o Chat. Há uma conversa contínua por usuário, sem seletor de conversas.
+  o Chat. Há uma conversa contínua por usuário, sem seletor de conversas, limitada
+  às 20 mensagens mais recentes (10 do usuário e 10 respostas).
 - O contexto do agente não é persistido: após reiniciar a API, o transcript aparece,
   mas as mensagens antigas não são incluídas no contexto do modelo. Durante uma
   execução da API, o `MemorySaver` continua acumulando contexto como antes.
