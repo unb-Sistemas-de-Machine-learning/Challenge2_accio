@@ -16,6 +16,9 @@ type Props = {
   receita: ReceitaDaResposta;
   mostrarNutricao: boolean;
   onFechar: () => void;
+  onFazer: () => void;
+  fazendo?: boolean;
+  erroAoFazer?: string;
 };
 
 type Secao = "preparo" | "nutricao";
@@ -29,6 +32,9 @@ export default function ReceitaResultadoModal({
   receita,
   mostrarNutricao,
   onFechar,
+  onFazer,
+  fazendo = false,
+  erroAoFazer = "",
 }: Props) {
   const { colors, sizes, spacing } = useTheme();
   const [secao, setSecao] = useState<Secao | null>(null);
@@ -86,9 +92,9 @@ export default function ReceitaResultadoModal({
               }}
             >
               <Feather
-                name={ingrediente.tem ? "check" : "plus"}
+                name={ingrediente.tem ? "check" : "x"}
                 size={sizes.icon}
-                color={ingrediente.tem ? colors.success.fg : colors.textSecondary}
+                color={ingrediente.tem ? colors.success.fg : colors.danger.fg}
               />
               <View style={{ flex: 1 }}>
                 <Texto>{ingrediente.nome}</Texto>
@@ -156,6 +162,14 @@ export default function ReceitaResultadoModal({
             onPress={() => void abrirLink()}
           />
         ) : null}
+        {erroAoFazer ? <Aviso tom="danger" texto={erroAoFazer} /> : null}
+        <Botao
+          titulo="FAZER"
+          icone="play"
+          carregando={fazendo}
+          desabilitado={fazendo}
+          onPress={onFazer}
+        />
         {erroLink ? <Aviso tom="danger" texto={erroLink} /> : null}
         <AvisoDeCuidado />
       </ScrollView>

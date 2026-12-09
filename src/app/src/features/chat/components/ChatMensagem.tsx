@@ -2,11 +2,11 @@ import { View } from "react-native";
 import Texto from "../../../components/Texto";
 import { useTheme } from "../../../theme";
 import CartaoDeReceita from "../../receitas/components/CartaoDeReceita";
+import type { MensagemChat } from "../types";
 import type { ReceitaDaResposta } from "../../receitas/types";
-import type { Mensagem } from "../hooks/useChat";
 
 type Props = {
-  mensagem: Mensagem;
+  mensagem: MensagemChat;
   onAbrirReceita: (receita: ReceitaDaResposta, mostrarNutricao: boolean) => void;
 };
 

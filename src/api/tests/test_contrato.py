@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
 from app import modelos
+from app.database import obter_conexao_de_conta
 from app.exportar_openapi import ARQUIVO_DO_CONTRATO, gerar_contrato
 from app.main import app
 
@@ -28,6 +29,11 @@ def cliente_autenticado(token_usuario_legado):
 
 
 @pytest.fixture
+def sem_conexao_de_conta(monkeypatch):
+    monkeypatch.setitem(app.dependency_overrides, obter_conexao_de_conta, lambda: None)
+
+
+@pytest.fixture
 def com_mock(monkeypatch, cliente_autenticado):
     monkeypatch.setenv("MOCK", "1")
 
@@ -47,6 +53,7 @@ def test_os_modelos_de_resposta_principais_tem_exemplo():
         "NotaConfirmada",
         "NotaLida",
         "RespostaDeChat",
+        "HistoricoDoChat",
         "Erro",
     } <= nomes
 
@@ -84,12 +91,6 @@ def test_openapi_json_do_repositorio_esta_atualizado():
         ),
         ("post", "/notas/12/descartar", {}, 200),
         ("post", "/ocr", {"files": {"imagem": JPEG}}, 200),
-        (
-            "post",
-            "/chat",
-            {"json": {"mensagem": "oi", "perfil": "pratico"}},
-            200,
-        ),
     ],
 )
 def test_modo_mock_responde_cada_rota_do_contrato(
@@ -101,7 +102,7 @@ def test_modo_mock_responde_cada_rota_do_contrato(
 
 
 def test_sem_mock_as_rotas_ainda_nao_implementadas_respondem_501_no_formato_de_erro(
-    monkeypatch, cliente_autenticado
+    monkeypatch, cliente_autenticado, sem_conexao_de_conta
 ):
     monkeypatch.delenv("MOCK", raising=False)
 
@@ -138,10 +139,16 @@ def test_confirmacao_no_mock_retorna_todos_os_itens_enviados(com_mock):
     ]
 
 
-def test_mock_do_chat_devolve_detalhes_da_receita_e_nutricao(com_mock):
+def test_mock_do_chat_devolve_detalhes_da_receita_e_nutricao(
+    com_mock, sem_conexao_de_conta
+):
     resposta = client.post(
         "/chat",
-        json={"mensagem": "Quero uma receita rápida", "perfil": "nutricao"},
+        json={
+            "mensagem": "Quero uma receita rápida",
+            "perfil": "nutricao",
+            "salvar_historico": False,
+        },
     )
 
     assert resposta.status_code == 200
@@ -160,6 +167,43 @@ def test_mock_do_chat_devolve_detalhes_da_receita_e_nutricao(com_mock):
     assert "2 ovos" in receita["modo_preparo"][1]
     assert receita["valores_nutricionais"]["calorias_kcal"] == 420
     assert receita["valores_nutricionais"]["estimada"] is True
+
+
+def test_mock_registra_uso_e_aplica_desconto_sem_alterar_despensa(com_mock):
+    receita = modelos.ReceitaCitada.model_config["json_schema_extra"]["examples"][0]
+    registro = client.post(
+        "/receitas/usos",
+        json={"receita": receita, "mostrar_nutricao": True},
+    )
+
+    assert registro.status_code == 201
+    uso_id = registro.json()["id"]
+
+    previa = client.post(f"/receitas/usos/{uso_id}/previsualizar-desconto")
+    assert previa.status_code == 200
+    assert previa.json()["descontados"] == []
+    assert previa.json()["ignorados"][0]["motivo"] == "modo_mock_sem_despensa"
+    assert client.get("/receitas/usos").json()[0]["desconto"] is None
+
+    primeira = client.post(f"/receitas/usos/{uso_id}/descontar")
+    segunda = client.post(f"/receitas/usos/{uso_id}/descontar")
+
+    assert primeira.status_code == 200
+    assert primeira.json() == segunda.json()
+    assert client.get("/receitas/usos").json()[0]["desconto"] == primeira.json()
+
+
+def test_mock_mantem_apenas_sete_usos_mais_recentes(com_mock):
+    receita = modelos.ReceitaCitada.model_config["json_schema_extra"]["examples"][0]
+    ids = []
+    for _ in range(8):
+        resposta = client.post("/receitas/usos", json={"receita": receita})
+        assert resposta.status_code == 201
+        ids.append(resposta.json()["id"])
+
+    historico = client.get("/receitas/usos")
+
+    assert [uso["id"] for uso in historico.json()] == list(reversed(ids[-7:]))
 
 
 def test_editar_nome_tbca_da_despensa_no_mock(com_mock):
@@ -206,7 +250,23 @@ def test_unidade_fora_da_lista_e_recusada(com_mock):
     assert resposta.status_code == 422
 
 
-def test_perfil_invalido_no_chat_e_recusado(com_mock):
+def test_perfil_invalido_no_chat_e_recusado(com_mock, sem_conexao_de_conta):
     resposta = client.post("/chat", json={"mensagem": "oi", "perfil": "gourmet"})
 
     assert resposta.status_code == 422
+
+
+def test_erros_de_validacao_do_login_sao_exibidos_em_portugues(
+    sem_conexao_de_conta,
+):
+    resposta = client.post(
+        "/auth/login",
+        json={"email": "invalido", "senha": "123"},
+    )
+
+    assert resposta.status_code == 422
+    detalhe = resposta.json()["detalhe"]
+    assert detalhe == (
+        "email: informe um endereço de e-mail válido.\n"
+        "senha: deve conter pelo menos 8 caracteres."
+    )

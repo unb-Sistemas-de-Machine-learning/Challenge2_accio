@@ -8,10 +8,11 @@ import { presencaDeIngredientes } from "../types";
 type Props = {
   receita: ReceitaDaResposta;
   mostrarNutricao: boolean;
+  dataHora?: Date;
   onPress: () => void;
 };
 
-export default function CartaoDeReceita({ receita, mostrarNutricao, onPress }: Props) {
+export default function CartaoDeReceita({ receita, mostrarNutricao, dataHora, onPress }: Props) {
   const { colors, elevation, radii, spacing } = useTheme();
   const presenca = presencaDeIngredientes(receita);
   const calorias = receita.valores_nutricionais.calorias_kcal;
@@ -42,6 +43,15 @@ export default function CartaoDeReceita({ receita, mostrarNutricao, onPress }: P
           <Texto variante="receipt">{Math.round(calorias)} kcal por porção</Texto>
           <Selo tom="info" titulo="Estimado" />
         </View>
+      ) : null}
+      {dataHora ? (
+        <Texto variante="support" tom="textSecondary">
+          Iniciada em{" "}
+          {dataHora.toLocaleString("pt-BR", {
+            hour: "2-digit",
+            minute: "2-digit",
+          })}
+        </Texto>
       ) : null}
     </Pressable>
   );

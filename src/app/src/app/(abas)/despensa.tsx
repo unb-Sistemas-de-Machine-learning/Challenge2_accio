@@ -98,7 +98,11 @@ export default function DespensaPage() {
             titulo="Sua despensa ainda está vazia"
             texto="Fotografe a nota da próxima compra. A VIMA lê os itens e você confere antes de salvar."
           >
-            <Botao titulo="Enviar uma nota" icone="camera" onPress={() => router.navigate("/nota")} />
+            <Botao
+              titulo="Enviar uma nota"
+              icone="camera"
+              onPress={() => router.navigate("./nota")}
+            />
             <Botao
               titulo="Adicionar item"
               icone="plus"

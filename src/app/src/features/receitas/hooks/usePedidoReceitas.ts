@@ -106,6 +106,7 @@ export function usePedidoReceitas() {
           perfil: perfilSalvo.perfil,
           conversa_id: null,
           nota_id: null,
+          salvar_historico: false,
         }),
         },
         invalidarSessao,

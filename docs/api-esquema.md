@@ -1,6 +1,6 @@
 # API: esquema do banco (S1-04)
 
-O banco é um único PostgreSQL 16 com pgvector ([`banco-de-dados.md`](banco-de-dados.md)). Este documento descreve as tabelas da despensa e das notas; a tabela `receitas` e seus índices vêm do trabalho de receitas ([`receitas.md`](receitas.md)).
+O banco é um único PostgreSQL 16 com pgvector ([`banco-de-dados.md`](banco-de-dados.md)). Este documento descreve as tabelas da despensa, das notas, do histórico de receitas e do Chat; a tabela `receitas` e seus índices vêm do trabalho de receitas ([`receitas.md`](receitas.md)).
 
 ## Diagrama
 
@@ -9,6 +9,9 @@ erDiagram
     usuarios ||--o| perfis_usuario : "configura"
     usuarios ||--o{ notas : "envia"
     usuarios ||--o{ itens_despensa : "possui"
+    usuarios ||--o{ receitas_usadas : "inicia"
+    usuarios ||--o| conversas_chat : "mantém"
+    conversas_chat ||--o{ mensagens_chat : "contém"
     notas ||--o{ itens_nota : "tem"
     notas ||--o{ correcoes : "registra"
     itens_nota ||--o{ correcoes : "sofre"
@@ -69,6 +72,29 @@ erDiagram
         text origem "nota, manual ou chat"
         bigint item_nota_id FK
     }
+    receitas_usadas {
+        bigint id PK
+        uuid usuario_id FK
+        bigint receita_id
+        jsonb receita "snapshot exibido no app"
+        boolean mostrar_nutricao
+        timestamptz usada_em
+        jsonb desconto "resultado da confirmação"
+    }
+    conversas_chat {
+        text id PK
+        uuid usuario_id FK, UK
+        timestamptz criada_em
+    }
+    mensagens_chat {
+        bigint id PK
+        text conversa_id FK
+        text autor "voce ou assistente"
+        text texto
+        jsonb receitas "cartões citados"
+        boolean mostrar_nutricao
+        timestamptz criada_em
+    }
     receitas {
         bigint id PK
         text titulo
@@ -79,6 +105,16 @@ erDiagram
 ```
 
 `receitas` aparece sem ligação porque o cruzamento com a despensa é feito na busca (por `nome_tbca`, D8), não por chave estrangeira.
+
+`receitas_usadas` também não tem chave estrangeira para `receitas`: guarda o snapshot
+da receita efetivamente apresentada, mesmo que o catálogo seja atualizado ou a receita
+seja removida. A conta é a proprietária do histórico, e o resultado do desconto é
+gravado para impedir que a mesma utilização altere a despensa duas vezes.
+
+Cada usuário possui no máximo uma conversa contínua. `mensagens_chat` contém apenas
+texto, autor e cartões estruturados de receitas; imagens e conteúdo base64 não são
+armazenados. O histórico é separado por usuário pela conversa proprietária e mantém
+somente as 20 mensagens mais recentes (10 perguntas e 10 respostas); mensagens mais antigas são removidas.
 
 ## Como o fluxo da nota usa as tabelas
 
@@ -142,6 +178,14 @@ execute-o com um terminal interativo no serviço `api`.
 
 Banco novo, do zero: as extensões vêm do `01-extensoes.sql` do Compose, depois `python -m receitas.esquema` (em `src/rag`) e `python -m app.migracoes`. A ordem entre os dois não importa, porque não há chave estrangeira entre eles.
 
+A migração `004_ultimas_receitas.sql` cria o histórico por conta, sem chave
+estrangeira para o catálogo de receitas; o script acima a aplica junto com as
+migrações pendentes.
+
+A migração `005_chat_persistente.sql` cria a conversa única e suas mensagens por
+conta. Mensagens de consultas pontuais enviadas com `salvar_historico=false` não
+são inseridas nessas tabelas.
+
 ## Verificação
 
 Os testes sobem o esquema num Postgres real (`TEST_DATABASE_URL`, também no CI) e conferem, além do fluxo da nota (repetida pelos três sinais, tolerância de 4 e de 5 dígitos, reenvio após descartar, confirmar com cada tipo de correção, 409 ao confirmar duas vezes, chave corrigida que já é de outra nota): criação do zero, não reaplicar, repetida por hash e por chave, descartada pode reenviar, chave inválida, status e unidade inválidos, quantidade positiva e o que acontece ao apagar uma nota. Verificado também com as tabelas de receitas do mesmo banco.
@@ -152,4 +196,4 @@ Os testes sobem o esquema num Postgres real (`TEST_DATABASE_URL`, também no CI)
 - O login próprio ainda não oferece confirmação ou recuperação de senha, limitação de tentativas nem refresh token. A validade do token é de uma hora; o usuário precisa autenticar novamente ao expirar.
 - Item com unidade ou quantidade que o OCR devolve fora das regras (unidade fora das sete, quantidade zero, ou que o banco não guarda, abaixo de 0,001 ou acima de 9.999.999) faz a nota inteira ser recusada com `nota_ilegivel` e nada é gravado. Na R6, 7 das 250 notas de validação não geraram nota válida (por qualquer motivo, não só por unidade ou quantidade).
 - Confirmar uma nota não junta o item com outro igual que já esteja na despensa: duas compras de leite viram duas linhas. `nome_tbca` e `alimento` ficam vazios até a normalização (D8) e o porteiro (S3-01).
-- Sem tabela de conversas: o estado do chat fica por conta dos agentes e será definido na S2-14.
+- O transcript do Chat fica no PostgreSQL por conta. O estado/checkpoint do LangGraph permanece em `MemorySaver`: após reiniciar a API, as mensagens continuam visíveis, mas o agente não recupera o contexto antigo.

@@ -26,6 +26,7 @@ type Props = {
   erro: string;
   buscando: boolean;
   onPrepararPedido: () => void;
+  onVerUltimas: () => void;
 };
 
 export default function ReceitasForm({
@@ -44,6 +45,7 @@ export default function ReceitasForm({
   erro,
   buscando,
   onPrepararPedido,
+  onVerUltimas,
 }: Props) {
   const { spacing } = useTheme();
 
@@ -54,6 +56,12 @@ export default function ReceitasForm({
       desenho="tomate"
       tinta="tomate"
     >
+      <Botao
+        titulo="Últimas receitas"
+        icone="clock"
+        variante="secundario"
+        onPress={onVerUltimas}
+      />
       <Campo
         rotulo="Quero usar (opcional)"
         value={produtos}

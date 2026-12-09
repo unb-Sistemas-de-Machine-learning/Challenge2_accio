@@ -23,7 +23,7 @@ type Destino = {
 const DESTINOS: Destino[] = [
   { rota: "/despensa", titulo: "Despensa", texto: "O que há em casa", desenho: "cenoura", tinta: "oliva" },
   { rota: "/receitas", titulo: "Receitas", texto: "O que cozinhar", desenho: "tomate", tinta: "tomate" },
-  { rota: "/chat", titulo: "Chat", texto: "Pergunte à VIMA", desenho: "ovo", tinta: "mostarda" },
+  { rota: "./chat", titulo: "Chat", texto: "Pergunte à VIMA", desenho: "ovo", tinta: "mostarda" },
   { rota: "/perfil", titulo: "Perfil", texto: "Do seu jeito", desenho: "pao", tinta: "neutro" },
 ];
 
@@ -81,7 +81,7 @@ export default function MenuPage() {
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Enviar nota"
-          onPress={() => router.navigate("/nota")}
+          onPress={() => router.navigate("./nota")}
           style={({ pressed }) => [cartao, pressed && { opacity: 0.8 }]}
         >
           <Moldura tinta="mostarda">
